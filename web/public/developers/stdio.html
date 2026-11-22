@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="stdio — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdio — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for stdio: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stdio — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for stdio: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/stdio">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="stdio — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>stdio</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#thư-mục-này-có-gì">Thư mục này có gì</a><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-binary-ở-đâu">Đặt binary ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-event">Nhận event</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#test">Test</a></div><div lang="en"><h4>stdio</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#what-is-in-this-folder">What is in this folder</a><a href="#requirements">Requirements</a><a href="#where-to-put-the-binary">Where to put the binary</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-or-unreliable">Sending: reliable or unreliable</a><a href="#receiving-events">Receiving events</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#players-never-type-anything">Players never type anything</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#test-1">Test</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / stdio</div>
+<h1>Peerova — sidecar stdio (mọi ngôn ngữ) / stdio sidecar (any language)</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p><code>peerova stdio</code> chạy một node Peerova (server hoặc client) như một process con và trao đổi <strong>JSON theo
+dòng</strong> qua stdin/stdout. Ngôn ngữ nào spawn được process và đọc/ghi được từng dòng là dùng được toàn bộ
+SDK, không cần binding native: Perl, Ruby, Erlang/Elixir, Tcl, R, shell, Python không có ctypes, Node.js,
+PHP không có ext/ffi, Lua thuần...</p>
+<p>Đặc tả: <span class="mdoc-ref">PROTOCOL.md</span> (README này là bản mới nhất về trường <code>code</code>, event <code>error</code> khi khởi động lỗi
+và mã thoát). Hướng dẫn chung: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><code>peerova stdio</code> là <strong>SDK message</strong> (cách 3/4 trong <a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>): bạn gửi/nhận
+message reliable/unreliable bằng lệnh và event JSON. Nó <strong>không mở cổng local</strong> nào trên <code>127.0.0.1</code>.</li><li>Game/app <strong>có sẵn</strong> dùng socket TCP/UDP và không muốn sửa code (cách 1/2): dùng <code>peerova client --forward</code> thay cho
+<code>stdio</code> — xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>.</li><li>Ngôn ngữ có binding native (C#, Java, Python, Go, Node.js…) cho độ trễ thấp hơn — xem README của ngôn ngữ đó.</li></ul>
+<h3 id="thư-mục-này-có-gì">Thư mục này có gì</h3>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Nội dung</th></tr></thead><tbody><tr><td><span class="mdoc-ref">PROTOCOL.md</span></td><td>đặc tả giao thức (lệnh, event, mã hoá dữ liệu)</td></tr><tr><td><span class="mdoc-ref">peerova.sh</span></td><td>thư viện bash (≥ 4.1; dùng <code>jq</code> nếu có, không có vẫn chạy)</td></tr><tr><td><span class="mdoc-ref">chat.sh</span></td><td>chat P2P viết bằng bash thuần</td></tr><tr><td><span class="mdoc-ref">examples/demo.pl</span></td><td>demo đồng bộ vị trí + chat bằng Perl 5 (chỉ dùng module có sẵn)</td></tr><tr><td><span class="mdoc-ref">test_stdio.sh</span></td><td>test tự động</td></tr></tbody></table></div>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Binary <code>peerova</code> (công cụ dòng lệnh) — đây là &quot;sidecar&quot;. Không cần <code>libpeerova</code> hay trình biên dịch.</li><li>Ngôn ngữ của bạn có thể spawn process với stdin/stdout là pipe, và encode/decode base64url.</li></ul>
+<h3 id="đặt-binary-ở-đâu">Đặt binary ở đâu</h3>
+<p>Trong gói SDK: <code>lib/linux-x86_64/peerova</code> (Linux x86_64), <code>lib/windows-x86_64/peerova.exe</code> (Windows x86_64).</p>
+<ul><li><strong>Linux</strong>: chép <code>peerova</code> cạnh ứng dụng của bạn (nhớ <code>chmod +x</code>) hoặc vào một thư mục trong <code>PATH</code>.</li><li><strong>Windows</strong>: chép <code>peerova.exe</code> cạnh ứng dụng. <code>wintun.dll</code> <strong>không</strong> cần cho chế độ stdio (nó chỉ dùng cho
+chế độ VPN của công cụ dòng lệnh).</li><li><strong>macOS / iOS / Android</strong>: liên hệ Peerova để nhận bản build. Trên macOS đặt binary trong app bundle
+(ví dụ <code>Contents/MacOS/peerova</code>) hoặc cạnh ứng dụng. iOS không cho chạy process con — hãy dùng binding
+native (<code>../swift</code>). Android: dùng binding native (<code>../kotlin-android</code>).</li></ul>
+<p>Các client mẫu trong thư mục này tìm binary theo thứ tự: biến môi trường <code>PEEROVA_BIN</code> → bản trong gói SDK →
+<code>peerova</code> trong <code>PATH</code>.</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<p>Không có bước cài đặt: chép binary, rồi trong code của bạn spawn <code>peerova stdio ...</code>. Với bash:
+<code>source peerova.sh</code>.</p>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p><strong>Giao thức trong 6 dòng:</strong></p>
+<ol><li>Spawn: <code>peerova stdio server &#39;&lt;config json&gt;&#39;</code> hoặc <code>peerova stdio client &lt;TICKET|MÃ&gt; &#39;&lt;config json&gt;&#39;</code>.</li><li>Đọc dòng đầu tiên: bình thường là <code>{&quot;event&quot;:&quot;ready&quot;,...}</code>. Server: lấy <code>ticket</code> trong đó để gửi cho client.
+Khởi động lỗi: dòng đầu là <strong>một</strong> event <code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_...: ...&quot;,&quot;code&quot;:&quot;E_...&quot;}</code>, rồi EOF và mã thoát <code>1</code>
+(một số lỗi tham số dòng lệnh chỉ in ra stderr — EOF trước <code>ready</code> luôn nghĩa là khởi động lỗi).</li><li>Đọc các dòng event: <code>connected</code>, <code>message</code>, <code>disconnected</code>, <code>connect_failed</code>, <code>error</code>.</li><li>Ghi các dòng lệnh: <code>send</code>, <code>disconnect</code>, <code>quit</code>.</li><li>Trường <code>data</code> là <strong>base64url không padding</strong> (<code>A-Z a-z 0-9 - _</code>, không có <code>=</code>).</li><li>Dừng: ghi <code>{&quot;cmd&quot;:&quot;quit&quot;}</code> (hoặc đóng stdin), chờ process thoát (mã <code>0</code>), quá ~3 giây thì kill.</li></ol>
+<p><strong>Thử bằng tay trong terminal:</strong></p>
+<pre><code class="language-sh">peerova stdio server &#39;{&quot;port&quot;:47000}&#39;
+# {&quot;event&quot;:&quot;ready&quot;,&quot;ticket&quot;:&quot;pvt_...&quot;}            &lt;- gửi ticket này cho client
+
+peerova stdio client pvt_...                       # terminal khác; hoặc mã kết nối 6 ký tự: peerova stdio client K7Q2XD
+# {&quot;event&quot;:&quot;ready&quot;}
+# {&quot;event&quot;:&quot;connected&quot;,&quot;peer&quot;:2633379007}
+{&quot;cmd&quot;:&quot;send&quot;,&quot;peer&quot;:2633379007,&quot;channel&quot;:0,&quot;reliable&quot;:true,&quot;data&quot;:&quot;aGVsbG8&quot;}     &lt;- bạn gõ (&quot;hello&quot;)</code></pre>
+<p><strong>Mã kết nối 6 ký tự:</strong> client có thể truyền mã kết nối (ví dụ <code>K7Q2XD</code>) thay cho ticket. Server nhận mã khi
+khởi động với <code>app</code> (project id trên website Peerova) và <code>share</code>. Sidecar <strong>không</strong> in mã kết nối của server ra
+stdout — xem mã trên dashboard của website, hoặc dùng binding native (<code>peerova_room_code</code>) nếu server cần đọc
+mã trong code. Mã chỉ dùng cho &quot;mời bạn bè&quot; — xem <a href="#người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a>.</p>
+<p><strong>Bash:</strong></p>
+<pre><code class="language-bash">source peerova.sh
+pv_start srv server &#39;{&quot;port&quot;:0}&#39; || exit 1        # đặt PV_TICKET
+pv_start cli client &quot;$PV_TICKET&quot; || exit 1
+pv_event cli 10 &amp;&amp; [[ $EV == connected ]] &amp;&amp; pv_send cli &quot;$EV_PEER&quot; 0 true &quot;hello&quot;
+while pv_event srv 5; do [[ $EV == message ]] &amp;&amp; { echo &quot;got: $EV_TEXT&quot;; break; }; done
+pv_stop cli; pv_stop srv</code></pre>
+<p><strong>Perl</strong> (đồng bộ vị trí 20 Hz qua kênh unreliable + chat reliable):</p>
+<pre><code class="language-sh">perl examples/demo.pl server              # in &quot;ticket: pvt_...&quot;
+perl examples/demo.pl client pvt_... 10   # chạy 10 giây; bỏ số giây để chat tới khi Ctrl+C</code></pre>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>&quot;reliable&quot;:true</code></th><th><code>&quot;reliable&quot;:false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>có thứ tự, gửi lại khi mất (theo từng kênh)</td><td>datagram: có thể mất hoặc đến sai thứ tự</td></tr><tr><td>Kích thước</td><td>có thể lớn</td><td>tối đa <strong>1180 byte</strong> mỗi message (lớn hơn → event <code>error</code> với <code>code</code> <code>E_TOO_LARGE</code>)</td></tr><tr><td>Dùng cho</td><td>chat, inventory, RPC, từng phần file</td><td>input gameplay, vị trí, trạng thái thời gian thực kiểu voice — chỉ giá trị mới nhất có ý nghĩa</td></tr></tbody></table></div>
+<p>Kênh <code>channel</code> là 0..255 (mặc định 0). Các kênh khác nhau không chặn nhau: một message reliable lớn trên kênh 0
+không làm chậm kênh 1.</p>
+<pre><code class="language-json">{&quot;cmd&quot;:&quot;send&quot;,&quot;peer&quot;:N,&quot;channel&quot;:1,&quot;reliable&quot;:false,&quot;data&quot;:&quot;&lt;base64url&gt;&quot;}</code></pre>
+<p><code>send</code> thành công không in gì; lỗi (peer không tồn tại, datagram quá lớn...) đến sau dưới dạng
+<code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_UNKNOWN_PEER: ...&quot;,&quot;code&quot;:&quot;E_UNKNOWN_PEER&quot;}</code> — không làm chết node.</p>
+<h3 id="nhận-event">Nhận event</h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Trường</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>ready</code></td><td><code>ticket</code> (chỉ server)</td><td>node đã chạy; luôn là dòng đầu khi khởi động thành công</td></tr><tr><td><code>connected</code></td><td><code>peer</code></td><td>Server: một client vừa kết nối. Client: đã kết nối tới server.</td></tr><tr><td><code>message</code></td><td><code>peer</code> <code>channel</code> <code>reliable</code> <code>data</code></td><td>dữ liệu từ <code>peer</code></td></tr><tr><td><code>disconnected</code></td><td><code>peer</code> <code>reason</code> <code>code</code></td><td><code>peer</code> đã ngắt (thường <code>E_CLOSED</code>, <code>E_TIMEOUT</code>)</td></tr><tr><td><code>connect_failed</code></td><td><code>reason</code> <code>code</code></td><td>client không kết nối được (<code>E_TIMEOUT</code>, <code>E_ACCESS_DENIED</code>, <code>E_CCU_LIMIT</code>...). Process <strong>vẫn chạy</strong> — gửi <code>quit</code> rồi thử lại nếu muốn</td></tr><tr><td><code>error</code></td><td><code>message</code> <code>code</code></td><td>một lệnh bị từ chối, không nghiêm trọng; hoặc khởi động lỗi (dòng duy nhất trước khi thoát mã <code>1</code>)</td></tr></tbody></table></div>
+<p>Ví dụ thật:</p>
+<pre><code class="language-json">{&quot;event&quot;:&quot;disconnected&quot;,&quot;peer&quot;:3409873815,&quot;reason&quot;:&quot;E_CLOSED: the peer closed the connection&quot;,&quot;code&quot;:&quot;E_CLOSED&quot;}
+{&quot;event&quot;:&quot;connect_failed&quot;,&quot;reason&quot;:&quot;E_TIMEOUT: could not connect: timed out. Run `peerova doctor` on both machines ...&quot;,&quot;code&quot;:&quot;E_TIMEOUT&quot;}
+{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_TOO_LARGE: unreliable messages are limited to 1180 bytes&quot;,&quot;code&quot;:&quot;E_TOO_LARGE&quot;}</code></pre>
+<p><code>peer</code> là số nguyên không dấu 32 bit (tới 4294967295). <code>reason</code>/<code>message</code> là văn bản <strong>tiếng Anh</strong> dạng
+<code>&quot;E_NAME: ...&quot;</code> (để ghi log); <code>code</code> là tên mã ổn định (ví dụ <code>&quot;E_UNKNOWN_PEER&quot;</code>, <code>&quot;E_TIMEOUT&quot;</code>) — xử lý theo <code>code</code>,
+đừng phân tích văn bản. Bảng mã: <a href="/developers#mã-lỗi">Mã lỗi</a>. Có thể có thêm trường mới trong bản sau: bỏ qua
+trường bạn không biết.</p>
+<p><strong>Vòng lặp:</strong> đọc stdout của sidecar <strong>liên tục</strong> (pipe đầy sẽ làm sidecar dừng). Cách thông dụng: một
+thread / goroutine / coroutine đọc từng dòng; hoặc <code>select</code>/<code>poll</code> trên pipe cùng các nguồn khác (như
+<code>IO::Select</code> trong <code>examples/demo.pl</code>); hoặc đọc có timeout ngắn trong vòng lặp game (như <code>pv_event NAME 0.05</code>
+trong <code>chat.sh</code>). Mỗi lệnh là một dòng ghi xong thì flush. stdout chỉ có dòng giao thức; stderr là log tiếng Việt
+cho người đọc — ghi vào file log hoặc bỏ đi, đừng phân tích.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>{&quot;cmd&quot;:&quot;disconnect&quot;,&quot;peer&quot;:N}</code> đóng một kết nối; cả hai phía nhận <code>disconnected</code>.</li><li><code>{&quot;cmd&quot;:&quot;quit&quot;}</code> hoặc đóng stdin → node dừng, process thoát mã <code>0</code>. Chờ process thoát; quá vài giây thì kill.</li><li>Mỗi process là một node. Cần nhiều node thì chạy nhiều process. Mỗi process chỉ nên có một nơi ghi lệnh
+(hoặc khoá lại nếu ghi từ nhiều thread) để các dòng không bị trộn lẫn.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<div class="table-wrap"><table><thead><tr><th>Tình huống</th><th>Cách nhận biết</th></tr></thead><tbody><tr><td>Khởi động lỗi (config JSON sai, ticket sai, port bận, license...)</td><td><strong>một</strong> dòng <code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_...: ...&quot;,&quot;code&quot;:&quot;E_...&quot;}</code> thay cho <code>ready</code>, rồi EOF, mã thoát <code>1</code>; lý do tiếng Việt ở stderr</td></tr><tr><td>Sai tham số dòng lệnh (thiếu ticket...), mã kết nối không tồn tại</td><td>EOF trước <code>ready</code> (không có dòng JSON), mã thoát <code>1</code>, lý do ở stderr</td></tr><tr><td>Không kết nối được</td><td>event <code>connect_failed</code> có <code>code</code> (sau <code>timeout_ms</code>, mặc định 20 giây); process vẫn chạy tới khi bạn gửi <code>quit</code></td></tr><tr><td>Mất kết nối</td><td>event <code>disconnected</code> có <code>code</code></td></tr><tr><td>Lệnh sai / peer không tồn tại / datagram &gt; 1180 byte</td><td>event <code>error</code>: <code>E_INVALID_ARG</code> / <code>E_UNKNOWN_PEER</code> / <code>E_TOO_LARGE</code></td></tr><tr><td>Không tìm thấy binary</td><td>lỗi spawn của ngôn ngữ bạn (ENOENT) — kiểm tra <code>PEEROVA_BIN</code> / <code>PATH</code></td></tr></tbody></table></div>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Truyền dạng JSON ở tham số cuối. <strong>Server:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td>cổng UDP, mặc định <code>47000</code>; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td>file khoá danh tính, mặc định <code>&quot;server.key&quot;</code> (tự tạo nếu chưa có). Cùng khoá ⇒ cùng ticket. <strong>Bí mật</strong></td></tr><tr><td><code>license</code></td><td>khoá license <code>PVA-...</code>. Không có → chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>số client đồng thời tối đa (không vượt license)</td></tr><tr><td><code>token</code></td><td>bí mật chung mà client phải gửi kèm</td></tr><tr><td><code>upnp</code></td><td>xin router mở cổng, mặc định <code>true</code></td></tr><tr><td><code>private</code></td><td>ticket không chứa địa chỉ IP, mặc định <code>false</code> (khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật dùng <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử. Mặc định <code>false</code></td></tr><tr><td><code>app</code></td><td>project id trên website Peerova — cần để có mã kết nối 6 ký tự</td></tr><tr><td><code>share</code></td><td><code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code> — thông tin hiện kèm mã kết nối; <code>public</code> = hiện trong danh sách phòng công khai</td></tr></tbody></table></div>
+<p><strong>Client:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>phải khớp với server</td></tr><tr><td><code>timeout_ms</code></td><td>thời gian tối đa trước <code>connect_failed</code>, mặc định <code>20000</code></td></tr><tr><td><code>key_file</code></td><td>file danh tính của người chơi, tự tạo nếu chưa có (thư mục phải tồn tại). Lưu trong thư mục dữ liệu ứng dụng của người dùng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Không đặt → mỗi lần chạy một danh tính mới. Cấm theo địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này</td></tr></tbody></table></div>
+<pre><code class="language-sh">peerova stdio server &#39;{&quot;port&quot;:47000,&quot;key_file&quot;:&quot;/var/lib/myapp/server.key&quot;,&quot;license&quot;:&quot;PVA-...&quot;,&quot;token&quot;:&quot;s3cret&quot;}&#39;
+peerova stdio client pvt_... &#39;{&quot;token&quot;:&quot;s3cret&quot;,&quot;timeout_ms&quot;:10000,&quot;key_file&quot;:&quot;&lt;appdata&gt;/MyGame/peerova-client.key&quot;}&#39;</code></pre>
+<p>Kết nối là tự động: ưu tiên kết nối trực tiếp; nếu mạng chặn, Peerova tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá
+đầu-cuối) rồi chuyển sang trực tiếp khi có thể.</p>
+<h3 id="người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</h3>
+<p>Người chơi không cần gõ ticket hay mã: nhúng ticket vào game, hoặc tải ticket mới nhất từ URL của bạn khi game khởi động
+(dùng ticket nhúng nếu tải lỗi). Mã 6 ký tự chỉ dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết:
+<a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p><code>peerova stdio</code> <strong>không</strong> mở cổng local nào. Nếu chương trình của bạn đã có code socket kết nối tới máy chủ
+(<code>127.0.0.1:8888</code>…), hãy chạy <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code> ở nền thay vì <code>stdio</code>: process đó mở cổng
+<code>127.0.0.1:8888</code> trên máy người chơi, code socket cũ không đổi gì. Máy chủ chạy <code>peerova server --expose tcp:8888</code>.</p>
+<p>Cách làm: chạy ẩn, đọc stdout+stderr (UTF-8), <strong>sẵn sàng</strong> khi có dòng chứa chuỗi ASCII <code>server port</code>
+(<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, mỗi <code>--forward</code> một dòng); thất bại nếu process thoát trước (mã <code>1</code>, stderr
+bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây; kill process khi chương trình thoát. Ví dụ bash (Linux/macOS):</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# Start `peerova client --forward` in the background, wait until the local port is open, kill it on exit.
+PEEROVA=${PEEROVA_BIN:-./peerova}
+TICKET=${1:?usage: tunnel.sh &lt;TICKET&gt;}
+FORWARD=${FORWARD:-tcp:8888}
+KEY=&quot;${XDG_DATA_HOME:-$HOME/.local/share}/MyApp/peerova-client.key&quot;
+mkdir -p &quot;$(dirname &quot;$KEY&quot;)&quot;
+
+LOG=$(mktemp)
+&quot;$PEEROVA&quot; client &quot;$TICKET&quot; --forward &quot;$FORWARD&quot; --key &quot;$KEY&quot; &gt;&quot;$LOG&quot; 2&gt;&amp;1 &lt;/dev/null &amp;
+PV_PID=$!
+trap &#39;kill &quot;$PV_PID&quot; 2&gt;/dev/null; rm -f &quot;$LOG&quot;&#39; EXIT
+
+# READY = a line containing &quot;server port&quot; (&quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot;), 30 s max
+for _ in $(seq 300); do
+  grep -q &quot;server port&quot; &quot;$LOG&quot; &amp;&amp; break
+  kill -0 &quot;$PV_PID&quot; 2&gt;/dev/null || { cat &quot;$LOG&quot; &gt;&amp;2; echo &quot;peerova exited before connecting&quot; &gt;&amp;2; exit 1; }
+  sleep 0.1
+done
+grep -q &quot;server port&quot; &quot;$LOG&quot; || { echo &quot;peerova: timed out&quot; &gt;&amp;2; exit 1; }
+
+# Your existing socket code / program, unchanged:
+curl -s http://127.0.0.1:8888/</code></pre>
+<ul><li><code>--key</code> giữ danh tính người chơi qua các lần chạy (máy chủ thấy cùng một địa chỉ, cấm người chơi hoạt động đúng).</li><li><code>peerova client</code> thoát khi mất kết nối (trừ khi thêm <code>--reconnect</code>); <code>--token SECRET</code> nếu máy chủ yêu cầu token.</li><li>Mẫu cho C#, Unity, Java, Node.js/Electron, Python, Go, C++ (ẩn cửa sổ console trên Windows):
+<a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>.</li><li>Điện thoại / console không chạy được process con — dùng binding native (SDK).</li></ul>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Nhiều cổng trong một process, tách Remote Desktop cho admin, mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>,
+<code>--hide-ip</code>, chế độ VPN: xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, không commit vào git.</li><li>Ticket có thể chia sẻ cho client (không phải bí mật). <code>token</code> và <code>license</code> là bí mật.</li><li>Mọi dữ liệu được mã hoá đầu-cuối.</li><li>Tham số dòng lệnh có thể bị user khác trên cùng máy nhìn thấy (<code>ps</code>). Nếu máy dùng chung, đừng để
+<code>license</code>/<code>token</code> trong lệnh của bạn hiển thị cho người khác.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (ở cả hai máy) để chẩn đoán mạng.</li><li><strong>Không tìm thấy binary</strong>: đặt <code>PEEROVA_BIN=/đường/dẫn/peerova</code> hoặc thêm vào <code>PATH</code>; trên Linux nhớ <code>chmod +x</code>.</li><li><strong><code>connect_failed</code> với <code>code</code> <code>E_TIMEOUT</code></strong>: kiểm tra ticket/mã còn đúng, server đang chạy, chạy <code>peerova doctor</code> ở
+cả hai máy.</li><li><strong>Client thứ 4 bị từ chối (<code>E_CCU_LIMIT</code>)</strong>: server đang ở chế độ dev (tối đa 3 client) — thêm <code>license</code>.</li><li><strong><code>error</code> <code>E_TOO_LARGE</code> khi gửi unreliable</strong>: payload &gt; 1180 byte; dùng <code>&quot;reliable&quot;:true</code> hoặc chia nhỏ.</li><li><strong><code>E_IO</code> khi khởi động</strong>: thư mục của <code>key_file</code> không tồn tại / không ghi được.</li><li><strong>Không thấy event nào</strong>: chưa flush lệnh, hoặc bạn đọc stderr thay vì stdout.</li><li><strong>Code socket cũ không kết nối được tới <code>127.0.0.1</code></strong>: <code>stdio</code> không mở cổng — dùng <code>peerova client --forward</code> (ở trên).</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong><code>stdio</code> có thay được <code>peerova client --forward</code> không?</strong> Không — <code>stdio</code> trao đổi message, không mở cổng local.</li><li><strong>Độ trễ?</strong> Sidecar thêm vài ms + base64 mỗi gói; game cần độ trễ thấp nhất nên dùng binding native.</li></ul>
+<h3 id="test">Test</h3>
+<pre><code class="language-sh">./test_stdio.sh             # dùng jq nếu có
+PV_NO_JQ=1 ./test_stdio.sh  # ép đường bash thuần</code></pre></div>
+<div lang="en"><p><code>peerova stdio</code> runs one Peerova node (server or client) as a child process and talks
+<strong>newline-delimited JSON</strong> on stdin/stdout. Any language that can spawn a process and read/write lines gets
+the full SDK with no native binding: Perl, Ruby, Erlang/Elixir, Tcl, R, shell, Python without ctypes,
+Node.js, PHP without ext/ffi, plain Lua...</p>
+<p>Specification: <span class="mdoc-ref">PROTOCOL.md</span> (this README is the most current reference for the <code>code</code> field, the startup
+<code>error</code> event and exit status). General guide: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><code>peerova stdio</code> is the <strong>message SDK</strong> (options 3/4 in <a href="/developers#1-choosing-an-integration">guide §1</a>): you
+send/receive reliable/unreliable messages with JSON commands and events. It does <strong>not open any local port</strong> on <code>127.0.0.1</code>.</li><li>An <strong>existing</strong> game/app with TCP/UDP socket code you don&#39;t want to change (options 1/2): use <code>peerova client --forward</code>
+instead of <code>stdio</code> — see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>.</li><li>Languages with a native binding (C#, Java, Python, Go, Node.js…) get lower latency — see that language&#39;s README.</li></ul>
+<h3 id="what-is-in-this-folder">What is in this folder</h3>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Contents</th></tr></thead><tbody><tr><td><span class="mdoc-ref">PROTOCOL.md</span></td><td>protocol specification (commands, events, data encoding)</td></tr><tr><td><span class="mdoc-ref">peerova.sh</span></td><td>bash library (≥ 4.1; uses <code>jq</code> if installed, works without it)</td></tr><tr><td><span class="mdoc-ref">chat.sh</span></td><td>P2P chat in plain bash</td></tr><tr><td><span class="mdoc-ref">examples/demo.pl</span></td><td>position-sync + chat demo in Perl 5 (core modules only)</td></tr><tr><td><span class="mdoc-ref">test_stdio.sh</span></td><td>automated test</td></tr></tbody></table></div>
+<h3 id="requirements">Requirements</h3>
+<ul><li>The <code>peerova</code> binary (the command-line tool) — this is the &quot;sidecar&quot;. No <code>libpeerova</code> or compiler needed.</li><li>Your language can spawn a process with stdin/stdout as pipes, and encode/decode base64url.</li></ul>
+<h3 id="where-to-put-the-binary">Where to put the binary</h3>
+<p>In the SDK package: <code>lib/linux-x86_64/peerova</code> (Linux x86_64), <code>lib/windows-x86_64/peerova.exe</code> (Windows x86_64).</p>
+<ul><li><strong>Linux</strong>: copy <code>peerova</code> next to your application (remember <code>chmod +x</code>) or into a directory on <code>PATH</code>.</li><li><strong>Windows</strong>: copy <code>peerova.exe</code> next to your application. <code>wintun.dll</code> is <strong>not</strong> needed for stdio mode (it is
+only used by the command-line tool&#39;s VPN mode).</li><li><strong>macOS / iOS / Android</strong>: contact Peerova for these builds. On macOS put the binary inside your app bundle
+(e.g. <code>Contents/MacOS/peerova</code>) or next to your application. iOS does not allow child processes — use the
+native binding (<code>../swift</code>). Android: use the native binding (<code>../kotlin-android</code>).</li></ul>
+<p>The sample clients in this folder look for the binary in this order: the <code>PEEROVA_BIN</code> environment variable →
+the copy in the SDK package → <code>peerova</code> on <code>PATH</code>.</p>
+<h3 id="install">Install</h3>
+<p>Nothing to install: copy the binary, then spawn <code>peerova stdio ...</code> from your code. In bash:
+<code>source peerova.sh</code>.</p>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p><strong>The protocol in 6 lines:</strong></p>
+<ol><li>Spawn <code>peerova stdio server &#39;&lt;config json&gt;&#39;</code> or <code>peerova stdio client &lt;TICKET|CODE&gt; &#39;&lt;config json&gt;&#39;</code>.</li><li>Read the first line: normally <code>{&quot;event&quot;:&quot;ready&quot;,...}</code>. Server: take <code>ticket</code> from it and give it to clients.
+Startup failure: the first line is <strong>one</strong> <code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_...: ...&quot;,&quot;code&quot;:&quot;E_...&quot;}</code> event, then EOF and
+exit status <code>1</code> (a few command-line argument errors are printed on stderr only — EOF before <code>ready</code> always means startup failed).</li><li>Read event lines: <code>connected</code>, <code>message</code>, <code>disconnected</code>, <code>connect_failed</code>, <code>error</code>.</li><li>Write command lines: <code>send</code>, <code>disconnect</code>, <code>quit</code>.</li><li>The <code>data</code> field is <strong>base64url without padding</strong> (<code>A-Z a-z 0-9 - _</code>, no <code>=</code>).</li><li>Stop: write <code>{&quot;cmd&quot;:&quot;quit&quot;}</code> (or close stdin), wait for the process to exit (status <code>0</code>), kill it after ~3 s.</li></ol>
+<p><strong>Try it by hand in a terminal:</strong></p>
+<pre><code class="language-sh">peerova stdio server &#39;{&quot;port&quot;:47000}&#39;
+# {&quot;event&quot;:&quot;ready&quot;,&quot;ticket&quot;:&quot;pvt_...&quot;}            &lt;- give this ticket to clients
+
+peerova stdio client pvt_...                       # another terminal; or a 6-char connect code: peerova stdio client K7Q2XD
+# {&quot;event&quot;:&quot;ready&quot;}
+# {&quot;event&quot;:&quot;connected&quot;,&quot;peer&quot;:2633379007}
+{&quot;cmd&quot;:&quot;send&quot;,&quot;peer&quot;:2633379007,&quot;channel&quot;:0,&quot;reliable&quot;:true,&quot;data&quot;:&quot;aGVsbG8&quot;}     &lt;- typed by you (&quot;hello&quot;)</code></pre>
+<p><strong>6-character connect code:</strong> a client can pass a connect code (e.g. <code>K7Q2XD</code>) instead of a ticket. The server
+gets a code when it starts with <code>app</code> (project id from the Peerova website) and <code>share</code>. The sidecar does
+<strong>not</strong> print the server&#39;s connect code on stdout — read it in the website dashboard, or use a native binding
+(<code>peerova_room_code</code>) if your server needs it in code. Codes are only for &quot;invite a friend&quot; — see
+<a href="#players-never-type-anything">Players never type anything</a>.</p>
+<p><strong>Bash:</strong></p>
+<pre><code class="language-bash">source peerova.sh
+pv_start srv server &#39;{&quot;port&quot;:0}&#39; || exit 1        # sets PV_TICKET
+pv_start cli client &quot;$PV_TICKET&quot; || exit 1
+pv_event cli 10 &amp;&amp; [[ $EV == connected ]] &amp;&amp; pv_send cli &quot;$EV_PEER&quot; 0 true &quot;hello&quot;
+while pv_event srv 5; do [[ $EV == message ]] &amp;&amp; { echo &quot;got: $EV_TEXT&quot;; break; }; done
+pv_stop cli; pv_stop srv</code></pre>
+<p><strong>Perl</strong> (positions at 20 Hz on an unreliable channel + reliable chat):</p>
+<pre><code class="language-sh">perl examples/demo.pl server              # prints &quot;ticket: pvt_...&quot;
+perl examples/demo.pl client pvt_... 10   # runs 10 seconds; omit the seconds to chat until Ctrl+C</code></pre>
+<h3 id="sending-reliable-or-unreliable">Sending: reliable or unreliable</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>&quot;reliable&quot;:true</code></th><th><code>&quot;reliable&quot;:false</code></th></tr></thead><tbody><tr><td>Guarantees</td><td>ordered, retransmitted (per channel)</td><td>datagram: may be lost or reordered</td></tr><tr><td>Size</td><td>can be large</td><td>max <strong>1180 bytes</strong> per message (larger → <code>error</code> event with <code>code</code> <code>E_TOO_LARGE</code>)</td></tr><tr><td>Use for</td><td>chat, inventory, RPC, file chunks</td><td>gameplay inputs, positions, voice-like real-time state — only the latest value matters</td></tr></tbody></table></div>
+<p><code>channel</code> is 0..255 (default 0). Different channels don&#39;t block each other: a large reliable message on
+channel 0 does not delay channel 1.</p>
+<pre><code class="language-json">{&quot;cmd&quot;:&quot;send&quot;,&quot;peer&quot;:N,&quot;channel&quot;:1,&quot;reliable&quot;:false,&quot;data&quot;:&quot;&lt;base64url&gt;&quot;}</code></pre>
+<p>A successful <code>send</code> prints nothing; failures (unknown peer, datagram too large...) arrive later as
+<code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_UNKNOWN_PEER: ...&quot;,&quot;code&quot;:&quot;E_UNKNOWN_PEER&quot;}</code> — the node keeps running.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Fields</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ready</code></td><td><code>ticket</code> (server only)</td><td>the node is running; always the first line after a successful start</td></tr><tr><td><code>connected</code></td><td><code>peer</code></td><td>Server: a client connected. Client: connected to the server.</td></tr><tr><td><code>message</code></td><td><code>peer</code> <code>channel</code> <code>reliable</code> <code>data</code></td><td>payload from <code>peer</code></td></tr><tr><td><code>disconnected</code></td><td><code>peer</code> <code>reason</code> <code>code</code></td><td><code>peer</code> is gone (usually <code>E_CLOSED</code>, <code>E_TIMEOUT</code>)</td></tr><tr><td><code>connect_failed</code></td><td><code>reason</code> <code>code</code></td><td>client could not connect (<code>E_TIMEOUT</code>, <code>E_ACCESS_DENIED</code>, <code>E_CCU_LIMIT</code>...). The process <strong>keeps running</strong> — send <code>quit</code>, then retry if you like</td></tr><tr><td><code>error</code></td><td><code>message</code> <code>code</code></td><td>a command was rejected, non-fatal; or startup failed (the only line before exit status <code>1</code>)</td></tr></tbody></table></div>
+<p>Real examples:</p>
+<pre><code class="language-json">{&quot;event&quot;:&quot;disconnected&quot;,&quot;peer&quot;:3409873815,&quot;reason&quot;:&quot;E_CLOSED: the peer closed the connection&quot;,&quot;code&quot;:&quot;E_CLOSED&quot;}
+{&quot;event&quot;:&quot;connect_failed&quot;,&quot;reason&quot;:&quot;E_TIMEOUT: could not connect: timed out. Run `peerova doctor` on both machines ...&quot;,&quot;code&quot;:&quot;E_TIMEOUT&quot;}
+{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_TOO_LARGE: unreliable messages are limited to 1180 bytes&quot;,&quot;code&quot;:&quot;E_TOO_LARGE&quot;}</code></pre>
+<p><code>peer</code> is an unsigned 32-bit integer (up to 4294967295). <code>reason</code>/<code>message</code> are <strong>English</strong> text <code>&quot;E_NAME: ...&quot;</code> (for logs);
+<code>code</code> is the stable code name (e.g. <code>&quot;E_UNKNOWN_PEER&quot;</code>, <code>&quot;E_TIMEOUT&quot;</code>) — branch on <code>code</code>, don&#39;t parse the text.
+Code table: <a href="/developers#error-codes">Error codes</a>. Later versions may add fields: ignore fields you don&#39;t know.</p>
+<p><strong>The loop:</strong> read the sidecar&#39;s stdout <strong>continuously</strong> (a full pipe stalls the sidecar). Common patterns: a
+reader thread / goroutine / coroutine that handles one line at a time; <code>select</code>/<code>poll</code> on the pipe together
+with your other inputs (like <code>IO::Select</code> in <code>examples/demo.pl</code>); or a read with a short timeout in your game
+loop (like <code>pv_event NAME 0.05</code> in <code>chat.sh</code>). Write each command as one line and flush. stdout carries only protocol
+lines; stderr is a human-readable log (in Vietnamese) — write it to a log file or discard it, don&#39;t parse it.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>{&quot;cmd&quot;:&quot;disconnect&quot;,&quot;peer&quot;:N}</code> closes one connection; both sides get <code>disconnected</code>.</li><li><code>{&quot;cmd&quot;:&quot;quit&quot;}</code> or closing stdin stops the node and the process exits with status <code>0</code>. Wait for it; kill it
+after a few seconds.</li><li>One process is one node. Run several processes for several nodes. Have a single writer per process (or a
+lock if several threads write) so command lines never interleave.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>How you see it</th></tr></thead><tbody><tr><td>Startup failed (bad config JSON, bad ticket, port in use, license...)</td><td><strong>one</strong> <code>{&quot;event&quot;:&quot;error&quot;,&quot;message&quot;:&quot;E_...: ...&quot;,&quot;code&quot;:&quot;E_...&quot;}</code> line instead of <code>ready</code>, then EOF, exit status <code>1</code>; a Vietnamese reason on stderr</td></tr><tr><td>Bad command-line arguments (missing ticket...), unknown connect code</td><td>EOF before <code>ready</code> (no JSON line), exit status <code>1</code>, reason on stderr</td></tr><tr><td>Could not connect</td><td><code>connect_failed</code> event with <code>code</code> (after <code>timeout_ms</code>, default 20 s); the process keeps running until you send <code>quit</code></td></tr><tr><td>Connection lost</td><td><code>disconnected</code> event with <code>code</code></td></tr><tr><td>Bad command / unknown peer / datagram &gt; 1180 bytes</td><td><code>error</code> event: <code>E_INVALID_ARG</code> / <code>E_UNKNOWN_PEER</code> / <code>E_TOO_LARGE</code></td></tr><tr><td>Binary not found</td><td>your language&#39;s spawn error (ENOENT) — check <code>PEEROVA_BIN</code> / <code>PATH</code></td></tr></tbody></table></div>
+<h3 id="configuration">Configuration</h3>
+<p>Passed as JSON in the last argument. <strong>Server:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td>UDP port, default <code>47000</code>; <code>0</code> = random free port</td></tr><tr><td><code>key_file</code></td><td>identity key file, default <code>&quot;server.key&quot;</code> (created if missing). Same key ⇒ same ticket. <strong>Secret</strong></td></tr><tr><td><code>license</code></td><td><code>PVA-...</code> license key. Without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>maximum concurrent clients (never above the license)</td></tr><tr><td><code>token</code></td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td>ask the router to open the port, default <code>true</code></td></tr><tr><td><code>private</code></td><td>the ticket contains no IP addresses, default <code>false</code> (on a direct connection players still learn the IP — to really hide it use <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial. Default <code>false</code></td></tr><tr><td><code>app</code></td><td>project id from the Peerova website — required for a 6-character connect code</td></tr><tr><td><code>share</code></td><td><code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code> — info shown with the connect code; <code>public</code> = listed in the public room list</td></tr></tbody></table></div>
+<p><strong>Client:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>must match the server</td></tr><tr><td><code>timeout_ms</code></td><td>max time before <code>connect_failed</code>, default <code>20000</code></td></tr><tr><td><code>key_file</code></td><td>the player&#39;s identity file, created if missing (the folder must exist). Store it in the user&#39;s app-data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Not set → a new identity every run. Banning by address works per player only while they keep that file</td></tr></tbody></table></div>
+<pre><code class="language-sh">peerova stdio server &#39;{&quot;port&quot;:47000,&quot;key_file&quot;:&quot;/var/lib/myapp/server.key&quot;,&quot;license&quot;:&quot;PVA-...&quot;,&quot;token&quot;:&quot;s3cret&quot;}&#39;
+peerova stdio client pvt_... &#39;{&quot;token&quot;:&quot;s3cret&quot;,&quot;timeout_ms&quot;:10000,&quot;key_file&quot;:&quot;&lt;appdata&gt;/MyGame/peerova-client.key&quot;}&#39;</code></pre>
+<p>Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted
+route</strong> (still end-to-end encrypted) and upgrades to direct when it can.</p>
+<h3 id="players-never-type-anything">Players never type anything</h3>
+<p>Players never type a ticket or a code: embed the ticket in the game, or fetch the latest ticket from your own URL at startup
+(falling back to the embedded one). 6-character codes are only for inviting friends to player-hosted rooms. Details:
+<a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p><code>peerova stdio</code> does <strong>not</strong> open any local port. If your program already has socket code that connects to a server
+(<code>127.0.0.1:8888</code>…), run <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code> in the background instead of <code>stdio</code>: that process opens
+<code>127.0.0.1:8888</code> on the player&#39;s machine and your socket code stays unchanged. The server runs <code>peerova server --expose tcp:8888</code>.</p>
+<p>How: start it hidden, read stdout+stderr (UTF-8); it is <strong>ready</strong> when a line contains the ASCII text <code>server port</code>
+(<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, one line per <code>--forward</code>); it failed if the process exits first (status <code>1</code>, stderr
+line starting with <code>lỗi:</code> = &quot;error:&quot;) or after 30 s; kill it when your program exits. Bash example (Linux/macOS):</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# Start `peerova client --forward` in the background, wait until the local port is open, kill it on exit.
+PEEROVA=${PEEROVA_BIN:-./peerova}
+TICKET=${1:?usage: tunnel.sh &lt;TICKET&gt;}
+FORWARD=${FORWARD:-tcp:8888}
+KEY=&quot;${XDG_DATA_HOME:-$HOME/.local/share}/MyApp/peerova-client.key&quot;
+mkdir -p &quot;$(dirname &quot;$KEY&quot;)&quot;
+
+LOG=$(mktemp)
+&quot;$PEEROVA&quot; client &quot;$TICKET&quot; --forward &quot;$FORWARD&quot; --key &quot;$KEY&quot; &gt;&quot;$LOG&quot; 2&gt;&amp;1 &lt;/dev/null &amp;
+PV_PID=$!
+trap &#39;kill &quot;$PV_PID&quot; 2&gt;/dev/null; rm -f &quot;$LOG&quot;&#39; EXIT
+
+# READY = a line containing &quot;server port&quot; (&quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot;), 30 s max
+for _ in $(seq 300); do
+  grep -q &quot;server port&quot; &quot;$LOG&quot; &amp;&amp; break
+  kill -0 &quot;$PV_PID&quot; 2&gt;/dev/null || { cat &quot;$LOG&quot; &gt;&amp;2; echo &quot;peerova exited before connecting&quot; &gt;&amp;2; exit 1; }
+  sleep 0.1
+done
+grep -q &quot;server port&quot; &quot;$LOG&quot; || { echo &quot;peerova: timed out&quot; &gt;&amp;2; exit 1; }
+
+# Your existing socket code / program, unchanged:
+curl -s http://127.0.0.1:8888/</code></pre>
+<ul><li><code>--key</code> keeps the player&#39;s identity across runs (the server sees the same address, so banning players works).</li><li><code>peerova client</code> exits when the connection is lost (unless you add <code>--reconnect</code>); add <code>--token SECRET</code> when the server requires one.</li><li>Snippets for C#, Unity, Java, Node.js/Electron, Python, Go, C++ (no console window on Windows):
+<a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>.</li><li>Phones / consoles can&#39;t run child processes — use a native binding (the SDK).</li></ul>
+<h3 id="game-servers">Game servers</h3>
+<p>Several ports from one process, a separate Remote Desktop process for admins, a <code>127.a.b.c</code> address per player + <code>--banned</code>,
+<code>--hide-ip</code>, VPN mode: see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate the server. Keep it secret and never
+commit it.</li><li>The ticket is meant to be shared with clients (not a secret). <code>token</code> and <code>license</code> are secrets.</li><li>All traffic is end-to-end encrypted.</li><li>Command-line arguments can be visible to other users on the same machine (<code>ps</code>). On shared machines, keep
+<code>license</code>/<code>token</code> out of sight of other users.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (on both machines) for a network diagnosis.</li><li><strong>Binary not found</strong>: set <code>PEEROVA_BIN=/path/to/peerova</code> or add it to <code>PATH</code>; on Linux remember <code>chmod +x</code>.</li><li><strong><code>connect_failed</code> with <code>code</code> <code>E_TIMEOUT</code></strong>: check the ticket/code is current and the server is running; run
+<code>peerova doctor</code> on both machines.</li><li><strong>The 4th client is refused (<code>E_CCU_LIMIT</code>)</strong>: the server is in dev mode (max 3 clients) — add a <code>license</code>.</li><li><strong><code>error</code> <code>E_TOO_LARGE</code> when sending unreliable</strong>: payload &gt; 1180 bytes; use <code>&quot;reliable&quot;:true</code> or split it.</li><li><strong><code>E_IO</code> at startup</strong>: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li><strong>No events at all</strong>: commands not flushed, or you are reading stderr instead of stdout.</li><li><strong>Existing socket code can&#39;t connect to <code>127.0.0.1</code></strong>: <code>stdio</code> opens no port — use <code>peerova client --forward</code> (above).</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Can <code>stdio</code> replace <code>peerova client --forward</code>?</strong> No — <code>stdio</code> exchanges messages, it opens no local port.</li><li><strong>Latency?</strong> The sidecar adds a few ms + base64 per packet; latency-sensitive games should use a native binding.</li></ul>
+<h3 id="test-1">Test</h3>
+<pre><code class="language-sh">./test_stdio.sh             # uses jq if installed
+PV_NO_JQ=1 ./test_stdio.sh  # forces the pure-bash JSON path</code></pre></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

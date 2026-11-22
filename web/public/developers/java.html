@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Java — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Java: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Java — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Java: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/java">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Java — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Java</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#thêm-peerovajar-vào-project-khuyên-dùng">Thêm peerova.jar vào project (khuyên dùng)</a><a href="#tự-đặt-thư-viện-native-tuỳ-chọn">Tự đặt thư viện native (tuỳ chọn)</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#quy-tắc-thread">Quy tắc thread</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a></div><div lang="en"><h4>Java</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#add-peerovajar-to-your-project-recommended">Add peerova.jar to your project (recommended)</a><a href="#placing-the-native-libraries-yourself-optional">Placing the native libraries yourself (optional)</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#reliable-vs-unreliable">Reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#threading-rules">Threading rules</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Java</div>
+<h1>Peerova cho Java (JNI)</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=java#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p>Binding Java 8+ cho Peerova: kết nối P2P trực tiếp, mã hoá đầu-cuối. Gồm lớp <code>dev.peerova.Peerova</code>
+(<code>src/dev/peerova/Peerova.java</code>) và lớp keo JNI <code>peerova_jni.c</code>, gọi vào thư viện lõi <code>libpeerova</code>.
+Dùng được trên JVM desktop/server và Android (trên Android nên dùng wrapper Kotlin trong
+<a href="/developers/kotlin-android">Kotlin / Android</a>, cùng mã Java này bên dưới).</p>
+<p>Khái niệm (server, client, ticket, connect code, channel, sự kiện) và toàn bộ C API: <a href="/developers">Developer Guide</a>.
+Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Game/app Java có sẵn, giữ nguyên code socket</strong> (tình huống 2, JVM desktop/server): app tự chạy <code>peerova client</code> ẩn rồi kết nối
+<code>127.0.0.1</code> — xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>. Không dùng được trên Android (dùng SDK).</li><li><strong>Game mới hoặc host trong game</strong> (tình huống 3/4): dùng SDK <code>peerova.jar</code> bên dưới — message reliable/unreliable, sự kiện.</li><li>Bảng đầy đủ 4 tình huống: <a href="/developers#1-chọn-cách-tích-hợp">Chọn cách tích hợp</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> nhúng ticket vào game, hoặc tải ticket mới nhất từ URL của bạn khi khởi động; mã 6 ký tự chỉ
+dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết: <a href="/developers#2-người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a>.</p>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>JDK 8 trở lên để chạy (<code>peerova.jar</code> được biên dịch với <code>--release 8</code>). Để build lớp JNI: JDK (có <code>include/jni.h</code>) và <code>gcc</code>/<code>clang</code> (Windows: MinGW-w64).</li><li>Thư viện lõi trong gói SDK:
+<code>lib/linux-x86_64/libpeerova.so</code>, <code>lib/windows-x86_64/peerova.dll</code>. Header: <code>include/peerova.h</code> (bản sao: <code>bindings/c/peerova.h</code>).</li></ul>
+<h3 id="thêm-peerovajar-vào-project-khuyên-dùng">Thêm <code>peerova.jar</code> vào project (khuyên dùng)</h3>
+<p>Gói SDK có <strong><code>java/peerova.jar</code></strong>: một file duy nhất gồm API Java và thư viện native cho
+<strong>Windows x86_64</strong> (kèm bản legacy cho Windows 7 / 8.1 / Server 2012) và <strong>Linux x86_64</strong>. Chỉ cần thêm nó vào classpath —
+không cần <code>-Djava.library.path</code>, không cần chép <code>.dll</code>/<code>.so</code>:</p>
+<pre><code class="language-sh">java -cp peerova.jar:. MyApp          # Windows: java -cp peerova.jar;. MyApp</code></pre>
+<ul><li>Maven/Gradle: dùng như một jar cục bộ, ví dụ Gradle <code>implementation(files(&quot;libs/peerova.jar&quot;))</code>.</li><li>Lần đầu nạp lớp <code>Peerova</code>, thư viện native đúng hệ điều hành/kiến trúc được giải nén vào thư mục cache <strong>của người dùng</strong>
+(Windows <code>%LOCALAPPDATA%\Peerova\java</code>, Linux <code>~/.cache/peerova/java</code>), theo phiên bản và mã SHA-256, kiểm tra
+SHA-256 trước khi nạp. Không ghi gì vào thư mục làm việc. Các lần sau dùng lại file đã có.</li><li>Windows 7 / 8.1 / Server 2012 tự dùng bản legacy (ép bằng <code>-Dpeerova.windows.legacy=true|false</code>).</li><li>Đổi thư mục cache: <code>-Dpeerova.cache.dir=/thư/mục</code>. Tắt giải nén (chỉ dùng thư viện bạn tự đặt): <code>-Dpeerova.native.extract=false</code>.</li><li>Nền tảng khác (macOS…) hoặc khi không giải nén được: <code>Peerova</code> tự quay về cách nạp từ <code>java.library.path</code> ở bảng dưới.</li><li>Android <strong>không</strong> dùng jar này: dùng AAR / <code>jniLibs</code>, xem <a href="/developers/kotlin-android">Kotlin / Android</a>.</li></ul>
+<h3 id="tự-đặt-thư-viện-native-tuỳ-chọn">Tự đặt thư viện native (tuỳ chọn)</h3>
+<p>Chỉ cần khi không dùng thư viện có sẵn trong <code>peerova.jar</code> (Android, macOS, bản build riêng). Cần <strong>hai</strong> thư viện:
+<code>libpeerova</code> (lõi) và <code>libpeerova_jni</code> (lớp keo JNI, build từ <code>peerova_jni.c</code>). <code>Peerova</code> nạp chúng bằng
+<code>System.loadLibrary</code>, tức là tìm trong <code>java.library.path</code>; hoặc đặt đường dẫn tuyệt đối qua
+<code>-Dpeerova.lib.path=/…/libpeerova.so</code> và <code>-Dpeerova.jni.path=/…/libpeerova_jni.so</code> (khi có hai thuộc tính này, thư viện trong jar bị bỏ qua).</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>Tệp</th><th>Đặt ở đâu</th></tr></thead><tbody><tr><td>Linux x86_64</td><td><code>libpeerova.so</code> + <code>libpeerova_jni.so</code></td><td>cùng một thư mục, chạy <code>java -Djava.library.path=&lt;thư mục&gt;</code>. <code>libpeerova_jni.so</code> do <code>build.sh</code> tạo có rpath <code>$ORIGIN</code> nên tự tìm <code>libpeerova.so</code> nằm cạnh nó; cách khác: <code>LD_LIBRARY_PATH</code></td></tr><tr><td>Windows x86_64</td><td><code>peerova.dll</code> + <code>peerova_jni.dll</code></td><td>cạnh file <code>.exe</code>/launcher, hoặc trong thư mục <code>-Djava.library.path</code>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ công cụ dòng lệnh <code>peerova</code> cần nó cho chế độ VPN)</td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code> + <code>libpeerova_jni.dylib</code></td><td>liên hệ Peerova để nhận bản build macOS; trong app bundle đặt ở <code>Contents/Frameworks</code></td></tr><tr><td>Android</td><td><code>jniLibs/&lt;abi&gt;/libpeerova.so</code> + <code>libpeerova_jni.so</code></td><td>liên hệ Peerova để nhận bản build Android; xem <a href="/developers/kotlin-android">Kotlin / Android</a></td></tr><tr><td>iOS</td><td>—</td><td>JNI không chạy trên iOS; liên hệ Peerova (thư viện tĩnh <code>libpeerova.a</code>, dùng binding Swift)</td></tr></tbody></table></div>
+<h3 id="cài-đặt">Cài đặt</h3>
+<p>Linux / macOS (từ <code>bindings/java</code>):</p>
+<pre><code class="language-sh">./build.sh build              # -&gt; build/peerova.jar, build/libpeerova_jni.so, build/libpeerova.so (bản sao)
+./build.sh                    # build + chạy test round-trip (in &quot;PASS&quot;)</code></pre>
+<p><code>build.sh</code> tìm <code>libpeerova.so</code> trong <code>lib/linux-x86_64</code> của gói SDK; đổi bằng <code>PEEROVA_LIB_DIR=/thư/mục</code>.
+Thông thường bạn <strong>không cần build</strong>: dùng <code>java/peerova.jar</code> có sẵn trong gói SDK.
+Header lấy từ <code>../c</code> (đổi bằng <code>PEEROVA_INCLUDE</code>). <code>JAVA_HOME</code> tự dò từ <code>javac</code>.</p>
+<p>Windows (MinGW-w64, trong <code>bindings\java</code>):</p>
+<pre><code class="language-bat">x86_64-w64-mingw32-gcc -O2 -shared peerova_jni.c -I&quot;%JAVA_HOME%\include&quot; -I&quot;%JAVA_HOME%\include\win32&quot; -I..\c ^
+    -L..\..\lib\windows-x86_64 -lpeerova -o peerova_jni.dll
+javac --release 8 -d classes src\dev\peerova\Peerova.java src\dev\peerova\NativeLoader.java &amp;&amp; jar cf peerova.jar -C classes .</code></pre>
+<p>Sau đó thêm <code>peerova.jar</code> vào classpath (Maven/Gradle: dùng như một jar cục bộ) và đặt các thư viện native như bảng trên.</p>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>Server:</p>
+<pre><code class="language-java">import dev.peerova.Peerova;
+
+try (Peerova.Server srv = Peerova.Server.start(&quot;{\&quot;port\&quot;:47000,\&quot;key_file\&quot;:\&quot;server.key\&quot;}&quot;)) {
+    System.out.println(&quot;ticket: &quot; + srv.ticket());        // gửi chuỗi này cho client
+    while (true) {
+        Peerova.Event ev = srv.poll(100);                  // chờ tối đa 100 ms
+        if (ev == null) continue;
+        if (ev.type == Peerova.CONNECTED) srv.send(ev.peer, &quot;chào&quot;, 0, true);
+        if (ev.type == Peerova.MESSAGE) System.out.println(ev.peer + &quot;: &quot; + ev.text());
+        if (srv.roomCode() != null) { /* connect code 6 ký tự, chỉ có khi cấu hình &quot;app&quot; + &quot;share&quot; */ }
+    }
+}</code></pre>
+<p><code>Server.start</code> chặn tới khi ticket sẵn sàng (tối đa khoảng 3 giây). Ticket ổn định với cùng <code>key_file</code>.</p>
+<p>Connect code: khởi động server với <code>&quot;app&quot;</code> (mã project trên website Peerova) và <code>&quot;share&quot;</code>, rồi gọi
+<code>srv.roomCode()</code> định kỳ tới khi nó khác <code>null</code> (website cấp mã ngay sau khi server khởi động):</p>
+<pre><code class="language-java">Peerova.Server srv = Peerova.Server.start(
+    &quot;{\&quot;app\&quot;:\&quot;prj_xxx\&quot;,\&quot;share\&quot;:{\&quot;name\&quot;:\&quot;Phòng của Lan\&quot;,\&quot;public\&quot;:true,\&quot;max\&quot;:8}}&quot;);
+String code = srv.roomCode();   // ví dụ &quot;K7Q2XD&quot;, hoặc null nếu chưa có</code></pre>
+<p>Client — truyền ticket <strong>hoặc</strong> connect code 6 ký tự:</p>
+<pre><code class="language-java">try (Peerova.Client cli = Peerova.Client.connect(ticketOrCode)) {   // trả về ngay
+    Peerova.Event ev = cli.poll(20000);
+    if (ev == null || ev.type == Peerova.CONNECT_FAILED) throw new RuntimeException(ev == null ? &quot;timeout&quot; : ev.text());
+    long server = ev.peer;                                           // CONNECTED
+    cli.send(server, &quot;xin chào&quot;, 0, true);
+}</code></pre>
+<p>Với ticket, <code>connect</code> trả về ngay. Với connect code, <code>connect</code> tra mã trên website Peerova trước (một request HTTPS,
+cần Internet) và ném <code>PeerovaException</code> nếu mã không tồn tại.</p>
+<p>Kết nối là tự động: thử kết nối trực tiếp trước; khi mạng chặn kết nối trực tiếp, Peerova tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<p>Ví dụ đầy đủ: <span class="mdoc-ref"><code>examples/Chat.java</code></span> (chat + đồng bộ vị trí 20 Hz). Cách chạy ở đầu file.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi reliable hay unreliable</h3>
+<p><code>send(peer, data, channel, reliable)</code> — <code>channel</code> từ 0 đến 255.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code></th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>tới nơi, đúng thứ tự trong cùng channel</td><td>có thể mất hoặc đảo thứ tự</td></tr><tr><td>Kích thước</td><td>có thể lớn</td><td>tối đa <strong>1180 byte</strong> (<code>Peerova.MAX_UNRELIABLE_PAYLOAD</code>); lớn hơn sẽ bị từ chối</td></tr><tr><td>Dùng cho</td><td>chat, inventory, RPC, khối dữ liệu file</td><td>input, vị trí, trạng thái realtime kiểu voice — gói mới thay gói cũ</td></tr></tbody></table></div>
+<p>Các channel độc lập: một tin reliable bị chậm trên channel 0 không chặn channel 1. Nên tách loại dữ liệu theo channel
+(ví dụ 0 = chat, 1 = vị trí, 2 = RPC). Có thêm <code>send(peer, String, …)</code>, <code>send(peer, byte[], off, len, …)</code> và
+<code>send(peer, ByteBuffer, …)</code> (ByteBuffer direct: không copy).</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>poll()</code> (không chặn) hoặc <code>poll(timeoutMs)</code> trả về <code>Peerova.Event</code> hoặc <code>null</code>:</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Ý nghĩa</th><th>Trường dùng được</th></tr></thead><tbody><tr><td><code>CONNECTED</code></td><td>server: một client vừa vào; client: đã kết nối tới server</td><td><code>peer</code></td></tr><tr><td><code>MESSAGE</code></td><td>có tin nhắn</td><td><code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code> / <code>text()</code></td></tr><tr><td><code>DISCONNECTED</code></td><td>peer rời đi</td><td><code>peer</code>, <code>text()</code> = lý do</td></tr><tr><td><code>CONNECT_FAILED</code></td><td>(client) kết nối thất bại</td><td><code>text()</code> = lý do</td></tr></tbody></table></div>
+<p><code>ev.data</code> là bản sao Java, giữ lại thoải mái. Mẫu vòng lặp thường dùng:</p>
+<ul><li><strong>Ứng dụng/server</strong>: một thread riêng gọi <code>poll(100)</code> liên tục, chuyển sự kiện sang thread khác qua hàng đợi nếu cần.</li><li><strong>Game loop</strong>: mỗi frame gọi <code>poll()</code> (không chặn) trong vòng <code>while ((ev = node.poll()) != null)</code> để xử lý hết sự kiện đang chờ.</li></ul>
+<h3 id="quy-tắc-thread">Quy tắc thread</h3>
+<p><code>send</code>, <code>poll</code>, <code>disconnect</code>, <code>peerCount</code> an toàn khi gọi từ nhiều thread. Chỉ chạy <strong>một</strong> vòng poll cho mỗi node.
+<strong>Không bao giờ</strong> gọi <code>close()</code> khi thread khác đang ở trong <code>poll</code>/<code>send</code> của cùng node: dừng thread poll trước, rồi mới <code>close()</code>.
+Trên Android không gọi <code>Server.start</code>, <code>poll(timeout)</code> hay <code>Client.connect</code> với connect code trên main thread.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node.disconnect(peer)</code> đóng một kết nối (sau đó có sự kiện <code>DISCONNECTED</code>).</li><li><code>node.close()</code> (hoặc try-with-resources) ngắt mọi peer và giải phóng node native; gọi nhiều lần không sao.
+Sau khi đóng, mọi phương thức ném <code>IllegalStateException</code>.</li><li>Trước khi đóng client, nên <code>poll</code> thêm vài trăm ms để tin reliable vừa gửi kịp tới nơi.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li>Lỗi native ném <code>Peerova.PeerovaException</code>: <code>e.code</code> là mã lỗi ổn định (<code>Peerova.E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CODE_NOT_FOUND</code>…,
+bảng đầy đủ: <a href="/developers#mã-lỗi">Mã lỗi</a>); message là văn bản tiếng Anh <code>&quot;E_NAME: ...&quot;</code>. Lý do của <code>CONNECT_FAILED</code> /
+<code>DISCONNECTED</code> cùng định dạng: <code>ev.errorCode()</code>.</li><li><code>trySend(...)</code> trả <code>false</code> thay vì ném ngoại lệ (hợp cho gửi unreliable tần suất cao).</li><li>Lỗi tham số: <code>IllegalArgumentException</code> (channel ngoài 0..255, ticket rỗng), <code>IndexOutOfBoundsException</code> (off/len sai).</li><li><code>UnsatisfiedLinkError</code> khi nạp lớp <code>Peerova</code>: không tìm thấy thư viện native (xem phần Khắc phục sự cố).</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Server (<code>Server.start(json)</code>, <code>json</code> có thể <code>null</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng lắng nghe; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file khoá định danh server; cùng khoá ⇒ cùng ticket. Được tạo nếu chưa có</td></tr><tr><td><code>license</code></td><td>—</td><td>license key <code>PVA-...</code>. Không có: chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>giới hạn số client đồng thời</td></tr><tr><td><code>token</code></td><td>—</td><td>bí mật chung; client phải gửi đúng <code>token</code> mới được vào</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>tự mở cổng trên router qua UPnP</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket riêng tư: ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã project trên website Peerova (cần cho connect code)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;:&quot;...&quot;,&quot;public&quot;:true,&quot;max&quot;:16,&quot;mode&quot;:&quot;...&quot;,&quot;region&quot;:&quot;VN&quot;}</code>: thông tin đăng lên website để nhận connect code</td></tr></tbody></table></div>
+<p>Client (<code>Client.connect(ticket, json)</code>): <code>token</code> (phải khớp server), <code>timeout_ms</code> (mặc định <code>20000</code>), <code>key_file</code> (tuỳ chọn:
+file danh tính client, tạo nếu chưa có, thư mục phải tồn tại — lưu trong thư mục dữ liệu ứng dụng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>, để người
+chơi giữ cùng danh tính và cùng địa chỉ ổn định trên server giữa các lần chạy; chặn theo địa chỉ chỉ có tác dụng khi họ còn giữ file này,
+muốn chắc chắn hãy dùng tài khoản / token).</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Khi game/app đã có code socket TCP/UDP và người chơi <strong>không được phải chạy gì</strong>: phát hành <code>peerova.exe</code> (Windows) /
+<code>peerova</code> (Linux, macOS) kèm app (lấy từ <code>lib/&lt;nền tảng&gt;/</code> của gói SDK). App chạy
+<code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (Java không mở cửa sổ console trên Windows),
+đọc output (UTF-8) từng dòng, coi là <strong>sẵn sàng</strong> khi một dòng chứa chuỗi ASCII <code>server port</code> (công cụ in <code>✔ ĐÃ KẾT NỐI …</code> rồi
+<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, mỗi <code>--forward</code> một dòng), rồi code socket cũ kết nối <code>127.0.0.1:8888</code>. Thất bại khi
+process thoát trước (mã thoát <code>1</code>, dòng bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây (process bị dừng). Process bị dừng khi JVM thoát.
+Không cần <code>peerova.jar</code> cho cách này.</p>
+<pre><code class="language-java">// PeerovaTunnel.java — Java 8+. Runs the bundled `peerova` CLI and waits until the local port is open.
+// Java starts console programs without a console window on Windows.
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+public final class PeerovaTunnel implements AutoCloseable {
+    private Process proc;
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    public boolean start(String exe, String ticket, String forward, Path keyFile, long timeoutMs)
+            throws IOException, InterruptedException {
+        Files.createDirectories(keyFile.toAbsolutePath().getParent());
+        ProcessBuilder pb = new ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.toString());
+        pb.redirectErrorStream(true);                       // stdout + stderr in one stream
+        proc = pb.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+
+        CountDownLatch ready = new CountDownLatch(1);
+        Thread reader = new Thread(() -&gt; {
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) {
+                    System.out.println(&quot;[peerova] &quot; + line);
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (line.contains(&quot;server port&quot;)) ready.countDown();
+                }
+            } catch (IOException ignored) { }
+        }, &quot;peerova-output&quot;);
+        reader.setDaemon(true);
+        reader.start();
+
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!proc.isAlive() || System.currentTimeMillis() &gt; deadline) { close(); return false; }
+        }
+        return true;
+    }
+
+    public boolean isAlive() { return proc != null &amp;&amp; proc.isAlive(); }
+
+    @Override public void close() { if (proc != null &amp;&amp; proc.isAlive()) proc.destroyForcibly(); }
+}</code></pre>
+<pre><code class="language-java">boolean win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;);
+String appData = win ? System.getenv(&quot;APPDATA&quot;) : System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;;
+Path key = java.nio.file.Paths.get(appData, &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+String exe = win ? &quot;peerova\\peerova.exe&quot; : &quot;peerova/peerova&quot;;   // next to your game
+
+PeerovaTunnel tunnel = new PeerovaTunnel();
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30_000)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;);
+}</code></pre>
+<ul><li>Linux/macOS: file <code>peerova</code> phải có quyền chạy (<code>chmod +x</code>). Thư mục chứa <code>--key</code> phải tồn tại (code trên tự tạo).</li><li>Nếu cổng 8888 có thể đang bận trên máy người chơi, chọn cổng local khác: <code>tcp:38888=8888</code>.</li><li>Tuỳ chọn khác của <code>peerova client</code>: <code>--reconnect</code>, <code>--token SECRET</code>, <code>--bind IP</code>.</li><li>Android không chạy được công cụ dòng lệnh như process con — dùng SDK (xem <a href="/developers/kotlin-android">Kotlin / Android</a>).</li><li><code>peerova stdio</code> <strong>không</strong> mở cổng local (nó là SDK message dạng JSON lines), nên không dùng cho cách này.</li><li>Chi tiết: <a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">Game tự chạy peerova ẩn</a>.</li></ul>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Nhiều cổng trong một process (<code>--expose</code> lặp lại), tách Remote Desktop cho admin và game công khai thành các process riêng, mỗi người
+chơi một địa chỉ <code>127.a.b.c</code> riêng + cấm bằng <code>--banned</code>, ẩn IP máy chủ (<code>--hide-ip</code> / <code>&quot;hide_ip&quot;: true</code>), chế độ VPN:
+<a href="/developers#7-tính-năng-máy-chủ-game">Tính năng máy chủ game</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả làm server của bạn. Giữ bí mật, <strong>không commit</strong> vào git.</li><li>Ticket và connect code không phải bí mật: cứ nhúng vào game hoặc chia sẻ cho client.</li><li><code>token</code> và <code>license</code> là bí mật: không nhúng vào client phát hành công khai nếu không cần.</li><li>Toàn bộ dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chẩn đoán mạng: chạy <code>peerova doctor</code> bằng công cụ dòng lệnh <code>peerova</code> (có trong <code>lib/&lt;nền tảng&gt;/</code> của gói SDK).</li><li><code>UnsatisfiedLinkError</code> khi dùng <code>peerova.jar</code>: thông báo lỗi nêu lý do không dùng được thư viện trong jar (ví dụ thư mục cache không
+ghi được → đặt <code>-Dpeerova.cache.dir</code>; nền tảng không có trong jar → tự đặt thư viện).</li><li><code>UnsatisfiedLinkError: no peerova_jni in java.library.path</code>: kiểm tra <code>-Djava.library.path</code> trỏ tới thư mục chứa
+<code>libpeerova_jni.so</code>/<code>peerova_jni.dll</code>, và <code>libpeerova.so</code>/<code>peerova.dll</code> nằm cạnh nó (hoặc trong <code>LD_LIBRARY_PATH</code>/<code>PATH</code>).</li><li><code>CONNECT_FAILED</code> sau khoảng 20 giây (timeout): server chưa chạy, ticket/code sai, hoặc <code>token</code> không khớp. Chạy <code>peerova doctor</code> ở cả hai máy.</li><li>Client thứ 4 bị từ chối: server đang ở chế độ dev (không có <code>license</code>), tối đa 3 client.</li><li><code>PeerovaException</code> khi gửi unreliable: payload vượt 1180 byte — chia nhỏ hoặc gửi reliable.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket vào game hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Có cần chép <code>.dll</code>/<code>.so</code> không?</strong> Không, với Windows/Linux x86_64: <code>peerova.jar</code> có sẵn thư viện native và tự giải nén vào cache của người dùng.</li><li><strong>Ticket có phải bí mật không?</strong> Không; <code>server.key</code>, <code>license</code>, <code>token</code> mới là bí mật.</li><li><strong>Kết nối không được?</strong> Chạy <code>peerova doctor</code> trên cả hai máy. Thêm: <a href="/developers#15-khắc-phục-sự-cố">Khắc phục sự cố</a> · <a href="/developers#16-faq">FAQ</a>.</li></ul></div>
+<div lang="en"><p>Java 8+ binding for Peerova: direct P2P connections, end-to-end encrypted. It consists of the class
+<code>dev.peerova.Peerova</code> (<code>src/dev/peerova/Peerova.java</code>) and the JNI glue <code>peerova_jni.c</code>, which calls the core
+library <code>libpeerova</code>. It runs on desktop/server JVMs and on Android (on Android prefer the Kotlin wrapper in
+<a href="/developers/kotlin-android">Kotlin / Android</a>, which uses this same Java code underneath).</p>
+<p>Concepts (server, client, ticket, connect code, channels, events) and the full C API: <a href="/developers">Developer Guide</a>.
+Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>Existing Java game/app, keep your socket code</strong> (scenario 2, desktop/server JVM): the app starts <code>peerova client</code> hidden, then connects
+to <code>127.0.0.1</code> — see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>. Not possible on Android (use the SDK).</li><li><strong>New game or host-in-game</strong> (scenarios 3/4): use the <code>peerova.jar</code> SDK below — reliable/unreliable messages, events.</li><li>All 4 scenarios: <a href="/developers#1-choosing-an-integration">Choosing an integration</a>.</li></ul>
+<p><strong>Players never type anything:</strong> embed the ticket in the game, or fetch the latest ticket from your own URL at startup; 6-character
+codes are only for inviting friends to player-hosted rooms. Details: <a href="/developers#2-players-never-type-anything">Players never type anything</a>.</p>
+<h3 id="requirements">Requirements</h3>
+<ul><li>JDK 8 or newer to run (<code>peerova.jar</code> is compiled with <code>--release 8</code>). To build the JNI glue: a JDK (with <code>include/jni.h</code>) and <code>gcc</code>/<code>clang</code> (Windows: MinGW-w64).</li><li>Core library from the SDK package:
+<code>lib/linux-x86_64/libpeerova.so</code>, <code>lib/windows-x86_64/peerova.dll</code>. Header: <code>include/peerova.h</code> (copy: <code>bindings/c/peerova.h</code>).</li></ul>
+<h3 id="add-peerovajar-to-your-project-recommended">Add <code>peerova.jar</code> to your project (recommended)</h3>
+<p>The SDK package contains <strong><code>java/peerova.jar</code></strong>: a single file with the Java API and the native library for
+<strong>Windows x86_64</strong> (plus a legacy build for Windows 7 / 8.1 / Server 2012) and <strong>Linux x86_64</strong>. Just put it on the
+classpath — no <code>-Djava.library.path</code>, no <code>.dll</code>/<code>.so</code> files to copy:</p>
+<pre><code class="language-sh">java -cp peerova.jar:. MyApp          # Windows: java -cp peerova.jar;. MyApp</code></pre>
+<ul><li>Maven/Gradle: use it as a local jar, e.g. Gradle <code>implementation(files(&quot;libs/peerova.jar&quot;))</code>.</li><li>The first time the <code>Peerova</code> class loads, the native library for the current OS/architecture is extracted to a
+<strong>per-user</strong> cache directory (Windows <code>%LOCALAPPDATA%\Peerova\java</code>, Linux <code>~/.cache/peerova/java</code>), versioned by
+release and SHA-256, and its SHA-256 is verified before loading. Nothing is written to the working directory. Later runs reuse the file.</li><li>Windows 7 / 8.1 / Server 2012 automatically get the legacy build (force with <code>-Dpeerova.windows.legacy=true|false</code>).</li><li>Change the cache directory with <code>-Dpeerova.cache.dir=/some/dir</code>. Disable extraction (use only libraries you place yourself): <code>-Dpeerova.native.extract=false</code>.</li><li>Other platforms (macOS, ...) or when extraction is impossible: <code>Peerova</code> falls back to loading from <code>java.library.path</code> as in the table below.</li><li>Android does <strong>not</strong> use this jar: use the AAR / <code>jniLibs</code>, see <a href="/developers/kotlin-android">Kotlin / Android</a>.</li></ul>
+<h3 id="placing-the-native-libraries-yourself-optional">Placing the native libraries yourself (optional)</h3>
+<p>Only needed when you don&#39;t use the libraries inside <code>peerova.jar</code> (Android, macOS, custom builds). <strong>Two</strong> libraries
+are needed: <code>libpeerova</code> (core) and <code>libpeerova_jni</code> (JNI glue, built from <code>peerova_jni.c</code>). <code>Peerova</code> loads them with
+<code>System.loadLibrary</code>, i.e. from <code>java.library.path</code>; or give absolute paths with
+<code>-Dpeerova.lib.path=/…/libpeerova.so</code> and <code>-Dpeerova.jni.path=/…/libpeerova_jni.so</code> (when set, the jar&#39;s libraries are skipped).</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>Files</th><th>Location</th></tr></thead><tbody><tr><td>Linux x86_64</td><td><code>libpeerova.so</code> + <code>libpeerova_jni.so</code></td><td>same directory, run <code>java -Djava.library.path=&lt;dir&gt;</code>. The <code>libpeerova_jni.so</code> built by <code>build.sh</code> has rpath <code>$ORIGIN</code>, so it finds <code>libpeerova.so</code> next to it; alternatively <code>LD_LIBRARY_PATH</code></td></tr><tr><td>Windows x86_64</td><td><code>peerova.dll</code> + <code>peerova_jni.dll</code></td><td>next to the <code>.exe</code>/launcher, or in the <code>-Djava.library.path</code> directory. <code>wintun.dll</code> is <strong>not</strong> needed (only the <code>peerova</code> command-line tool needs it, for its VPN mode)</td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code> + <code>libpeerova_jni.dylib</code></td><td>contact Peerova for macOS builds; inside an app bundle put them in <code>Contents/Frameworks</code></td></tr><tr><td>Android</td><td><code>jniLibs/&lt;abi&gt;/libpeerova.so</code> + <code>libpeerova_jni.so</code></td><td>contact Peerova for Android builds; see <a href="/developers/kotlin-android">Kotlin / Android</a></td></tr><tr><td>iOS</td><td>—</td><td>JNI does not run on iOS; contact Peerova (static library <code>libpeerova.a</code>, use the Swift binding)</td></tr></tbody></table></div>
+<h3 id="install">Install</h3>
+<p>Linux / macOS (from <code>bindings/java</code>):</p>
+<pre><code class="language-sh">./build.sh build              # -&gt; build/peerova.jar, build/libpeerova_jni.so, build/libpeerova.so (copy)
+./build.sh                    # build + run the round-trip test (prints &quot;PASS&quot;)</code></pre>
+<p><code>build.sh</code> looks for <code>libpeerova.so</code> in the SDK package&#39;s <code>lib/linux-x86_64</code>; override with <code>PEEROVA_LIB_DIR=/some/dir</code>.
+Usually you <strong>don&#39;t need to build</strong> anything: use the ready-made <code>java/peerova.jar</code> from the SDK package.
+The header comes from <code>../c</code> (override with <code>PEEROVA_INCLUDE</code>). <code>JAVA_HOME</code> is detected from <code>javac</code>.</p>
+<p>Windows (MinGW-w64, in <code>bindings\java</code>):</p>
+<pre><code class="language-bat">x86_64-w64-mingw32-gcc -O2 -shared peerova_jni.c -I&quot;%JAVA_HOME%\include&quot; -I&quot;%JAVA_HOME%\include\win32&quot; -I..\c ^
+    -L..\..\lib\windows-x86_64 -lpeerova -o peerova_jni.dll
+javac --release 8 -d classes src\dev\peerova\Peerova.java src\dev\peerova\NativeLoader.java &amp;&amp; jar cf peerova.jar -C classes .</code></pre>
+<p>Then add <code>peerova.jar</code> to the classpath (Maven/Gradle: as a local jar) and place the native libraries as in the table above.</p>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-java">import dev.peerova.Peerova;
+
+try (Peerova.Server srv = Peerova.Server.start(&quot;{\&quot;port\&quot;:47000,\&quot;key_file\&quot;:\&quot;server.key\&quot;}&quot;)) {
+    System.out.println(&quot;ticket: &quot; + srv.ticket());        // give this string to clients
+    while (true) {
+        Peerova.Event ev = srv.poll(100);                  // wait up to 100 ms
+        if (ev == null) continue;
+        if (ev.type == Peerova.CONNECTED) srv.send(ev.peer, &quot;welcome&quot;, 0, true);
+        if (ev.type == Peerova.MESSAGE) System.out.println(ev.peer + &quot;: &quot; + ev.text());
+        if (srv.roomCode() != null) { /* 6-char connect code, only with &quot;app&quot; + &quot;share&quot; config */ }
+    }
+}</code></pre>
+<p><code>Server.start</code> blocks until the ticket is ready (about 3 seconds at most). The ticket is stable for the same <code>key_file</code>.</p>
+<p>Connect code: start the server with <code>&quot;app&quot;</code> (your project id from the Peerova website) and <code>&quot;share&quot;</code>, then call
+<code>srv.roomCode()</code> periodically until it is non-null (the website assigns it shortly after the server starts):</p>
+<pre><code class="language-java">Peerova.Server srv = Peerova.Server.start(
+    &quot;{\&quot;app\&quot;:\&quot;prj_xxx\&quot;,\&quot;share\&quot;:{\&quot;name\&quot;:\&quot;Lan&#39;s room\&quot;,\&quot;public\&quot;:true,\&quot;max\&quot;:8}}&quot;);
+String code = srv.roomCode();   // e.g. &quot;K7Q2XD&quot;, or null if not available yet</code></pre>
+<p>Client — pass the ticket <strong>or</strong> the 6-character connect code:</p>
+<pre><code class="language-java">try (Peerova.Client cli = Peerova.Client.connect(ticketOrCode)) {   // returns immediately
+    Peerova.Event ev = cli.poll(20000);
+    if (ev == null || ev.type == Peerova.CONNECT_FAILED) throw new RuntimeException(ev == null ? &quot;timeout&quot; : ev.text());
+    long server = ev.peer;                                           // CONNECTED
+    cli.send(server, &quot;hello&quot;, 0, true);
+}</code></pre>
+<p>With a ticket, <code>connect</code> returns immediately. With a connect code, <code>connect</code> first looks the code up on the Peerova
+website (one HTTPS request, needs Internet) and throws <code>PeerovaException</code> if the code does not exist.</p>
+<p>Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted route</strong> (still end-to-end encrypted).</p>
+<p>Complete example: <span class="mdoc-ref"><code>examples/Chat.java</code></span> (chat + 20 Hz position sync). How to run is at the top of the file.</p>
+<h3 id="reliable-vs-unreliable">Reliable vs unreliable</h3>
+<p><code>send(peer, data, channel, reliable)</code> — <code>channel</code> is 0 to 255.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code></th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order within the channel</td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>can be large</td><td>at most <strong>1180 bytes</strong> (<code>Peerova.MAX_UNRELIABLE_PAYLOAD</code>); larger is rejected</td></tr><tr><td>Use for</td><td>chat, inventory, RPCs, file chunks</td><td>inputs, positions, voice-like realtime state — newer packets replace older ones</td></tr></tbody></table></div>
+<p>Channels are independent: a delayed reliable message on channel 0 does not block channel 1. Split data kinds across
+channels (e.g. 0 = chat, 1 = positions, 2 = RPC). Overloads: <code>send(peer, String, …)</code>, <code>send(peer, byte[], off, len, …)</code>
+and <code>send(peer, ByteBuffer, …)</code> (direct ByteBuffer: no copy).</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>poll()</code> (non-blocking) or <code>poll(timeoutMs)</code> returns a <code>Peerova.Event</code> or <code>null</code>:</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Meaning</th><th>Fields</th></tr></thead><tbody><tr><td><code>CONNECTED</code></td><td>server: a client joined; client: connected to the server</td><td><code>peer</code></td></tr><tr><td><code>MESSAGE</code></td><td>a message arrived</td><td><code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code> / <code>text()</code></td></tr><tr><td><code>DISCONNECTED</code></td><td>a peer left</td><td><code>peer</code>, <code>text()</code> = reason</td></tr><tr><td><code>CONNECT_FAILED</code></td><td>(client) the connection attempt failed</td><td><code>text()</code> = reason</td></tr></tbody></table></div>
+<p><code>ev.data</code> is a Java copy and may be kept. Common loop patterns:</p>
+<ul><li><strong>App/server</strong>: a dedicated thread calling <code>poll(100)</code> in a loop, handing events to other threads through a queue if needed.</li><li><strong>Game loop</strong>: each frame drain pending events with the non-blocking <code>while ((ev = node.poll()) != null)</code>.</li></ul>
+<h3 id="threading-rules">Threading rules</h3>
+<p><code>send</code>, <code>poll</code>, <code>disconnect</code>, <code>peerCount</code> are safe to call from multiple threads. Run only <strong>one</strong> poll loop per node.
+<strong>Never</strong> call <code>close()</code> while another thread is inside <code>poll</code>/<code>send</code> on the same node: stop the poll thread first, then <code>close()</code>.
+On Android do not call <code>Server.start</code>, <code>poll(timeout)</code> or <code>Client.connect</code> with a connect code on the main thread.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node.disconnect(peer)</code> closes one connection (a <code>DISCONNECTED</code> event follows).</li><li><code>node.close()</code> (or try-with-resources) disconnects all peers and frees the native node; calling it twice is fine.
+After closing, every method throws <code>IllegalStateException</code>.</li><li>Before closing a client, <code>poll</code> for a few hundred ms so reliable messages you just sent can arrive.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li>Native failures throw <code>Peerova.PeerovaException</code>: <code>e.code</code> is a stable error code (<code>Peerova.E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>,
+<code>E_CODE_NOT_FOUND</code>, ...; full table: <a href="/developers#error-codes">Error codes</a>); the message is English text <code>&quot;E_NAME: ...&quot;</code>.
+<code>CONNECT_FAILED</code> / <code>DISCONNECTED</code> reasons use the same format: <code>ev.errorCode()</code>.</li><li><code>trySend(...)</code> returns <code>false</code> instead of throwing (handy for high-rate unreliable sends).</li><li>Argument errors: <code>IllegalArgumentException</code> (channel outside 0..255, empty ticket), <code>IndexOutOfBoundsException</code> (bad off/len).</li><li><code>UnsatisfiedLinkError</code> when the <code>Peerova</code> class loads: native library not found (see Troubleshooting).</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p>Server (<code>Server.start(json)</code>, <code>json</code> may be <code>null</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>listen port; <code>0</code> = random port</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity key file; same key ⇒ same ticket. Created if missing</td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> license key. Without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>cap on concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret; clients must present the same <code>token</code></td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>open the port on the router via UPnP</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>private ticket: the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;:&quot;...&quot;,&quot;public&quot;:true,&quot;max&quot;:16,&quot;mode&quot;:&quot;...&quot;,&quot;region&quot;:&quot;VN&quot;}</code>: listing published on the website to get a connect code</td></tr></tbody></table></div>
+<p>Client (<code>Client.connect(ticket, json)</code>): <code>token</code> (must match the server), <code>timeout_ms</code> (default <code>20000</code>), <code>key_file</code> (optional:
+the client identity file, created if missing, the folder must exist — store it in the user&#39;s app-data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>,
+so the player keeps the same identity and the same stable address on the server across runs; banning by address works per player
+only while they keep that file — accounts / tokens are the robust way).</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>When the game/app already has TCP/UDP socket code and players <strong>must not run anything</strong>: ship <code>peerova.exe</code> (Windows) /
+<code>peerova</code> (Linux, macOS) with the app (from the SDK package&#39;s <code>lib/&lt;platform&gt;/</code>). The app starts
+<code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (Java opens no console window on Windows),
+reads the output (UTF-8) line by line, treats it as <strong>ready</strong> when a line contains the ASCII text <code>server port</code> (the tool prints
+<code>✔ ĐÃ KẾT NỐI …</code> (&quot;connected&quot;) then <code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, once per <code>--forward</code>), then the existing socket code
+connects to <code>127.0.0.1:8888</code>. It fails if the process exits first (exit code <code>1</code>, a line starting with <code>lỗi:</code> = &quot;error:&quot;) or after 30 seconds
+(the process is killed). The process is killed when the JVM exits. <code>peerova.jar</code> is not needed for this.</p>
+<pre><code class="language-java">// PeerovaTunnel.java — Java 8+. Runs the bundled `peerova` CLI and waits until the local port is open.
+// Java starts console programs without a console window on Windows.
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+public final class PeerovaTunnel implements AutoCloseable {
+    private Process proc;
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    public boolean start(String exe, String ticket, String forward, Path keyFile, long timeoutMs)
+            throws IOException, InterruptedException {
+        Files.createDirectories(keyFile.toAbsolutePath().getParent());
+        ProcessBuilder pb = new ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.toString());
+        pb.redirectErrorStream(true);                       // stdout + stderr in one stream
+        proc = pb.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+
+        CountDownLatch ready = new CountDownLatch(1);
+        Thread reader = new Thread(() -&gt; {
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) {
+                    System.out.println(&quot;[peerova] &quot; + line);
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (line.contains(&quot;server port&quot;)) ready.countDown();
+                }
+            } catch (IOException ignored) { }
+        }, &quot;peerova-output&quot;);
+        reader.setDaemon(true);
+        reader.start();
+
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!proc.isAlive() || System.currentTimeMillis() &gt; deadline) { close(); return false; }
+        }
+        return true;
+    }
+
+    public boolean isAlive() { return proc != null &amp;&amp; proc.isAlive(); }
+
+    @Override public void close() { if (proc != null &amp;&amp; proc.isAlive()) proc.destroyForcibly(); }
+}</code></pre>
+<pre><code class="language-java">boolean win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;);
+String appData = win ? System.getenv(&quot;APPDATA&quot;) : System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;;
+Path key = java.nio.file.Paths.get(appData, &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+String exe = win ? &quot;peerova\\peerova.exe&quot; : &quot;peerova/peerova&quot;;   // next to your game
+
+PeerovaTunnel tunnel = new PeerovaTunnel();
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30_000)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;);
+}</code></pre>
+<ul><li>Linux/macOS: the <code>peerova</code> file must be executable (<code>chmod +x</code>). The <code>--key</code> folder must exist (the code above creates it).</li><li>If port 8888 may be in use on the player&#39;s machine, pick another local port: <code>tcp:38888=8888</code>.</li><li>Other <code>peerova client</code> options: <code>--reconnect</code>, <code>--token SECRET</code>, <code>--bind IP</code>.</li><li>Android can&#39;t run the command-line tool as a child process — use the SDK (see <a href="/developers/kotlin-android">Kotlin / Android</a>).</li><li><code>peerova stdio</code> does <strong>not</strong> open local ports (it is the message SDK as JSON lines), so it doesn&#39;t fit this pattern.</li><li>Details: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">The game runs peerova hidden</a>.</li></ul>
+<h3 id="game-servers">Game servers</h3>
+<p>Several ports from one process (repeat <code>--expose</code>), Remote Desktop for admins and the public game as separate processes, a separate
+<code>127.a.b.c</code> address per player + bans with <code>--banned</code>, hiding the server IP (<code>--hide-ip</code> / <code>&quot;hide_ip&quot;: true</code>), VPN mode:
+<a href="/developers#7-game-server-features">Game-server features</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone with this file can impersonate your server. Keep it secret, <strong>do not commit</strong> it.</li><li>The ticket and connect code are not secrets: embed them in the game or share them with clients.</li><li><code>token</code> and <code>license</code> are secrets: do not embed them in publicly distributed clients unless required.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Network diagnosis: run <code>peerova doctor</code> with the <code>peerova</code> command-line tool (in the SDK package&#39;s <code>lib/&lt;platform&gt;/</code>).</li><li><code>UnsatisfiedLinkError</code> with <code>peerova.jar</code>: the message says why the jar&#39;s library could not be used (e.g. cache directory not
+writable → set <code>-Dpeerova.cache.dir</code>; platform not in the jar → place the libraries yourself).</li><li><code>UnsatisfiedLinkError: no peerova_jni in java.library.path</code>: make sure <code>-Djava.library.path</code> points to the directory
+containing <code>libpeerova_jni.so</code>/<code>peerova_jni.dll</code>, and <code>libpeerova.so</code>/<code>peerova.dll</code> sits next to it (or is on <code>LD_LIBRARY_PATH</code>/<code>PATH</code>).</li><li><code>CONNECT_FAILED</code> after about 20 seconds (timeout): server not running, wrong ticket/code, or <code>token</code> mismatch. Run <code>peerova doctor</code> on both machines.</li><li>The 4th client is refused: the server is in dev mode (no <code>license</code>), max 3 clients.</li><li><code>PeerovaException</code> on an unreliable send: payload larger than 1180 bytes — split it or send it reliably.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket in the game or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Do I need to copy <code>.dll</code>/<code>.so</code> files?</strong> No, on Windows/Linux x86_64: <code>peerova.jar</code> contains the native libraries and extracts them to a per-user cache.</li><li><strong>Is the ticket a secret?</strong> No; <code>server.key</code>, <code>license</code> and <code>token</code> are.</li><li><strong>Can&#39;t connect?</strong> Run <code>peerova doctor</code> on both machines. More: <a href="/developers#15-troubleshooting">Troubleshooting</a> · <a href="/developers#16-faq-1">FAQ</a>.</li></ul></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

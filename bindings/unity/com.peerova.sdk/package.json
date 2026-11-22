@@ -1,0 +1,29 @@
+{
+  "name": "com.peerova.sdk",
+  "version": "0.1.0",
+  "displayName": "Peerova SDK",
+  "description": "Peer-to-peer game networking (end-to-end encrypted). C# wrapper over the Peerova native library plus a polling MonoBehaviour.",
+  "unity": "2021.3",
+  "keywords": [
+    "networking",
+    "p2p",
+    "multiplayer",
+    "udp"
+  ],
+  "author": {
+    "name": "Peerova",
+    "url": "https://peerova.pages.dev"
+  },
+  "samples": [
+    {
+      "displayName": "Chat",
+      "description": "Minimal host/join chat using PeerovaBehaviour.",
+      "path": "Samples~/Chat"
+    },
+    {
+      "displayName": "Position Sync",
+      "description": "Host/join demo: cube positions at 20 Hz (unreliable) + chat (reliable).",
+      "path": "Samples~/PositionSync"
+    }
+  ]
+}

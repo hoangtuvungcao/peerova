@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Download — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải về — Peerova</title>
+<meta name="description" content="Download Peerova for Windows and Linux, plus the SDK.">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Download — Peerova">
+<meta property="og:description" content="Download Peerova for Windows and Linux, plus the SDK.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/download.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Tải về</span><span lang="en">Download</span></div>
+      <h1><span lang="vi">Tải Peerova</span><span lang="en">Get Peerova</span></h1>
+      <p class="text-2"><span lang="vi">Một file thực thi, không cần cài đặt. Gói SDK gồm thư viện, header và binding cho các ngôn ngữ.</span><span lang="en">A single executable, no installer. The SDK package bundles the libraries, header and language bindings.</span></p>
+    </div>
+    <div class="grid grid-3" id="downloads" aria-live="polite"></div>
+    <p class="center text-2" id="dl-other"></p>
+    <p class="center small" id="dl-sums"></p>
+    <h3><span lang="vi">Kiểm tra sau khi tải</span><span lang="en">After downloading</span></h3>
+    <p class="text-2 small"><span lang="vi">So khớp mã SHA-256 với giá trị hiển thị ở trên (hoặc file SHA256SUMS.txt), rồi kiểm tra mạng:</span><span lang="en">Compare the SHA-256 with the value shown above (or SHA256SUMS.txt), then check your network:</span></p>
+    <pre><code># Linux
+sha256sum -c SHA256SUMS.txt --ignore-missing
+# macOS
+shasum -a 256 &lt;file&gt;
+# Windows (PowerShell / cmd)
+certutil -hashfile peerova-windows-x86_64.zip SHA256
+
+peerova doctor        # IPv6, UPnP/NAT-PMP, NAT type
+peerova keygen        # create server.key</code></pre>
+  </div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

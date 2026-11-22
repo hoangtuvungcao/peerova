@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- NOT a Unity test. Compiles Runtime/ + Samples~/Chat + Samples~/PositionSync against a tiny UnityEngine stub:
+       netstandard2.1 = Unity's API surface, net8.0 = runnable driver that calls Host()/Join()/Update(). -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net8.0</TargetFrameworks>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="UnityStubs.cs" />
+    <Compile Include="../../Runtime/**/*.cs" />
+    <Compile Include="../../Samples~/Chat/**/*.cs" />
+    <Compile Include="../../Samples~/PositionSync/**/*.cs" />
+    <Compile Include="Program.cs" Condition="'$(TargetFramework)' == 'net8.0'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <None Include="../../../../../target/release/libpeerova.so" Condition="Exists('../../../../../target/release/libpeerova.so')" CopyToOutputDirectory="PreserveNewest" Link="libpeerova.so" />
+  </ItemGroup>
+</Project>

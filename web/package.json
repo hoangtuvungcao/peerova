@@ -1,0 +1,13 @@
+{
+  "name": "peerova-web",
+  "private": true,
+  "type": "module",
+  "description": "peerova website + license authority (Cloudflare Pages + D1, portable to Node). No runtime dependencies.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/node-server.mjs",
+    "test": "node --test test/",
+    "keygen": "node tools/keygen.mjs",
+    "test-vector": "node tools/make-test-vector.mjs"
+  }
+}

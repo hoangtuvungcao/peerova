@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Reset password — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặt lại mật khẩu — Peerova</title>
+<meta name="description" content="Peerova password reset">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reset password — Peerova">
+<meta property="og:description" content="Peerova password reset">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/reset.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand-slot"></div>
+    <h1><span lang="vi">Đặt mật khẩu mới</span><span lang="en">Set a new password</span></h1>
+    <form id="reset-form" novalidate>
+      <div class="field"><label for="password"><span lang="vi">Mật khẩu mới</span><span lang="en">New password</span></label><input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required data-ph-vi="Tối thiểu 8 ký tự" data-ph-en="At least 8 characters"></div>
+      <div class="form-msg" id="form-msg" role="alert"></div>
+      <button class="btn btn-primary btn-lg" type="submit" id="submit"><span lang="vi">Lưu mật khẩu</span><span lang="en">Save password</span></button>
+    </form>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

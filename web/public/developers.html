@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Developers — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lập trình viên — Peerova</title>
+<meta name="description" content="Peerova SDK documentation: integration guide, C API, and per-platform guides for Unity, Godot, Unreal, C#, C/C++, Java, Kotlin, Python, Node.js, Go and more.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Developers — Peerova">
+<meta property="og:description" content="Peerova SDK documentation: integration guide, C API, and per-platform guides for Unity, Godot, Unreal, C#, C/C++, Java, Kotlin, Python, Node.js, Go and more.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Developers — Peerova"><h4><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></h4><a href="#platforms"><span lang="vi">Chọn nền tảng</span><span lang="en">Pick your platform</span></a><a href="#overview"><span lang="vi">Tổng quan</span><span lang="en">Overview</span></a><div lang="vi"><h4>Hướng dẫn</h4><a href="#1-chọn-cách-tích-hợp">1. Chọn cách tích hợp</a><a href="#2-người-chơi-không-phải-gõ-gì">2. Người chơi không phải gõ gì</a><a href="#3-game-có-sẵn-không-sửa-code">3. Game có sẵn, không sửa code</a><a href="#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">4. Game tự chạy peerova ẩn (người chơi không chạy gì)</a><a href="#c-net-winformswpf-console" class="sub">C# (.NET, WinForms/WPF, console)</a><a href="#unity-windowslinuxmacos-standalone" class="sub">Unity (Windows/Linux/macOS standalone)</a><a href="#java-8" class="sub">Java (8+)</a><a href="#nodejs--electron-main-process" class="sub">Node.js / Electron (main process)</a><a href="#python-38" class="sub">Python (3.8+)</a><a href="#go" class="sub">Go</a><a href="#c-17-windows--linuxmacos" class="sub">C++ (17, Windows + Linux/macOS)</a><a href="#5-game-mới-dùng-sdk">5. Game mới dùng SDK</a><a href="#6-host-trong-game-một-người-chơi-mở-phòng">6. Host trong game (một người chơi mở phòng)</a><a href="#7-tính-năng-máy-chủ-game">7. Tính năng máy chủ game</a><a href="#71-nhiều-cổng-trong-một-process" class="sub">7.1 Nhiều cổng trong một process</a><a href="#72-nhiều-process-ticket-riêng--ví-dụ-remote-desktop-cho-admin--game-công-khai" class="sub">7.2 Nhiều process (ticket riêng) — ví dụ Remote Desktop cho admin + game công khai</a><a href="#73-mỗi-người-chơi-một-địa-chỉ-riêng--cấm-người-chơi" class="sub">7.3 Mỗi người chơi một địa chỉ riêng &amp; cấm người chơi</a><a href="#74-ẩn-ip-máy-chủ" class="sub">7.4 Ẩn IP máy chủ</a><a href="#75-chế-độ-mạng-riêng-ảo-vpn-cho-game" class="sub">7.5 Chế độ mạng riêng ảo (VPN) cho game</a><a href="#8-khái-niệm">8. Khái niệm</a><a href="#9-vòng-đời">9. Vòng đời</a><a href="#10-tham-chiếu-c-api-includepeerovah">10. Tham chiếu C API (include/peerova.h)</a><a href="#struct-sự-kiện" class="sub">Struct sự kiện</a><a href="#hàm" class="sub">Hàm</a><a href="#mã-lỗi" class="sub">Mã lỗi</a><a href="#cấu-hình-json" class="sub">Cấu hình (JSON)</a><a href="#11-luồng--vòng-poll-theo-engine">11. Luồng &amp; vòng poll theo engine</a><a href="#12-mẫu-dùng">12. Mẫu dùng</a><a href="#game" class="sub">Game</a><a href="#ứng-dụng" class="sub">Ứng dụng</a><a href="#13-hiệu-năng">13. Hiệu năng</a><a href="#14-bảo-mật">14. Bảo mật</a><a href="#15-khắc-phục-sự-cố">15. Khắc phục sự cố</a><a href="#16-faq">16. FAQ</a></div><div lang="en"><h4>Guide</h4><a href="#1-choosing-an-integration">1. Choosing an integration</a><a href="#2-players-never-type-anything">2. Players never type anything</a><a href="#3-existing-game-no-code-change">3. Existing game, no code change</a><a href="#4-the-game-runs-peerova-hidden-players-run-nothing">4. The game runs peerova hidden (players run nothing)</a><a href="#c-net-winformswpf-console-1" class="sub">C# (.NET, WinForms/WPF, console)</a><a href="#unity-windowslinuxmacos-standalone-1" class="sub">Unity (Windows/Linux/macOS standalone)</a><a href="#java-8-1" class="sub">Java (8+)</a><a href="#nodejs--electron-main-process-1" class="sub">Node.js / Electron (main process)</a><a href="#python-38-1" class="sub">Python (3.8+)</a><a href="#go-1" class="sub">Go</a><a href="#c-17-windows--linuxmacos-1" class="sub">C++ (17, Windows + Linux/macOS)</a><a href="#5-new-game-with-the-sdk">5. New game with the SDK</a><a href="#6-host-in-game-one-player-hosts">6. Host-in-game (one player hosts)</a><a href="#7-game-server-features">7. Game-server features</a><a href="#71-several-ports-from-one-process" class="sub">7.1 Several ports from one process</a><a href="#72-several-processes-separate-tickets--example-remote-desktop-for-admins--a-public-game" class="sub">7.2 Several processes (separate tickets) — example: Remote Desktop for admins + a public game</a><a href="#73-every-player-gets-their-own-address--banning-players" class="sub">7.3 Every player gets their own address &amp; banning players</a><a href="#74-hide-the-server-ip" class="sub">7.4 Hide the server IP</a><a href="#75-private-network-vpn-mode-for-games" class="sub">7.5 Private network (VPN) mode for games</a><a href="#8-concepts">8. Concepts</a><a href="#9-lifecycle">9. Lifecycle</a><a href="#10-c-api-reference-includepeerovah">10. C API reference (include/peerova.h)</a><a href="#event-struct" class="sub">Event struct</a><a href="#functions" class="sub">Functions</a><a href="#error-codes" class="sub">Error codes</a><a href="#configuration-json" class="sub">Configuration (JSON)</a><a href="#11-threading--poll-loops-per-engine">11. Threading &amp; poll loops per engine</a><a href="#12-patterns">12. Patterns</a><a href="#games" class="sub">Games</a><a href="#apps" class="sub">Apps</a><a href="#13-performance-tips">13. Performance tips</a><a href="#14-security">14. Security</a><a href="#15-troubleshooting">15. Troubleshooting</a><a href="#16-faq-1">16. FAQ</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow">SDK</div>
+<h1><span lang="vi">Tài liệu SDK cho lập trình viên</span><span lang="en">SDK documentation for developers</span></h1>
+<p class="text-2"><span lang="vi">Tích hợp Peerova vào game hoặc ứng dụng của bạn: chọn nền tảng, làm theo hướng dẫn, chạy ví dụ có sẵn.</span><span lang="en">Integrate Peerova into your game or app: pick a platform, follow the guide, run the bundled examples.</span></p>
+<div class="hero-cta"><a class="btn btn-primary" href="/download#sdk"><span lang="vi">Tải SDK</span><span lang="en">Download the SDK</span></a><a class="btn" href="/docs"><span lang="vi">Tài liệu sản phẩm</span><span lang="en">Product docs</span></a></div>
+</header>
+<section id="platforms" class="dev-platforms">
+<h2><span lang="vi">Chọn nền tảng</span><span lang="en">Pick your platform</span></h2>
+<h3><span lang="vi">Game engine</span><span lang="en">Game engines</span></h3><div class="dev-grid"><a class="card dev-card" href="/developers/unity"><b>Unity</b><span class="small text-2"><span lang="vi">Plugin C#, chạy trên Windows/Linux/macOS standalone.</span><span lang="en">C# plugin for Windows/Linux/macOS standalone.</span></span></a><a class="card dev-card" href="/developers/godot"><b>Godot 4</b><span class="small text-2"><span lang="vi">GDExtension, sự kiện qua signal.</span><span lang="en">GDExtension with signals.</span></span></a><a class="card dev-card" href="/developers/unreal"><b>Unreal Engine 5</b><span class="small text-2"><span lang="vi">Plugin C++ / Blueprint.</span><span lang="en">C++ / Blueprint plugin.</span></span></a></div><h3><span lang="vi">Ngôn ngữ</span><span lang="en">Languages</span></h3><div class="dev-grid"><a class="card dev-card" href="/developers/csharp"><b>C# / .NET</b><span class="small text-2"><span lang="vi">.NET 6+, WinForms/WPF, console.</span><span lang="en">.NET 6+, WinForms/WPF, console.</span></span></a><a class="card dev-card" href="/developers/c"><b>C / C++</b><span class="small text-2"><span lang="vi">Header C gốc + wrapper C++17.</span><span lang="en">Native C header + C++17 wrapper.</span></span></a><a class="card dev-card" href="/developers/java"><b>Java</b><span class="small text-2"><span lang="vi">Java 8+ (JNI).</span><span lang="en">Java 8+ (JNI).</span></span></a><a class="card dev-card" href="/developers/kotlin-android"><b>Kotlin / Android</b><span class="small text-2"><span lang="vi">Kotlin, ứng dụng Android.</span><span lang="en">Kotlin and Android apps.</span></span></a><a class="card dev-card" href="/developers/python"><b>Python</b><span class="small text-2"><span lang="vi">Python 3.8+.</span><span lang="en">Python 3.8+.</span></span></a><a class="card dev-card" href="/developers/nodejs"><b>Node.js / Electron</b><span class="small text-2"><span lang="vi">Node.js, Electron (main process).</span><span lang="en">Node.js, Electron (main process).</span></span></a><a class="card dev-card" href="/developers/deno"><b>Deno</b><span class="small text-2"><span lang="vi">Deno FFI.</span><span lang="en">Deno FFI.</span></span></a><a class="card dev-card" href="/developers/bun"><b>Bun</b><span class="small text-2"><span lang="vi">Bun FFI.</span><span lang="en">Bun FFI.</span></span></a><a class="card dev-card" href="/developers/go"><b>Go</b><span class="small text-2"><span lang="vi">Go (cgo).</span><span lang="en">Go (cgo).</span></span></a><a class="card dev-card" href="/developers/dart"><b>Dart / Flutter</b><span class="small text-2"><span lang="vi">Dart FFI, Flutter desktop/mobile.</span><span lang="en">Dart FFI, Flutter desktop/mobile.</span></span></a><a class="card dev-card" href="/developers/php"><b>PHP</b><span class="small text-2"><span lang="vi">PHP FFI.</span><span lang="en">PHP FFI.</span></span></a><a class="card dev-card" href="/developers/lua"><b>Lua</b><span class="small text-2"><span lang="vi">LuaJIT / Lua 5.x.</span><span lang="en">LuaJIT / Lua 5.x.</span></span></a><a class="card dev-card" href="/developers/ruby"><b>Ruby</b><span class="small text-2"><span lang="vi">Ruby FFI.</span><span lang="en">Ruby FFI.</span></span></a><a class="card dev-card" href="/developers/swift"><b>Swift</b><span class="small text-2"><span lang="vi">iOS · macOS · Linux.</span><span lang="en">iOS · macOS · Linux.</span></span></a></div><h3><span lang="vi">Khác</span><span lang="en">Other</span></h3><div class="dev-grid"><a class="card dev-card" href="/developers/stdio"><b>stdio</b><span class="small text-2"><span lang="vi">Mọi ngôn ngữ: điều khiển qua stdin/stdout JSON.</span><span lang="en">Any language: drive it over stdin/stdout JSON.</span></span></a></div>
+</section>
+<section id="overview" class="md-doc">
+<h2><span lang="vi">Tổng quan</span><span lang="en">Overview</span></h2>
+<p>Website, license, tải về / downloads: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<div lang="vi"><p><strong>Bắt đầu từ đây: <a href="/developers">Developer Guide</a></strong> — chọn cách tích hợp, người chơi không phải gõ gì, game có sẵn chạy <code>peerova</code> ẩn,
+tính năng máy chủ game, tham chiếu đầy đủ C API, mã lỗi, vòng đời, hiệu năng, bảo mật, FAQ (Tiếng Việt + English).
+Mỗi thư mục binding có <code>README.md</code> riêng (cài đặt, đặt thư viện theo OS, quick start, xử lý sự kiện, lỗi, troubleshooting) và ví dụ chạy được.</p>
+<h3 id="overview-chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Tình huống</th><th>Dùng gì</th><th>Người chơi phải làm gì</th></tr></thead><tbody><tr><td>1</td><td>Game/app <strong>có sẵn</strong>, không muốn sửa code</td><td>Máy chủ: <code>peerova server --expose tcp:8888</code>. Người chơi: <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code>, rồi game kết nối <code>127.0.0.1:8888</code></td><td>Chạy một lệnh (hoặc file <code>.bat</code>/shortcut bạn đưa)</td></tr><tr><td>2</td><td>Game <strong>có sẵn</strong>, người chơi <strong>không được phải chạy gì</strong></td><td>Game/launcher tự chạy <code>peerova</code> ẩn, chờ dòng sẵn sàng, rồi code socket cũ kết nối <code>127.0.0.1:8888</code> — mã mẫu cho C#, Unity, Java, Node/Electron, Python, Go, C++ trong hướng dẫn; Unreal trong README của chúng</td><td>Không gì cả</td></tr><tr><td>3</td><td>Game <strong>mới</strong> (hoặc sẵn sàng thay lớp mạng)</td><td>SDK: message reliable + unreliable, sự kiện <code>CONNECTED</code>/<code>MESSAGE</code>/…</td><td>Không gì cả</td></tr><tr><td>4</td><td><strong>Host trong game</strong> (một người chơi mở phòng)</td><td>SDK server chạy trong game của người host; chia sẻ ticket hoặc mã 6 ký tự</td><td>Bạn bè bấm &quot;Vào phòng&quot; / nhập mã</td></tr></tbody></table></div>
+<p>Chi tiết từng tình huống: <a href="/developers#1-chọn-cách-tích-hợp">Developer Guide §1</a>. Người chơi không bao giờ phải gõ ticket hay mã
+(nhúng ticket / tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè): <a href="/developers#2-người-chơi-không-phải-gõ-gì">§2</a>.
+Máy chủ game (nhiều cổng, mỗi người chơi một địa chỉ + cấm, ẩn IP máy chủ, VPN): <a href="/developers#7-tính-năng-máy-chủ-game">§7</a>.</p>
+<h3 id="overview-cơ-chế-tích-hợp-sdk">Cơ chế tích hợp SDK</h3>
+<p>Tất cả binding đều gọi cùng một C ABI: <span class="mdoc-ref"><code>peerova.h</code></span> (bản copy nằm trong <code>c/</code>).
+Mô hình: <strong>server</strong> = <code>peerova_server_start(json)</code> → có <em>ticket</em> (và <em>connect code</em> 6 ký tự nếu cấu hình <code>app</code> + <code>share</code>);
+<strong>client</strong> = <code>peerova_client_connect(ticket hoặc mã 6 ký tự, json)</code>; cả hai <code>poll</code> sự kiện (<code>CONNECTED=1</code>, <code>DISCONNECTED=2</code>, <code>MESSAGE=3</code>, <code>CONNECT_FAILED=4</code>)
+và <code>send(peer, channel 0..255, bytes, reliable)</code>. Lỗi có mã ổn định (<code>peerova_last_error_code()</code>, xem <a href="/developers#mã-lỗi">Mã lỗi</a>).
+Không có license key thì server chạy chế độ dev (tối đa 3 client).
+Kết nối là tự động: trực tiếp trước; nếu mạng chặn kết nối trực tiếp, tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<div class="table-wrap"><table><thead><tr><th>Cơ chế</th><th>Nghĩa là</th><th>Khi nào chọn</th></tr></thead><tbody><tr><td><strong>Native FFI</strong></td><td>nạp <code>libpeerova.so</code> / <code>peerova.dll</code> / <code>libpeerova.dylib</code> / <code>libpeerova.a</code> và gọi C ABI trong process</td><td>mặc định cho game, mobile, desktop: độ trễ thấp nhất, không có process phụ</td></tr><tr><td><strong>JNI</strong></td><td>Java/Kotlin gọi <code>libpeerova_jni.so</code> → <code>libpeerova.so</code></td><td>JVM, Android</td></tr><tr><td><strong>Sidecar (stdio)</strong></td><td>spawn <code>peerova stdio server|client</code>, trao đổi JSON lines qua stdin/stdout (<span class="mdoc-ref">PROTOCOL.md</span>)</td><td>ngôn ngữ không có FFI hoặc không muốn native module (Node/Electron không cần node-gyp, PHP không có ext/ffi, Lua 5.x thuần, shell, Perl...). Thêm vài ms + JSON/base64 mỗi gói; server sidecar không đọc được connect code (client vẫn kết nối bằng mã được). <strong>Không</strong> mở cổng local — để giữ code socket cũ, dùng <code>peerova client --forward</code> (tình huống 1/2)</td></tr></tbody></table></div>
+<h3 id="overview-gợi-ý-nhanh-theo-ngôn-ngữ">Gợi ý nhanh theo ngôn ngữ</h3>
+<p><strong>Unity</strong> → <a href="/developers/unity">Unity</a>; <strong>Unreal</strong> → <a href="/developers/unreal">Unreal Engine 5</a>; <strong>Godot</strong> → <a href="/developers/godot">Godot 4</a>; <strong>Flutter</strong> → <a href="/developers/dart">Dart / Flutter</a>;
+<strong>Android</strong> native → <a href="/developers/kotlin-android">Kotlin / Android</a> (Java thuần: <a href="/developers/java">Java</a>); <strong>iOS/macOS</strong> → <a href="/developers/swift">Swift</a>; <strong>Electron/Node</strong> → <a href="/developers/nodejs">Node.js / Electron</a>;
+<strong>Deno/Bun</strong> cần hiệu năng → <a href="/developers/deno">Deno</a> / <a href="/developers/bun">Bun</a> (FFI), còn không thì <code>nodejs/</code> cũng chạy trên Bun;
+<strong>PHP</strong> → <a href="/developers/php">PHP</a> (ext/ffi hoặc sidecar); <strong>Lua / LuaJIT / LÖVE / OpenResty</strong> → <a href="/developers/lua">Lua</a>; <strong>Python</strong> → <a href="/developers/python">Python</a>;
+<strong>Go</strong> → <a href="/developers/go">Go</a>; <strong>C# / .NET</strong> → <a href="/developers/csharp">C# / .NET</a>; <strong>C / C++</strong> → <a href="/developers/c">C / C++</a>; <strong>Ruby</strong> → <a href="/developers/ruby">Ruby</a>; ngôn ngữ khác → sidecar (<a href="/developers/stdio">stdio</a>).</p>
+<h3 id="overview-bảng-nền-tảng">Bảng nền tảng</h3>
+<p>Trạng thái: <strong>TESTED</strong> = test round-trip (server + client, ≥50 tin reliable đúng thứ tự + unreliable + trả lời theo chiều ngược lại + disconnect) đã chạy PASS;
+<strong>compile-checked</strong> = biên dịch được (và chạy với stub engine) nhưng chưa chạy trong runtime/engine thật; <strong>UNTESTED</strong> = chưa có toolchain để chạy, code viết cẩn thận nhưng chưa từng được biên dịch/chạy.
+Mặc định nền tảng test là Linux x86_64.</p>
+<div class="table-wrap"><table><thead><tr><th>Ngôn ngữ / engine</th><th>Thư mục</th><th>Cơ chế</th><th>Lệnh test (từ <code>bindings/</code>)</th><th>Trạng thái</th></tr></thead><tbody><tr><td>C / C++</td><td><code>c/</code></td><td>header trực tiếp</td><td><code>c/test_peerova.c</code> (dòng build ở đầu file); <code>c/examples/</code></td><td>TESTED (gcc 13; cả Android 16 x86_64 emulator, server trên máy host ↔ client trong emulator)</td></tr><tr><td>Python 3.8+</td><td><code>python/</code></td><td>native FFI (ctypes)</td><td><code>python3 python/test_peerova.py</code></td><td>TESTED</td></tr><tr><td>C# (.NET Standard 2.1 / .NET 6+)</td><td><code>csharp/</code></td><td>native FFI (P/Invoke, <code>SafeHandle</code>)</td><td><code>cd csharp/Test &amp;&amp; dotnet run -c Release</code></td><td>TESTED (.NET 8)</td></tr><tr><td>Unity 2021.3+</td><td><code>unity/com.peerova.sdk/</code></td><td>native FFI (C# binding + <code>PeerovaBehaviour</code>)</td><td><code>Tests~/StubCheck</code>: <code>dotnet run -c Release --framework net8.0</code> (stub UnityEngine)</td><td>compile-checked + round-trip chạy với stub; chưa chạy trong Unity</td></tr><tr><td>Godot 4.2+ (.NET)</td><td><code>godot/addons/peerova/</code></td><td>native FFI (addon C#, <code>PeerovaNode</code> + signals)</td><td><code>GODOT=&lt;Godot .NET binary&gt; godot/test/test.sh</code> (không có Godot: <code>cd godot/compile-check &amp;&amp; dotnet run -c Release</code>)</td><td>TESTED trong Godot 4.7.2 .NET thật, <code>--headless</code> trên Linux (round-trip C# và GDScript, <code>net_demo</code> C# + GDScript 3 process); export/Windows/macOS/mobile UNTESTED</td></tr><tr><td>Java 8+</td><td><code>java/</code></td><td>JNI</td><td><code>java/build.sh</code></td><td>TESTED (JDK 21 trên Linux; Android 16 x86_64 emulator qua ART <code>app_process</code>)</td></tr><tr><td><strong>Kotlin (JVM / Android)</strong></td><td><code>kotlin-android/</code></td><td>JNI (wrapper Kotlin trên <code>java/</code>, Flow tuỳ chọn)</td><td><code>kotlin-android/test.sh</code></td><td>TESTED trên JVM (kotlinc 2.x, JDK 21) và Android 16 x86_64 emulator (ART, in-process); Gradle/AGP + APK + thiết bị thật UNTESTED</td></tr><tr><td>Go 1.20+</td><td><code>go/</code></td><td>native FFI (cgo)</td><td><code>cd go &amp;&amp; go test -v ./...</code></td><td>TESTED</td></tr><tr><td><strong>Node.js ≥18 / Electron main</strong></td><td><code>nodejs/</code></td><td>sidecar (ESM + <code>.d.ts</code>, EventEmitter)</td><td><code>node nodejs/test/test.mjs</code>; types: <code>tsc -p nodejs/test/tsconfig.json</code></td><td>TESTED (Node 20.20; <code>.d.ts</code> type-check với tsc 5.9 + @types/node ≥22); Electron: TESTED (Electron 45.2.1 main process, <code>npx electron nodejs/examples/electron --selftest --ozone-platform=headless</code>, sự kiện tới renderer qua IPC)</td></tr><tr><td>Bun (qua package Node)</td><td><code>nodejs/</code></td><td>sidecar</td><td><code>bun nodejs/test/test.mjs</code></td><td>TESTED (Bun 1.4.4)</td></tr><tr><td><strong>Deno ≥1.38</strong></td><td><code>deno/</code></td><td>native FFI (<code>Deno.dlopen</code>, <code>pollAsync</code> nonblocking)</td><td><code>cd deno &amp;&amp; deno test --allow-ffi --allow-env --allow-read --allow-write test.ts</code></td><td>TESTED (Deno 2.9.8; cả <code>examples/chat.ts</code> 1 server + 2 client)</td></tr><tr><td><strong>Bun ≥1.0</strong></td><td><code>bun/</code></td><td>native FFI (<code>bun:ffi</code>)</td><td><code>cd bun &amp;&amp; bun test</code></td><td>TESTED (Bun 1.4.4; cả <code>examples/chat.ts</code> 1 server + 2 client)</td></tr><tr><td><strong>Dart 3</strong></td><td><code>dart/</code></td><td>native FFI (<code>dart:ffi</code> + <code>package:ffi</code>)</td><td><code>cd dart &amp;&amp; dart pub get &amp;&amp; dart run test/peerova_test.dart</code></td><td>TESTED (Dart VM 3.10)</td></tr><tr><td><strong>Flutter</strong></td><td><code>dart/</code></td><td>native FFI</td><td>integration test (<code>flutter test integration_test -d linux</code>), xem <code>dart/README.md</code></td><td>TESTED trên Flutter 3.38 Linux desktop (lib đóng gói trong bundle, <code>poll()</code> từ <code>Timer.periodic</code>); Flutter Android/iOS/macOS/Windows UNTESTED</td></tr><tr><td><strong>Ruby 3.0+</strong></td><td><code>ruby/</code></td><td>native FFI (Fiddle, stdlib)</td><td><code>cd ruby &amp;&amp; ruby -Ilib test/test_peerova.rb</code></td><td>TESTED (Ruby 4.0.9, Fiddle 1.1.8; cả <code>examples/chat.rb</code> 1 server + 2 client); Ruby 3.x chưa chạy</td></tr><tr><td><strong>PHP 8.1+</strong> (ext/ffi)</td><td><code>php/src/Peerova.php</code></td><td>native FFI</td><td><code>cd php &amp;&amp; php -d ffi.enable=1 tests/test.php</code></td><td>TESTED (PHP 8.3)</td></tr><tr><td><strong>PHP 8.1+</strong> (không ext)</td><td><code>php/src/PeerovaStdio.php</code></td><td>sidecar (<code>proc_open</code>)</td><td><code>cd php &amp;&amp; php tests/test.php</code></td><td>TESTED (PHP 8.2, 8.3)</td></tr><tr><td><strong>LuaJIT 2.1</strong> (LÖVE, OpenResty, Defold-native...)</td><td><code>lua/peerova.lua</code></td><td>native FFI (<code>ffi.cdef</code>)</td><td><code>lua/test/run_luajit.sh</code></td><td>TESTED (libluajit 2.1 qua host C nhỏ)</td></tr><tr><td><strong>Lua 5.1–5.4 thuần</strong></td><td><code>lua/peerova_stdio.lua</code></td><td>sidecar (popen + FIFO, POSIX)</td><td><code>cd lua &amp;&amp; lua test/test_peerova_stdio.lua</code></td><td>TESTED (Lua 5.4)</td></tr><tr><td><strong>Swift 5.7+ (iOS/macOS/Linux)</strong></td><td><code>swift/</code></td><td>native FFI (C module <code>CPeerova</code> + wrapper)</td><td><code>cd swift &amp;&amp; swift test</code></td><td>TESTED trên Linux (Swift 6.4.2; cả <code>examples/PeerovaDemo</code> 1 server + 2 client); iOS/macOS UNTESTED</td></tr><tr><td><strong>Unreal Engine 5</strong></td><td><code>unreal/Peerova/</code></td><td>native FFI (plugin, <code>UPeerovaSubsystem</code>)</td><td>core C++ không-UE: <code>unreal/examples/core_demo.cpp</code> (lệnh build trong <code>unreal/README.md</code>)</td><td>core <code>PeerovaCore.h</code> TESTED với g++ 13 / clang++ 18; phần UE (Build.cs, subsystem, APL) cần Unreal Editor — UNTESTED</td></tr><tr><td><strong>Bất kỳ (shell, Perl...)</strong></td><td><code>stdio/</code></td><td>sidecar (<span class="mdoc-ref">PROTOCOL.md</span>)</td><td><code>stdio/test_stdio.sh</code> (<code>PV_NO_JQ=1</code> để ép đường bash thuần)</td><td>TESTED (bash 5, có/không jq; ví dụ Perl 5)</td></tr></tbody></table></div>
+<h3 id="overview-thư-viện-native-theo-nền-tảng">Thư viện native theo nền tảng</h3>
+<p>Trong gói SDK: <code>include/peerova.h</code>, <code>lib/linux-x86_64/</code> (<code>libpeerova.so</code>, <code>libpeerova.a</code>, sidecar <code>peerova</code>), <code>lib/windows-x86_64/</code> (<code>peerova.dll</code>, sidecar <code>peerova.exe</code>),
+<code>lib/windows-legacy-x86_64/peerova.dll</code> (Windows cũ). Tên file phải là <code>peerova</code> (C# <code>DllImport(&quot;peerova&quot;)</code>, Java <code>loadLibrary(&quot;peerova&quot;)</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Nền tảng</th><th>File</th><th>Đặt ở đâu</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>peerova.dll</code></td><td>cạnh <code>.exe</code>; Unity <code>Plugins/x86_64/</code>; Java: thêm <code>peerova_jni.dll</code>. SDK <strong>không</strong> cần <code>wintun.dll</code> (chỉ chế độ VPN của công cụ dòng lệnh <code>peerova.exe</code> cần)</td></tr><tr><td>Linux x64</td><td><code>libpeerova.so</code> (SONAME <code>libpeerova.so</code>) hoặc <code>libpeerova.a</code></td><td>cạnh binary + rpath <code>$ORIGIN</code>, hoặc <code>LD_LIBRARY_PATH</code>, hoặc <code>PEEROVA_LIB</code> (binding hỗ trợ); Unity <code>Plugins/x86_64/</code>; Flutter: <code>bundle/lib/</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td><code>Contents/Frameworks/</code> (rpath <code>@executable_path/../Frameworks</code>) hoặc cạnh binary; phải codesign khi notarize</td></tr><tr><td>Android</td><td><code>libpeerova.so</code> theo ABI</td><td><code>jniLibs/arm64-v8a/</code>, <code>jniLibs/armeabi-v7a/</code>, <code>jniLibs/x86_64/</code>; Unity <code>Plugins/Android/&lt;abi&gt;/</code>; cần quyền <code>INTERNET</code></td></tr><tr><td>iOS</td><td><code>libpeerova.a</code> (static)</td><td>link tĩnh vào app; Unity <code>Plugins/iOS/</code> — C# tự dùng <code>DllImport(&quot;__Internal&quot;)</code>; Xcode có thể cần thêm <code>Security.framework</code>/<code>libresolv</code></td></tr></tbody></table></div>
+<p>Thư viện cho Android / iOS / macOS: liên hệ Peerova (<a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a>).
+Tình huống 2 (chạy <code>peerova</code> ẩn) cần phát hành thêm công cụ dòng lệnh <code>peerova.exe</code> / <code>peerova</code> cạnh game; mobile/console không chạy được process con → dùng SDK.</p>
+<h3 id="overview-ghi-chú-về-luồng-threading">Ghi chú về luồng (threading)</h3>
+<ul><li>Mỗi node có mutex nội bộ: <code>send</code>/<code>poll</code> gọi được từ bất kỳ luồng nào; nhiều node độc lập chạy song song được.</li><li><code>peerova_server_start</code> <strong>chặn tới ~3 s</strong> (chờ ticket); <code>peerova_client_connect</code> với connect code chặn trong lúc tra mã. Trong game/app đừng gọi trên main thread: <code>PeerovaBehaviour.Host()</code>, <code>PeerovaNode.Host()</code>, <code>UPeerovaSubsystem::Host()</code> đã chạy server trên thread nền rồi phát sự kiện ở main thread.</li><li><code>poll_wait</code> giữ khoá node trong lúc chờ: nếu gửi từ luồng khác, dùng timeout ngắn (10–100 ms) hoặc <code>poll</code> không chặn.</li><li><code>event.data</code> chỉ hợp lệ tới lần <code>poll</code> kế tiếp trên cùng node — mọi binding ở đây đều <strong>copy ngay</strong>, nên giữ lại thoải mái.</li><li>Không gọi <code>free</code>/<code>Dispose</code>/<code>close</code>/<code>Close</code> trong khi luồng khác đang <code>poll</code>/<code>send</code> cùng node (Go binding có RWMutex chặn việc này; C#: <code>SafeHandle</code> giữ ref-count; Java: đồng bộ phía ứng dụng).</li><li><code>peerova_last_error</code> / <code>peerova_last_error_code</code> là theo từng thread — các binding đọc chúng ngay sau lời gọi lỗi trên cùng thread.</li><li>Sidecar (Node, PHP stdio, Lua stdio, shell): mỗi node là một process; mọi I/O là bất đồng bộ qua pipe.</li><li>Unreliable: tối đa 1180 byte/gói, có thể mất/đảo thứ tự. Reliable: có thứ tự theo từng channel, channel khác nhau không chặn nhau.</li></ul>
+<p>Chẩn đoán mạng: <code>peerova doctor</code> (công cụ dòng lệnh trong gói SDK). Khắc phục sự cố: <a href="/developers#15-khắc-phục-sự-cố">§15</a> · FAQ: <a href="/developers#16-faq">§16</a>.</p></div>
+<div lang="en"><p><strong>Start here: <a href="/developers">Developer Guide</a></strong> — choosing an integration, players never type anything, an existing game running <code>peerova</code>
+hidden, game-server features, the full C API reference, error codes, lifecycle, performance, security, FAQ (Vietnamese + English).
+Every binding folder has its own <code>README.md</code> (install, per-OS library placement, quick start, events, errors, troubleshooting) and runnable examples.</p>
+<h3 id="overview-choosing-an-integration">Choosing an integration</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Situation</th><th>Use</th><th>What players do</th></tr></thead><tbody><tr><td>1</td><td><strong>Existing</strong> game/app, no code change</td><td>Server: <code>peerova server --expose tcp:8888</code>. Players: <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code>, then the game connects to <code>127.0.0.1:8888</code></td><td>Run one command (or a <code>.bat</code>/shortcut you ship)</td></tr><tr><td>2</td><td><strong>Existing</strong> game, players <strong>must not run anything</strong></td><td>The game/launcher starts <code>peerova</code> hidden, waits for the ready line, then the existing socket code connects to <code>127.0.0.1:8888</code> — sample code for C#, Unity, Java, Node/Electron, Python, Go, C++ in the guide; Unreal in their READMEs</td><td>Nothing</td></tr><tr><td>3</td><td><strong>New</strong> game (or ready to replace the networking layer)</td><td>The SDK: reliable + unreliable messages, <code>CONNECTED</code>/<code>MESSAGE</code>/… events</td><td>Nothing</td></tr><tr><td>4</td><td><strong>Host-in-game</strong> (one player hosts)</td><td>An SDK server runs inside the host&#39;s game; share the ticket or a 6-character code</td><td>Friends click &quot;Join&quot; / type the code</td></tr></tbody></table></div>
+<p>Details for each scenario: <a href="/developers#1-choosing-an-integration">Developer Guide §1</a>. Players never type a ticket or a code
+(embed the ticket / fetch it from your own URL; 6-character codes are only for inviting friends): <a href="/developers#2-players-never-type-anything">§2</a>.
+Game servers (several ports, one address per player + banning, hiding the server IP, VPN): <a href="/developers#7-game-server-features">§7</a>.</p>
+<h3 id="overview-sdk-integration-mechanisms">SDK integration mechanisms</h3>
+<p>Every binding calls the same C ABI: <span class="mdoc-ref"><code>peerova.h</code></span> (a copy lives in <code>c/</code>).
+Model: <strong>server</strong> = <code>peerova_server_start(json)</code> → a <em>ticket</em> (and a 6-character <em>connect code</em> when <code>app</code> + <code>share</code> are configured);
+<strong>client</strong> = <code>peerova_client_connect(ticket or 6-character code, json)</code>; both <code>poll</code> events (<code>CONNECTED=1</code>, <code>DISCONNECTED=2</code>, <code>MESSAGE=3</code>, <code>CONNECT_FAILED=4</code>)
+and <code>send(peer, channel 0..255, bytes, reliable)</code>. Errors carry stable codes (<code>peerova_last_error_code()</code>, see <a href="/developers#error-codes">Error codes</a>).
+Without a license key the server runs in dev mode (max 3 clients).
+Connections are automatic: direct first; when the network blocks direct connections, the <strong>automatic encrypted route</strong> is used (still end-to-end encrypted).</p>
+<div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>Meaning</th><th>When to choose it</th></tr></thead><tbody><tr><td><strong>Native FFI</strong></td><td>load <code>libpeerova.so</code> / <code>peerova.dll</code> / <code>libpeerova.dylib</code> / <code>libpeerova.a</code> and call the C ABI in-process</td><td>the default for games, mobile, desktop: lowest latency, no extra process</td></tr><tr><td><strong>JNI</strong></td><td>Java/Kotlin call <code>libpeerova_jni.so</code> → <code>libpeerova.so</code></td><td>JVM, Android</td></tr><tr><td><strong>Sidecar (stdio)</strong></td><td>spawn <code>peerova stdio server|client</code> and exchange JSON lines over stdin/stdout (<span class="mdoc-ref">PROTOCOL.md</span>)</td><td>languages without FFI or when you don&#39;t want a native module (Node/Electron without node-gyp, PHP without ext/ffi, plain Lua 5.x, shell, Perl...). Adds a few ms + JSON/base64 per packet; a sidecar server can&#39;t read its connect code (clients can still connect with codes). It does <strong>not</strong> open local ports — to keep existing socket code, use <code>peerova client --forward</code> (scenarios 1/2)</td></tr></tbody></table></div>
+<h3 id="overview-quick-picks-by-language">Quick picks by language</h3>
+<p><strong>Unity</strong> → <a href="/developers/unity">Unity</a>; <strong>Unreal</strong> → <a href="/developers/unreal">Unreal Engine 5</a>; <strong>Godot</strong> → <a href="/developers/godot">Godot 4</a>; <strong>Flutter</strong> → <a href="/developers/dart">Dart / Flutter</a>;
+<strong>Android</strong> native → <a href="/developers/kotlin-android">Kotlin / Android</a> (plain Java: <a href="/developers/java">Java</a>); <strong>iOS/macOS</strong> → <a href="/developers/swift">Swift</a>; <strong>Electron/Node</strong> → <a href="/developers/nodejs">Node.js / Electron</a>;
+<strong>Deno/Bun</strong> when performance matters → <a href="/developers/deno">Deno</a> / <a href="/developers/bun">Bun</a> (FFI), otherwise <code>nodejs/</code> also runs on Bun;
+<strong>PHP</strong> → <a href="/developers/php">PHP</a> (ext/ffi or sidecar); <strong>Lua / LuaJIT / LÖVE / OpenResty</strong> → <a href="/developers/lua">Lua</a>; <strong>Python</strong> → <a href="/developers/python">Python</a>;
+<strong>Go</strong> → <a href="/developers/go">Go</a>; <strong>C# / .NET</strong> → <a href="/developers/csharp">C# / .NET</a>; <strong>C / C++</strong> → <a href="/developers/c">C / C++</a>; <strong>Ruby</strong> → <a href="/developers/ruby">Ruby</a>; any other language → sidecar (<a href="/developers/stdio">stdio</a>).</p>
+<h3 id="overview-platform-table">Platform table</h3>
+<p>Status: <strong>TESTED</strong> = a round-trip test (server + client, ≥50 reliable messages in order + unreliable + a reply in the other direction + disconnect) ran and PASSED;
+<strong>compile-checked</strong> = compiles (and runs against a stub engine) but has not run inside the real runtime/engine; <strong>UNTESTED</strong> = no toolchain was available, the code was written carefully but never compiled/run.
+The default test platform is Linux x86_64.</p>
+<div class="table-wrap"><table><thead><tr><th>Language / engine</th><th>Folder</th><th>Mechanism</th><th>Test command (from <code>bindings/</code>)</th><th>Status</th></tr></thead><tbody><tr><td>C / C++</td><td><code>c/</code></td><td>header directly</td><td><code>c/test_peerova.c</code> (build line at the top of the file); <code>c/examples/</code></td><td>TESTED (gcc 13; also Android 16 x86_64 emulator, server on the host ↔ client in the emulator)</td></tr><tr><td>Python 3.8+</td><td><code>python/</code></td><td>native FFI (ctypes)</td><td><code>python3 python/test_peerova.py</code></td><td>TESTED</td></tr><tr><td>C# (.NET Standard 2.1 / .NET 6+)</td><td><code>csharp/</code></td><td>native FFI (P/Invoke, <code>SafeHandle</code>)</td><td><code>cd csharp/Test &amp;&amp; dotnet run -c Release</code></td><td>TESTED (.NET 8)</td></tr><tr><td>Unity 2021.3+</td><td><code>unity/com.peerova.sdk/</code></td><td>native FFI (C# binding + <code>PeerovaBehaviour</code>)</td><td><code>Tests~/StubCheck</code>: <code>dotnet run -c Release --framework net8.0</code> (stub UnityEngine)</td><td>compile-checked + round-trip run against the stub; not yet run inside Unity</td></tr><tr><td>Godot 4.2+ (.NET)</td><td><code>godot/addons/peerova/</code></td><td>native FFI (C# addon, <code>PeerovaNode</code> + signals)</td><td><code>GODOT=&lt;Godot .NET binary&gt; godot/test/test.sh</code> (without Godot: <code>cd godot/compile-check &amp;&amp; dotnet run -c Release</code>)</td><td>TESTED in real Godot 4.7.2 .NET, <code>--headless</code> on Linux (C# and GDScript round-trip, <code>net_demo</code> C# + GDScript with 3 processes); export/Windows/macOS/mobile UNTESTED</td></tr><tr><td>Java 8+</td><td><code>java/</code></td><td>JNI</td><td><code>java/build.sh</code></td><td>TESTED (JDK 21 on Linux; Android 16 x86_64 emulator via ART <code>app_process</code>)</td></tr><tr><td><strong>Kotlin (JVM / Android)</strong></td><td><code>kotlin-android/</code></td><td>JNI (Kotlin wrapper over <code>java/</code>, optional Flow)</td><td><code>kotlin-android/test.sh</code></td><td>TESTED on the JVM (kotlinc 2.x, JDK 21) and the Android 16 x86_64 emulator (ART, in-process); Gradle/AGP + APK + real devices UNTESTED</td></tr><tr><td>Go 1.20+</td><td><code>go/</code></td><td>native FFI (cgo)</td><td><code>cd go &amp;&amp; go test -v ./...</code></td><td>TESTED</td></tr><tr><td><strong>Node.js ≥18 / Electron main</strong></td><td><code>nodejs/</code></td><td>sidecar (ESM + <code>.d.ts</code>, EventEmitter)</td><td><code>node nodejs/test/test.mjs</code>; types: <code>tsc -p nodejs/test/tsconfig.json</code></td><td>TESTED (Node 20.20; <code>.d.ts</code> type-checked with tsc 5.9 + @types/node ≥22); Electron: TESTED (Electron 45.2.1 main process, <code>npx electron nodejs/examples/electron --selftest --ozone-platform=headless</code>, events reach the renderer over IPC)</td></tr><tr><td>Bun (via the Node package)</td><td><code>nodejs/</code></td><td>sidecar</td><td><code>bun nodejs/test/test.mjs</code></td><td>TESTED (Bun 1.4.4)</td></tr><tr><td><strong>Deno ≥1.38</strong></td><td><code>deno/</code></td><td>native FFI (<code>Deno.dlopen</code>, non-blocking <code>pollAsync</code>)</td><td><code>cd deno &amp;&amp; deno test --allow-ffi --allow-env --allow-read --allow-write test.ts</code></td><td>TESTED (Deno 2.9.8; also <code>examples/chat.ts</code> 1 server + 2 clients)</td></tr><tr><td><strong>Bun ≥1.0</strong></td><td><code>bun/</code></td><td>native FFI (<code>bun:ffi</code>)</td><td><code>cd bun &amp;&amp; bun test</code></td><td>TESTED (Bun 1.4.4; also <code>examples/chat.ts</code> 1 server + 2 clients)</td></tr><tr><td><strong>Dart 3</strong></td><td><code>dart/</code></td><td>native FFI (<code>dart:ffi</code> + <code>package:ffi</code>)</td><td><code>cd dart &amp;&amp; dart pub get &amp;&amp; dart run test/peerova_test.dart</code></td><td>TESTED (Dart VM 3.10)</td></tr><tr><td><strong>Flutter</strong></td><td><code>dart/</code></td><td>native FFI</td><td>integration test (<code>flutter test integration_test -d linux</code>), see <code>dart/README.md</code></td><td>TESTED on Flutter 3.38 Linux desktop (library bundled, <code>poll()</code> from <code>Timer.periodic</code>); Flutter Android/iOS/macOS/Windows UNTESTED</td></tr><tr><td><strong>Ruby 3.0+</strong></td><td><code>ruby/</code></td><td>native FFI (Fiddle, stdlib)</td><td><code>cd ruby &amp;&amp; ruby -Ilib test/test_peerova.rb</code></td><td>TESTED (Ruby 4.0.9, Fiddle 1.1.8; also <code>examples/chat.rb</code> 1 server + 2 clients); Ruby 3.x not yet run</td></tr><tr><td><strong>PHP 8.1+</strong> (ext/ffi)</td><td><code>php/src/Peerova.php</code></td><td>native FFI</td><td><code>cd php &amp;&amp; php -d ffi.enable=1 tests/test.php</code></td><td>TESTED (PHP 8.3)</td></tr><tr><td><strong>PHP 8.1+</strong> (no extension)</td><td><code>php/src/PeerovaStdio.php</code></td><td>sidecar (<code>proc_open</code>)</td><td><code>cd php &amp;&amp; php tests/test.php</code></td><td>TESTED (PHP 8.2, 8.3)</td></tr><tr><td><strong>LuaJIT 2.1</strong> (LÖVE, OpenResty, Defold-native...)</td><td><code>lua/peerova.lua</code></td><td>native FFI (<code>ffi.cdef</code>)</td><td><code>lua/test/run_luajit.sh</code></td><td>TESTED (libluajit 2.1 through a small C host)</td></tr><tr><td><strong>Plain Lua 5.1–5.4</strong></td><td><code>lua/peerova_stdio.lua</code></td><td>sidecar (popen + FIFO, POSIX)</td><td><code>cd lua &amp;&amp; lua test/test_peerova_stdio.lua</code></td><td>TESTED (Lua 5.4)</td></tr><tr><td><strong>Swift 5.7+ (iOS/macOS/Linux)</strong></td><td><code>swift/</code></td><td>native FFI (C module <code>CPeerova</code> + wrapper)</td><td><code>cd swift &amp;&amp; swift test</code></td><td>TESTED on Linux (Swift 6.4.2; also <code>examples/PeerovaDemo</code> 1 server + 2 clients); iOS/macOS UNTESTED</td></tr><tr><td><strong>Unreal Engine 5</strong></td><td><code>unreal/Peerova/</code></td><td>native FFI (plugin, <code>UPeerovaSubsystem</code>)</td><td>engine-free C++ core: <code>unreal/examples/core_demo.cpp</code> (build line in <code>unreal/README.md</code>)</td><td>core <code>PeerovaCore.h</code> TESTED with g++ 13 / clang++ 18; the UE parts (Build.cs, subsystem, APL) need the Unreal Editor — UNTESTED</td></tr><tr><td><strong>Anything (shell, Perl...)</strong></td><td><code>stdio/</code></td><td>sidecar (<span class="mdoc-ref">PROTOCOL.md</span>)</td><td><code>stdio/test_stdio.sh</code> (<code>PV_NO_JQ=1</code> forces the pure-bash path)</td><td>TESTED (bash 5, with/without jq; Perl 5 example)</td></tr></tbody></table></div>
+<h3 id="overview-native-library-per-platform">Native library per platform</h3>
+<p>In the SDK package: <code>include/peerova.h</code>, <code>lib/linux-x86_64/</code> (<code>libpeerova.so</code>, <code>libpeerova.a</code>, sidecar <code>peerova</code>), <code>lib/windows-x86_64/</code> (<code>peerova.dll</code>, sidecar <code>peerova.exe</code>),
+<code>lib/windows-legacy-x86_64/peerova.dll</code> (older Windows). The file name must be <code>peerova</code> (C# <code>DllImport(&quot;peerova&quot;)</code>, Java <code>loadLibrary(&quot;peerova&quot;)</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Platform</th><th>File</th><th>Where it goes</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>peerova.dll</code></td><td>next to the <code>.exe</code>; Unity <code>Plugins/x86_64/</code>; Java: add <code>peerova_jni.dll</code>. The SDK does <strong>not</strong> need <code>wintun.dll</code> (only the VPN mode of the <code>peerova.exe</code> command-line tool does)</td></tr><tr><td>Linux x64</td><td><code>libpeerova.so</code> (SONAME <code>libpeerova.so</code>) or <code>libpeerova.a</code></td><td>next to the binary + rpath <code>$ORIGIN</code>, or <code>LD_LIBRARY_PATH</code>, or <code>PEEROVA_LIB</code> (where the binding supports it); Unity <code>Plugins/x86_64/</code>; Flutter: <code>bundle/lib/</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td><code>Contents/Frameworks/</code> (rpath <code>@executable_path/../Frameworks</code>) or next to the binary; must be codesigned for notarization</td></tr><tr><td>Android</td><td><code>libpeerova.so</code> per ABI</td><td><code>jniLibs/arm64-v8a/</code>, <code>jniLibs/armeabi-v7a/</code>, <code>jniLibs/x86_64/</code>; Unity <code>Plugins/Android/&lt;abi&gt;/</code>; needs the <code>INTERNET</code> permission</td></tr><tr><td>iOS</td><td><code>libpeerova.a</code> (static)</td><td>linked statically into the app; Unity <code>Plugins/iOS/</code> — C# switches to <code>DllImport(&quot;__Internal&quot;)</code> automatically; Xcode may need <code>Security.framework</code>/<code>libresolv</code></td></tr></tbody></table></div>
+<p>Libraries for Android / iOS / macOS: contact Peerova (<a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a>).
+Scenario 2 (running <code>peerova</code> hidden) also ships the <code>peerova.exe</code> / <code>peerova</code> command-line tool next to the game; mobile/consoles can&#39;t spawn child processes → use the SDK.</p>
+<h3 id="overview-threading-notes">Threading notes</h3>
+<ul><li>Each node has an internal mutex: <code>send</code>/<code>poll</code> may be called from any thread; several independent nodes can run in parallel.</li><li><code>peerova_server_start</code> <strong>blocks for up to ~3 s</strong> (waiting for the ticket); <code>peerova_client_connect</code> with a connect code blocks during the lookup. Don&#39;t call them on the main thread of a game/app: <code>PeerovaBehaviour.Host()</code>, <code>PeerovaNode.Host()</code>, <code>UPeerovaSubsystem::Host()</code> already start the server on a background thread and raise events on the main thread.</li><li><code>poll_wait</code> holds the node lock while waiting: when sending from another thread, use a short timeout (10–100 ms) or the non-blocking <code>poll</code>.</li><li><code>event.data</code> is only valid until the next <code>poll</code> on the same node — every binding here <strong>copies it immediately</strong>, so keep it as long as you like.</li><li>Don&#39;t call <code>free</code>/<code>Dispose</code>/<code>close</code>/<code>Close</code> while another thread is in <code>poll</code>/<code>send</code> on the same node (the Go binding blocks this with an RWMutex; C#: <code>SafeHandle</code> ref-counts; Java: synchronize in the application).</li><li><code>peerova_last_error</code> / <code>peerova_last_error_code</code> are per thread — the bindings read them right after the failing call on the same thread.</li><li>Sidecars (Node, PHP stdio, Lua stdio, shell): each node is a process; all I/O is asynchronous over pipes.</li><li>Unreliable: at most 1180 bytes per packet, may be lost/reordered. Reliable: ordered per channel; different channels don&#39;t block each other.</li></ul>
+<p>Network diagnosis: <code>peerova doctor</code> (the command-line tool in the SDK package). Troubleshooting: <a href="/developers#15-troubleshooting">§15</a> · FAQ: <a href="/developers#16-faq-1">§16</a>.</p></div>
+</section>
+<section id="guide" class="md-doc">
+<h2><span lang="vi">Hướng dẫn cho lập trình viên</span><span lang="en">Developer guide</span></h2>
+<p>Website, license, tải về / downloads: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<div lang="vi"><p><strong>Mục lục:</strong> <a href="#1-chọn-cách-tích-hợp">1. Chọn cách tích hợp</a> ·
+<a href="#2-người-chơi-không-phải-gõ-gì">2. Người chơi không phải gõ gì</a> ·
+<a href="#3-game-có-sẵn-không-sửa-code">3. Game có sẵn, không sửa code</a> ·
+<a href="#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">4. Game tự chạy peerova ẩn</a> ·
+<a href="#5-game-mới-dùng-sdk">5. Game mới dùng SDK</a> ·
+<a href="#6-host-trong-game-một-người-chơi-mở-phòng">6. Host trong game</a> ·
+<a href="#7-tính-năng-máy-chủ-game">7. Tính năng máy chủ game</a> ·
+<a href="#8-khái-niệm">8. Khái niệm</a> · <a href="#9-vòng-đời">9. Vòng đời</a> · <a href="#10-tham-chiếu-c-api-includepeerovah">10. Tham chiếu C API</a> ·
+<a href="#mã-lỗi">Mã lỗi</a> · <a href="#11-luồng--vòng-poll-theo-engine">11. Luồng &amp; vòng poll</a> · <a href="#12-mẫu-dùng">12. Mẫu dùng</a> ·
+<a href="#13-hiệu-năng">13. Hiệu năng</a> · <a href="#14-bảo-mật">14. Bảo mật</a> · <a href="#15-khắc-phục-sự-cố">15. Khắc phục sự cố</a> · <a href="#16-faq">16. FAQ</a></p>
+<p>Peerova kết nối trực tiếp hai (hoặc nhiều) máy, mã hoá đầu-cuối, không cần mở port hay có IP public.
+Kết nối là tự động: thử đường trực tiếp trước; nếu mạng chặn kết nối trực tiếp, Peerova tự dùng <strong>đường mã hoá tự động</strong>
+(vẫn mã hoá đầu-cuối), rồi chuyển sang trực tiếp ngay khi có thể. Ứng dụng không cần làm gì thêm.</p>
+<p>Có hai thứ trong gói SDK, dùng riêng hoặc kết hợp:</p>
+<ul><li><strong>Công cụ dòng lệnh <code>peerova</code></strong> (<code>peerova.exe</code> trên Windows): chia sẻ cổng TCP/UDP của một chương trình có sẵn
+(<code>peerova server --expose …</code>) và mở nó trên máy khác tại <code>127.0.0.1</code> (<code>peerova client … --forward …</code>). Không cần sửa code.</li><li><strong>Thư viện SDK</strong> (<code>peerova.dll</code> / <code>libpeerova.so</code> / <code>libpeerova.dylib</code> + binding cho C#, Unity, Unreal, Java, Kotlin, Python, Go,
+Node.js, Dart/Flutter, PHP, Lua, C/C++…): gửi/nhận message reliable/unreliable ngay trong game/app.</li></ul>
+<h2 id="1-chọn-cách-tích-hợp">1. Chọn cách tích hợp</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Tình huống</th><th>Dùng gì</th><th>Người chơi phải làm gì</th><th>Đọc</th></tr></thead><tbody><tr><td>1</td><td>Game/app <strong>có sẵn</strong>, không muốn sửa code</td><td>Máy chủ: <code>peerova server --expose tcp:8888</code>. Người chơi: <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code>, rồi game kết nối <code>127.0.0.1:8888</code></td><td>Chạy một lệnh (hoặc file <code>.bat</code>/shortcut bạn đưa)</td><td><a href="#3-game-có-sẵn-không-sửa-code">§3</a></td></tr><tr><td>2</td><td>Game <strong>có sẵn</strong>, người chơi <strong>không được phải chạy gì</strong></td><td>Game/launcher tự chạy <code>peerova</code> ẩn (không cửa sổ console), chờ dòng sẵn sàng, rồi code socket cũ kết nối <code>127.0.0.1:8888</code></td><td>Không gì cả</td><td><a href="#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">§4</a></td></tr><tr><td>3</td><td>Game <strong>mới</strong> (hoặc sẵn sàng thay lớp mạng)</td><td>SDK ở client và/hoặc server: message reliable + unreliable, sự kiện <code>CONNECTED</code>/<code>MESSAGE</code>/…</td><td>Không gì cả</td><td><a href="#5-game-mới-dùng-sdk">§5</a></td></tr><tr><td>4</td><td><strong>Host trong game</strong> (một người chơi mở phòng)</td><td>SDK server chạy bên trong game của người host; chia sẻ ticket hoặc mã 6 ký tự</td><td>Bạn bè bấm &quot;Vào phòng&quot; / nhập mã 6 ký tự</td><td><a href="#6-host-trong-game-một-người-chơi-mở-phòng">§6</a></td></tr></tbody></table></div>
+<p>Ngôn ngữ không có binding native (shell, Perl, Erlang, Lua 5.x thuần…) hoặc không muốn native module: dùng sidecar
+<code>peerova stdio</code> (JSON lines qua stdin/stdout) — cùng tính năng như SDK, xem <a href="/developers/stdio">stdio</a>.</p>
+<p>Cách 1 và 2 dùng được với <strong>mọi</strong> game/chương trình TCP/UDP (kể cả game bạn không có source code). Cách 3 và 4 cho độ trễ
+thấp nhất và kiểm soát hoàn toàn (kênh, reliable/unreliable, ai kết nối, kick).</p>
+<h2 id="2-người-chơi-không-phải-gõ-gì">2. Người chơi không phải gõ gì</h2>
+<p>Người chơi <strong>không bao giờ</strong> cần gõ ticket hay mã. Chọn một trong các cách sau:</p>
+<ol><li><strong>Nhúng ticket vào game.</strong> Ticket (<code>pvt_...</code>) gắn với file <code>server.key</code> của máy chủ: giữ nguyên file này thì ticket bạn
+phát hành tiếp tục dùng được qua mọi lần khởi động lại máy chủ. Ticket <strong>không phải bí mật</strong> (giống địa chỉ máy chủ):
+ai có ticket thì thử kết nối được, nên muốn giới hạn người vào hãy dùng <code>--token</code> / tài khoản (xem <a href="#14-bảo-mật">§14</a>).
+Lấy ticket: dòng <code>TICKET</code> khi máy chủ khởi động, hoặc <code>--ticket-file ticket.txt</code> để server ghi ra file.</li><li><strong>Lấy ticket mới nhất từ URL/API của bạn khi game khởi động</strong> — đổi/thêm máy chủ mà không phải ra bản vá.
+Máy chủ ghi <code>--ticket-file ticket.txt</code>; bạn đưa file đó lên web của mình; game tải về, dùng ticket nhúng sẵn nếu không tải được:
+<pre><code class="language-csharp">string ticket = EmbeddedTicket;                       // ticket nhúng trong bản build
+try { ticket = (await new HttpClient { Timeout = TimeSpan.FromSeconds(5) }
+          .GetStringAsync(&quot;https://mygame.example.com/peerova-ticket.txt&quot;)).Trim(); } catch { }</code></pre></li><li><strong>Nhiều máy chủ, tự chuyển khi một máy hỏng (failover).</strong> Chép <strong>cùng một</strong> <code>server.key</code> sang mọi máy, chạy
+<code>peerova server --key server.key --ticket-file a.txt …</code> trên từng máy, rồi gộp:
+<pre><code class="language-sh">peerova ticket merge @a.txt @b.txt @c.txt &gt; ticket.txt</code></pre>
+<p>Ticket gộp chứa mọi máy: client thử tất cả cùng lúc và tự vào máy còn sống. Một người chơi đang chơi trên máy bị sập
+sẽ bị ngắt; lần kết nối lại (CLI: <code>--reconnect</code>) tự chọn máy khác. Trạng thái game giữa các máy do bạn tự đồng bộ.
+Mỗi máy đang chạy tính là một server trong license.</p></li><li><strong>Mã kết nối 6 ký tự — chỉ cho &quot;mời bạn bè&quot;.</strong> Phòng do người chơi mở (§6) cần một thứ ngắn để đọc qua voice chat:
+máy chủ chạy với <code>--app &lt;project id&gt; --share &quot;Tên phòng&quot;</code> (SDK: <code>app</code> + <code>share</code>) nhận mã như <code>K7Q2XD</code>; bạn bè nhập mã đó
+(client truyền mã vào đúng chỗ của ticket). Mã hết hiệu lực khi phòng đóng. Với máy chủ cố định, dùng ticket nhúng (cách 1–3).</li><li><strong>Danh sách phòng công khai.</strong> Thêm <code>--public</code> (SDK: <code>&quot;share&quot;:{&quot;public&quot;:true,…}</code>) thì phòng hiện trong danh sách công khai của
+project tại <code><span class="site-origin" data-origin="">https://…</span>/connect?app=&lt;project id&gt;</code> (ticket không bao giờ bị hiển thị). Game có thể tự hiện danh sách
+bằng <code>GET <span class="site-origin" data-origin="">https://…</span>/api/v1/lobby/list?app=&lt;project id&gt;</code> (tuỳ chọn <code>&amp;mode=…&amp;region=…&amp;q=…&amp;limit=…</code>), trả về
+<code>{&quot;lobbies&quot;:[{&quot;code&quot;,&quot;name&quot;,&quot;players&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;,&quot;version&quot;,&quot;tags&quot;,&quot;age&quot;}]}</code>; người chơi bấm vào phòng → game kết nối bằng <code>code</code>.
+Thông tin hiển thị: <code>--max N</code>, <code>--mode M</code>, <code>--region VN</code>, <code>--tag T</code> (CLI) hoặc <code>share</code> (SDK).</li></ol>
+<h2 id="3-game-có-sẵn-không-sửa-code">3. Game có sẵn, không sửa code</h2>
+<p>Máy chủ (máy chạy game server, ví dụ game nghe TCP 8888 và UDP 8888):</p>
+<pre><code class="language-sh">peerova server --license PVA-... --expose tcp:8888 --expose udp:8888</code></pre>
+<p>Lần đầu chạy, <code>server.key</code> được tạo trong thư mục hiện tại (giữ file này — nó quyết định ticket). Máy chủ in ra một khung
+<code>TICKET</code> chứa chuỗi <code>pvt_...</code>. Gửi chuỗi đó cho người chơi (hoặc nhúng nó, §2).</p>
+<p>Người chơi:</p>
+<pre><code class="language-sh">peerova client pvt_... --forward tcp:8888 --forward udp:8888</code></pre>
+<p>Rồi trong game, kết nối tới <code>127.0.0.1:8888</code>. Khi đã kết nối, client in:</p>
+<pre><code>[    0.02] ✔ ĐÃ KẾT NỐI TRỰC TIẾP tới 203.0.113.7:47000 [lan] — mã hoá E2E
+[    0.02] ✔ Tcp 127.0.0.1:8888 → server port 8888
+[    0.02] ✔ Udp 127.0.0.1:8888 → server port 8888</code></pre>
+<ul><li><code>--forward PROTO:LOCAL[-LOCAL][=REMOTE]</code>: <code>tcp:8888</code> (cổng local 8888 → cổng 8888 của máy chủ), <code>tcp:18888=8888</code> (local khác remote),
+<code>udp:27015-27030</code> (dải cổng). <code>--bind IP</code> đổi địa chỉ nghe (mặc định <code>127.0.0.1</code>).</li><li><code>--key FILE</code>: file danh tính của người chơi (mặc định nằm trong thư mục cấu hình của người dùng). Giữ file này thì máy chủ thấy người
+chơi ở cùng một địa chỉ ổn định (§7.3).</li><li><code>--reconnect</code>: tự kết nối lại khi mất kết nối. <code>--token SECRET</code>: nếu máy chủ yêu cầu token.</li><li>PROTO: <code>tcp http https ws wss ssh rdp grpc</code> (TCP) · <code>udp quic game</code> (UDP).</li><li>Mọi tuỳ chọn đặt được trong file JSON: <code>peerova server --config peerova.json</code>, ví dụ
+<code>{&quot;port&quot;:47000,&quot;license&quot;:&quot;PVA-...&quot;,&quot;expose&quot;:[&quot;tcp:8888&quot;,&quot;udp:8888&quot;],&quot;banned&quot;:&quot;banned.txt&quot;}</code>.</li><li>Không có license, máy chủ chạy chế độ dev (tối đa 3 client đồng thời).</li></ul>
+<h2 id="4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">4. Game tự chạy peerova ẩn (người chơi không chạy gì)</h2>
+<p>Phát hành <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) <strong>kèm game</strong>. Khi người chơi bấm &quot;Chơi&quot;, game hoặc launcher:</p>
+<ol><li>chạy <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>ẩn</strong> (không cửa sổ console);</li><li>đọc stdout từng dòng, chờ dòng sẵn sàng (có timeout, ví dụ 30 s);</li><li>kết nối code socket <strong>có sẵn</strong> tới <code>127.0.0.1:8888</code> — không đổi gì khác;</li><li>dừng (kill) process <code>peerova</code> khi game thoát.</li></ol>
+<p><strong>Dòng cần chờ</strong> (stdout là UTF-8):</p>
+<div class="table-wrap"><table><thead><tr><th>Dòng</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>✔ ĐÃ KẾT NỐI TRỰC TIẾP tới …</code> hoặc <code>✔ ĐÃ KẾT NỐI qua đường dự phòng tự động …</code></td><td>Đã kết nối tới máy chủ.</td></tr><tr><td><code>✔ Tcp 127.0.0.1:8888 → server port 8888</code> (mỗi <code>--forward</code> một dòng, in ngay sau dòng trên)</td><td>Cổng local đã mở — <strong>sẵn sàng</strong>. Code bên dưới chờ chuỗi ASCII <strong><code>server port</code></strong> (không phụ thuộc bảng mã console).</td></tr><tr><td><code>✘ …</code>, hoặc process thoát (mã thoát <code>1</code>, lý do trên stderr bắt đầu bằng <code>lỗi:</code>)</td><td>Thất bại: ticket sai, không tới được máy chủ, cổng local đang bận…</td></tr></tbody></table></div>
+<p>Nhiều <code>--forward</code> → chờ đủ số dòng <code>server port</code>. Các dòng khác là log (tiếng Việt) — ghi vào file log, đừng phân tích.
+Process <code>peerova client</code> thoát khi mất kết nối (trừ khi có <code>--reconnect</code>) — theo dõi sự kiện thoát để báo &quot;mất kết nối&quot; và cho chơi lại.</p>
+<p>Lưu ý chung:</p>
+<ul><li>Thư mục chứa <code>--key</code> phải tồn tại (code bên dưới tự tạo). Lưu trong thư mục dữ liệu ứng dụng của người dùng để người chơi giữ
+cùng danh tính (cấm theo địa chỉ hoạt động đúng, §7.3).</li><li>Linux/macOS: file <code>peerova</code> phải có quyền chạy (<code>chmod +x</code>). macOS: ký (codesign) cùng app.</li><li>Chọn cổng local ít đụng (ví dụ <code>tcp:38888=8888</code>) nếu cổng 8888 có thể đang bị chương trình khác dùng trên máy người chơi.</li><li>Phải đọc hết stdout/stderr (code bên dưới làm sẵn), nếu không pipe đầy có thể làm <code>peerova</code> dừng.</li><li><strong>Không dùng được <code>peerova stdio</code> cho cách này</strong>: sidecar <code>stdio</code> không mở cổng <code>127.0.0.1</code>, nó trao đổi message SDK qua
+JSON lines (sự kiện có cấu trúc <code>connected</code>/<code>message</code>/… kèm <code>code</code>). Hợp khi bạn chịu thay lớp mạng của game bằng message —
+xem <a href="/developers/stdio">stdio</a>. Để giữ nguyên code socket, dùng <code>peerova client</code> như dưới.</li></ul>
+<h3 id="c-net-winformswpf-console">C# (.NET, WinForms/WPF, console)</h3>
+<pre><code class="language-csharp">// PeerovaTunnel.cs — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// Works in .NET Framework 4.7+, .NET 6+, Unity (Mono/IL2CPP standalone Windows/Linux/macOS).
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+
+public sealed class PeerovaTunnel : IDisposable
+{
+    Process _proc;
+    /// Every output line (Vietnamese human-readable log). Called on a background thread.
+    public event Action&lt;string&gt; Log;
+    /// The tunnel closed (connection lost, server gone, or Stop()). Called on a background thread.
+    public event Action Exited;
+
+    /// exe: path to the bundled peerova(.exe); forward: e.g. &quot;tcp:8888&quot;;
+    /// keyFile: e.g. &lt;appdata&gt;/MyGame/peerova-client.key (keeps the player&#39;s identity).
+    /// Returns true once the forwarded port accepts connections on 127.0.0.1.
+    public Task&lt;bool&gt; StartAsync(string exe, string ticket, string forward, string keyFile, int timeoutMs = 30000)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(keyFile));
+        var psi = new ProcessStartInfo(exe)
+        {
+            Arguments = $&quot;client {ticket} --forward {forward} --key \&quot;{keyFile}\&quot;&quot;,
+            UseShellExecute = false,
+            CreateNoWindow = true,                    // no console window
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,   // output is UTF-8
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        var ready = new TaskCompletionSource&lt;bool&gt;();
+        _proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _proc.OutputDataReceived += (_, e) =&gt;
+        {
+            if (e.Data == null) return;
+            Log?.Invoke(e.Data);
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if (e.Data.Contains(&quot;server port&quot;)) ready.TrySetResult(true);
+        };
+        _proc.ErrorDataReceived += (_, e) =&gt; { if (e.Data != null) Log?.Invoke(e.Data); };
+        _proc.Exited += (_, __) =&gt; { ready.TrySetResult(false); Exited?.Invoke(); };
+        _proc.Start();
+        _proc.BeginOutputReadLine();
+        _proc.BeginErrorReadLine();
+        Task.Delay(timeoutMs).ContinueWith(_ =&gt; { if (ready.TrySetResult(false)) Stop(); });
+        return ready.Task;
+    }
+
+    public bool IsRunning =&gt; _proc != null &amp;&amp; !_proc.HasExited;
+
+    public void Stop()
+    {
+        try { if (_proc != null &amp;&amp; !_proc.HasExited) _proc.Kill(); } catch { /* already gone */ }
+    }
+
+    public void Dispose() { Stop(); _proc?.Dispose(); _proc = null; }
+}</code></pre>
+<pre><code class="language-csharp">// Console / WinForms / WPF app
+using System.Runtime.InteropServices;
+
+var tunnel = new PeerovaTunnel();
+AppDomain.CurrentDomain.ProcessExit += (_, __) =&gt; tunnel.Dispose();
+tunnel.Log += line =&gt; Console.WriteLine(&quot;[peerova] &quot; + line);
+
+string exe = Path.Combine(AppContext.BaseDirectory,
+    RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+string key = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+
+if (await tunnel.StartAsync(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key))
+    ConnectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+else
+    ShowError(&quot;Không kết nối được máy chủ / Could not reach the server&quot;);</code></pre>
+<h3 id="unity-windowslinuxmacos-standalone">Unity (Windows/Linux/macOS standalone)</h3>
+<p>Dùng lại class <code>PeerovaTunnel</code> ở trên (đặt <code>PeerovaTunnel.cs</code> vào <code>Assets/Scripts/</code>). Mobile/console không chạy được process con —
+dùng SDK (§5).</p>
+<pre><code class="language-csharp">// GameConnection.cs — Unity standalone (Windows/Linux/macOS). Put the CLI in
+// Assets/StreamingAssets/Peerova/peerova.exe (Windows) or .../peerova (Linux/macOS, chmod +x).
+using System.IO;
+using UnityEngine;
+
+public class GameConnection : MonoBehaviour
+{
+    const string Ticket = &quot;pvt_...&quot;;        // or fetch it from your URL at startup
+    readonly PeerovaTunnel tunnel = new PeerovaTunnel();
+
+    async void Start()
+    {
+        bool win = Application.platform == RuntimePlatform.WindowsPlayer
+                || Application.platform == RuntimePlatform.WindowsEditor;
+        string exe = Path.Combine(Application.streamingAssetsPath, &quot;Peerova&quot;, win ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+        string key = Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;);
+        tunnel.Log += line =&gt; Debug.Log(&quot;[peerova] &quot; + line);     // Debug.Log is thread-safe
+
+        bool ok = await tunnel.StartAsync(exe, Ticket, &quot;tcp:8888&quot;, key);
+        // `await` resumes on the Unity main thread here.
+        if (ok) ConnectMyNetworking(&quot;127.0.0.1&quot;, 8888);   // e.g. transport.SetConnectionData(&quot;127.0.0.1&quot;, 8888)
+        else Debug.LogError(&quot;Peerova: could not reach the server&quot;);
+    }
+
+    void OnApplicationQuit() =&gt; tunnel.Dispose();
+
+    void ConnectMyNetworking(string host, ushort port) { /* your existing client code */ }
+}</code></pre>
+<h3 id="java-8">Java (8+)</h3>
+<pre><code class="language-java">// PeerovaTunnel.java — Java 8+. Runs the bundled `peerova` CLI and waits until the local port is open.
+// Java starts console programs without a console window on Windows.
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+public final class PeerovaTunnel implements AutoCloseable {
+    private Process proc;
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    public boolean start(String exe, String ticket, String forward, Path keyFile, long timeoutMs)
+            throws IOException, InterruptedException {
+        Files.createDirectories(keyFile.toAbsolutePath().getParent());
+        ProcessBuilder pb = new ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.toString());
+        pb.redirectErrorStream(true);                       // stdout + stderr in one stream
+        proc = pb.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+
+        CountDownLatch ready = new CountDownLatch(1);
+        Thread reader = new Thread(() -&gt; {
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) {
+                    System.out.println(&quot;[peerova] &quot; + line);
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (line.contains(&quot;server port&quot;)) ready.countDown();
+                }
+            } catch (IOException ignored) { }
+        }, &quot;peerova-output&quot;);
+        reader.setDaemon(true);
+        reader.start();
+
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!proc.isAlive() || System.currentTimeMillis() &gt; deadline) { close(); return false; }
+        }
+        return true;
+    }
+
+    public boolean isAlive() { return proc != null &amp;&amp; proc.isAlive(); }
+
+    @Override public void close() { if (proc != null &amp;&amp; proc.isAlive()) proc.destroyForcibly(); }
+}</code></pre>
+<pre><code class="language-java">boolean win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;);
+String appData = win ? System.getenv(&quot;APPDATA&quot;) : System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;;
+Path key = java.nio.file.Paths.get(appData, &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+String exe = win ? &quot;peerova\\peerova.exe&quot; : &quot;peerova/peerova&quot;;   // next to your game
+
+PeerovaTunnel tunnel = new PeerovaTunnel();
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30_000)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;);
+}</code></pre>
+<h3 id="nodejs--electron-main-process">Node.js / Electron (main process)</h3>
+<pre><code class="language-js">// peerova-tunnel.mjs — Node.js 18+ / Electron main process.
+import { spawn } from &quot;node:child_process&quot;;
+import { createInterface } from &quot;node:readline&quot;;
+import { mkdirSync } from &quot;node:fs&quot;;
+import path from &quot;node:path&quot;;
+
+/** Runs `peerova client` hidden. `ready` resolves once the forwarded port is open on 127.0.0.1. */
+export function startTunnel({ exe, ticket, forward, keyFile, timeoutMs = 30000, onLog = () =&gt; {} }) {
+  mkdirSync(path.dirname(keyFile), { recursive: true });
+  const child = spawn(exe, [&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile], {
+    windowsHide: true,                       // no console window on Windows
+    stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;],
+  });
+  const stop = () =&gt; { if (child.exitCode === null &amp;&amp; child.signalCode === null) child.kill(); };
+  process.once(&quot;exit&quot;, stop);
+
+  const ready = new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; { stop(); reject(new Error(&quot;peerova: timed out&quot;)); }, timeoutMs);
+    for (const stream of [child.stdout, child.stderr]) {
+      createInterface({ input: stream }).on(&quot;line&quot;, (line) =&gt; {
+        onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.includes(&quot;server port&quot;)) { clearTimeout(timer); resolve(); }
+      });
+    }
+    child.once(&quot;error&quot;, (e) =&gt; { clearTimeout(timer); reject(e); });
+    child.once(&quot;exit&quot;, (code) =&gt; { clearTimeout(timer); reject(new Error(`peerova exited (${code})`)); });
+  });
+  return { child, ready, stop };
+}</code></pre>
+<pre><code class="language-js">// Electron main process. Ship the CLI with electron-builder &quot;extraResources&quot;: [{ &quot;from&quot;: &quot;bin&quot;, &quot;to&quot;: &quot;bin&quot; }]
+// (it must not be inside app.asar).
+import { app } from &quot;electron&quot;;
+import path from &quot;node:path&quot;;
+import { startTunnel } from &quot;./peerova-tunnel.mjs&quot;;
+
+const exe = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), &quot;bin&quot;,
+  process.platform === &quot;win32&quot; ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+const tunnel = startTunnel({
+  exe, ticket: &quot;pvt_...&quot;, forward: &quot;tcp:8888&quot;,
+  keyFile: path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;),
+  onLog: (l) =&gt; console.log(&quot;[peerova]&quot;, l),
+});
+app.on(&quot;before-quit&quot;, tunnel.stop);
+tunnel.child.on(&quot;exit&quot;, () =&gt; { /* tunnel closed: show &quot;disconnected&quot;, offer to reconnect */ });
+
+await tunnel.ready;             // throws on failure / timeout
+connectToGameServer(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged</code></pre>
+<h3 id="python-38">Python (3.8+)</h3>
+<pre><code class="language-python"># peerova_tunnel.py — Python 3.8+. Runs the bundled `peerova` CLI hidden and waits until the local port is open.
+import atexit, os, subprocess, sys, threading, time
+
+def start_tunnel(exe, ticket, forward, key_file, timeout=30.0, on_log=print):
+    &quot;&quot;&quot;Returns the running Popen once the forwarded port is open on 127.0.0.1, or None on failure/timeout.&quot;&quot;&quot;
+    os.makedirs(os.path.dirname(os.path.abspath(key_file)), exist_ok=True)
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == &quot;win32&quot; else 0   # no console window
+    p = subprocess.Popen(
+        [exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, key_file],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=flags)
+    atexit.register(stop_tunnel, p)
+    ready = threading.Event()
+
+    def reader():
+        for line in p.stdout:
+            on_log(line.rstrip())
+            # &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if &quot;server port&quot; in line:
+                ready.set()
+    threading.Thread(target=reader, daemon=True).start()
+
+    deadline = time.monotonic() + timeout
+    while not ready.wait(0.1):
+        if p.poll() is not None or time.monotonic() &gt; deadline:
+            stop_tunnel(p)
+            return None
+    return p
+
+def stop_tunnel(p):
+    if p.poll() is None:
+        p.kill()
+        p.wait()</code></pre>
+<pre><code class="language-python">import os, sys
+from peerova_tunnel import start_tunnel
+
+here = os.path.dirname(os.path.abspath(sys.argv[0]))
+exe = os.path.join(here, &quot;peerova.exe&quot; if sys.platform == &quot;win32&quot; else &quot;peerova&quot;)
+appdata = os.environ.get(&quot;APPDATA&quot;) or os.path.expanduser(&quot;~/.local/share&quot;)
+key = os.path.join(appdata, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+tunnel = start_tunnel(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)
+if tunnel:
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888)    # your existing socket code, unchanged
+else:
+    show_error(&quot;Could not reach the server&quot;)</code></pre>
+<h3 id="go">Go</h3>
+<pre><code class="language-go">// peerovatunnel/tunnel.go — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+package peerovatunnel
+
+import (
+    &quot;bufio&quot;
+    &quot;errors&quot;
+    &quot;os&quot;
+    &quot;os/exec&quot;
+    &quot;path/filepath&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+type Tunnel struct {
+    cmd  *exec.Cmd
+    done chan struct{}
+}
+
+// Start returns once the forwarded port is open on 127.0.0.1.
+func Start(exe, ticket, forward, keyFile string, timeout time.Duration, onLog func(string)) (*Tunnel, error) {
+    if err := os.MkdirAll(filepath.Dir(keyFile), 0o700); err != nil {
+        return nil, err
+    }
+    cmd := exec.Command(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile)
+    hideWindow(cmd)
+    out, err := cmd.StdoutPipe()
+    if err != nil {
+        return nil, err
+    }
+    cmd.Stderr = cmd.Stdout // same pipe for stdout + stderr
+    if err := cmd.Start(); err != nil {
+        return nil, err
+    }
+    t := &amp;Tunnel{cmd: cmd, done: make(chan struct{})}
+    ready := make(chan struct{})
+    go func() {
+        sc := bufio.NewScanner(out)
+        signalled := false
+        for sc.Scan() {
+            line := sc.Text()
+            if onLog != nil {
+                onLog(line)
+            }
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if !signalled &amp;&amp; strings.Contains(line, &quot;server port&quot;) {
+                signalled = true
+                close(ready)
+            }
+        }
+        _ = cmd.Wait()
+        close(t.done)
+    }()
+    select {
+    case &lt;-ready:
+        return t, nil
+    case &lt;-t.done:
+        return nil, errors.New(&quot;peerova exited before connecting&quot;)
+    case &lt;-time.After(timeout):
+        t.Stop()
+        return nil, errors.New(&quot;peerova: timed out&quot;)
+    }
+}
+
+// Done is closed when the tunnel process ends (connection lost or Stop).
+func (t *Tunnel) Done() &lt;-chan struct{} { return t.done }
+
+func (t *Tunnel) Stop() {
+    if t.cmd.Process != nil {
+        _ = t.cmd.Process.Kill()
+    }
+}</code></pre>
+<pre><code class="language-go">// peerovatunnel/hide_windows.go
+//go:build windows
+
+package peerovatunnel
+
+import (
+    &quot;os/exec&quot;
+    &quot;syscall&quot;
+)
+
+func hideWindow(c *exec.Cmd) {
+    c.SysProcAttr = &amp;syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
+}</code></pre>
+<pre><code class="language-go">// peerovatunnel/hide_other.go
+//go:build !windows
+
+package peerovatunnel
+
+import &quot;os/exec&quot;
+
+func hideWindow(*exec.Cmd) {}</code></pre>
+<pre><code class="language-go">exe := &quot;./peerova&quot;
+if runtime.GOOS == &quot;windows&quot; {
+    exe = `.\peerova.exe`
+}
+cfg, _ := os.UserConfigDir() // %APPDATA% on Windows, ~/.config on Linux
+key := filepath.Join(cfg, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+t, err := peerovatunnel.Start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30*time.Second, func(l string) { log.Println(&quot;[peerova]&quot;, l) })
+if err != nil {
+    log.Fatal(err)
+}
+defer t.Stop()
+conn, err := net.Dial(&quot;tcp&quot;, &quot;127.0.0.1:8888&quot;) // your existing socket code, unchanged</code></pre>
+<h3 id="c-17-windows--linuxmacos">C++ (17, Windows + Linux/macOS)</h3>
+<p>Trên Windows, class này đưa <code>peerova</code> vào một <em>job object</em>: nếu game thoát hoặc crash, Windows tự dừng <code>peerova</code>.</p>
+<pre><code class="language-cpp">// peerova_tunnel.hpp — C++17, Windows + Linux/macOS. Runs the bundled `peerova` CLI hidden
+// and waits until the local port is open. Header-only, no dependencies.
+#pragma once
+#include &lt;chrono&gt;
+#include &lt;condition_variable&gt;
+#include &lt;functional&gt;
+#include &lt;initializer_list&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+#ifdef _WIN32
+#include &lt;windows.h&gt;
+#else
+#include &lt;csignal&gt;
+#include &lt;spawn.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+extern char** environ;
+#endif
+
+class PeerovaTunnel {
+public:
+    std::function&lt;void(const std::string&amp;)&gt; onLog;   // every output line (background thread)
+
+    ~PeerovaTunnel() { stop(); }
+
+    // keyFile&#39;s folder must exist. Returns true once the forwarded port is open on 127.0.0.1.
+    bool start(const std::string&amp; exe, const std::string&amp; ticket, const std::string&amp; forward,
+               const std::string&amp; keyFile, int timeoutMs = 30000) {
+        if (!spawn(exe, {&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile})) return false;
+        reader_ = std::thread([this] { readLoop(); });
+        std::unique_lock&lt;std::mutex&gt; lk(m_);
+        cv_.wait_for(lk, std::chrono::milliseconds(timeoutMs), [this] { return ready_ || ended_; });
+        bool ok = ready_;
+        lk.unlock();
+        if (!ok) stop();
+        return ok;
+    }
+
+    bool running() { std::lock_guard&lt;std::mutex&gt; g(m_); return ready_ &amp;&amp; !ended_; }
+
+    void stop() {
+        terminate();
+        if (reader_.joinable()) reader_.join();
+        closePipe();
+    }
+
+private:
+    std::thread reader_;
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool ready_ = false, ended_ = false;
+
+    void onLine(const std::string&amp; line) {
+        if (onLog) onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.find(&quot;server port&quot;) != std::string::npos) {
+            std::lock_guard&lt;std::mutex&gt; g(m_);
+            ready_ = true;
+            cv_.notify_all();
+        }
+    }
+    void readLoop() {
+        std::string buf;
+        char chunk[512];
+        for (long n; (n = readSome(chunk, sizeof chunk)) &gt; 0;) {
+            buf.append(chunk, (size_t)n);
+            for (size_t p; (p = buf.find(&#39;\n&#39;)) != std::string::npos; buf.erase(0, p + 1)) {
+                std::string line = buf.substr(0, p);
+                if (!line.empty() &amp;&amp; line.back() == &#39;\r&#39;) line.pop_back();
+                onLine(line);
+            }
+        }
+        std::lock_guard&lt;std::mutex&gt; g(m_);
+        ended_ = true;
+        cv_.notify_all();
+    }
+
+#ifdef _WIN32
+    HANDLE proc_ = nullptr, out_ = nullptr, job_ = nullptr;
+    static std::wstring widen(const std::string&amp; s) {
+        int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
+        std::wstring w(n, L&#39;\0&#39;);
+        MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, &amp;w[0], n);
+        w.pop_back();
+        return w;
+    }
+    bool spawn(const std::string&amp; exe, std::initializer_list&lt;std::string&gt; args) {
+        SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
+        HANDLE rd, wr;
+        if (!CreatePipe(&amp;rd, &amp;wr, &amp;sa, 0)) return false;
+        SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+        std::wstring cmd = L&quot;\&quot;&quot; + widen(exe) + L&quot;\&quot;&quot;;
+        for (const auto&amp; a : args) cmd += L&quot; \&quot;&quot; + widen(a) + L&quot;\&quot;&quot;;
+        STARTUPINFOW si{};
+        si.cb = sizeof si;
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdOutput = wr;
+        si.hStdError = wr;
+        PROCESS_INFORMATION pi{};
+        BOOL ok = CreateProcessW(nullptr, &amp;cmd[0], nullptr, nullptr, TRUE,
+                                 CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr, nullptr, &amp;si, &amp;pi);
+        CloseHandle(wr);
+        if (!ok) { CloseHandle(rd); return false; }
+        // Job object: Windows kills peerova automatically if the game exits or crashes.
+        job_ = CreateJobObjectW(nullptr, nullptr);
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION li{};
+        li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &amp;li, sizeof li);
+        AssignProcessToJobObject(job_, pi.hProcess);
+        ResumeThread(pi.hThread);
+        CloseHandle(pi.hThread);
+        proc_ = pi.hProcess;
+        out_ = rd;
+        return true;
+    }
+    long readSome(char* b, size_t n) {
+        DWORD got = 0;
+        return ReadFile(out_, b, (DWORD)n, &amp;got, nullptr) ? (long)got : -1;
+    }
+    void terminate() {
+        if (proc_) { TerminateProcess(proc_, 0); WaitForSingleObject(proc_, 2000); CloseHandle(proc_); proc_ = nullptr; }
+        if (job_) { CloseHandle(job_); job_ = nullptr; }
+    }
+    void closePipe() { if (out_) { CloseHandle(out_); out_ = nullptr; } }
+#else
+    pid_t pid_ = -1;
+    int out_ = -1;
+    bool spawn(const std::string&amp; exe, std::initializer_list&lt;std::string&gt; args) {
+        int fd[2];
+        if (pipe(fd) != 0) return false;
+        posix_spawn_file_actions_t fa;
+        posix_spawn_file_actions_init(&amp;fa);
+        posix_spawn_file_actions_adddup2(&amp;fa, fd[1], 1);
+        posix_spawn_file_actions_adddup2(&amp;fa, fd[1], 2);
+        posix_spawn_file_actions_addclose(&amp;fa, fd[0]);
+        posix_spawn_file_actions_addclose(&amp;fa, fd[1]);
+        std::vector&lt;std::string&gt; all{exe};
+        all.insert(all.end(), args);
+        std::vector&lt;char*&gt; argv;
+        for (auto&amp; s : all) argv.push_back(&amp;s[0]);
+        argv.push_back(nullptr);
+        int rc = posix_spawn(&amp;pid_, exe.c_str(), &amp;fa, nullptr, argv.data(), environ);
+        posix_spawn_file_actions_destroy(&amp;fa);
+        close(fd[1]);
+        if (rc != 0) { close(fd[0]); pid_ = -1; return false; }
+        out_ = fd[0];
+        return true;
+    }
+    long readSome(char* b, size_t n) { return (long)read(out_, b, n); }
+    void terminate() {
+        if (pid_ &gt; 0) { kill(pid_, SIGTERM); waitpid(pid_, nullptr, 0); pid_ = -1; }
+    }
+    void closePipe() { if (out_ &gt;= 0) { close(out_); out_ = -1; } }
+#endif
+};</code></pre>
+<pre><code class="language-cpp">#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &quot;peerova_tunnel.hpp&quot;
+
+int main() {
+#ifdef _WIN32
+    std::string exe = &quot;peerova.exe&quot;;                                    // next to your game .exe
+    std::string key = std::string(std::getenv(&quot;APPDATA&quot;)) + &quot;\\MyGame\\peerova-client.key&quot;;
+#else
+    std::string exe = &quot;./peerova&quot;;
+    std::string key = std::string(std::getenv(&quot;HOME&quot;)) + &quot;/.local/share/MyGame/peerova-client.key&quot;;
+#endif
+    // create the key file&#39;s folder first (std::filesystem::create_directories)
+    PeerovaTunnel tunnel;
+    tunnel.onLog = [](const std::string&amp; l) { std::fprintf(stderr, &quot;[peerova] %s\n&quot;, l.c_str()); };
+    if (!tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)) {
+        std::fprintf(stderr, &quot;Could not reach the server\n&quot;);
+        return 1;
+    }
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged
+    // ... game loop; tunnel.running() turns false if the connection is lost
+}   // ~PeerovaTunnel() stops peerova</code></pre>
+<h2 id="5-game-mới-dùng-sdk">5. Game mới dùng SDK</h2>
+<p>Server (máy chủ dedicated hoặc người host) và client đều dùng cùng một API: <code>server_start</code> → ticket; <code>client_connect(ticket)</code>;
+cả hai <code>poll</code> sự kiện và <code>send(peer, channel, bytes, reliable)</code>.</p>
+<pre><code class="language-c">// Server
+peerova_node* s = peerova_server_start(&quot;{\&quot;port\&quot;:47000,\&quot;key_file\&quot;:\&quot;server.key\&quot;,\&quot;license\&quot;:\&quot;PVA-...\&quot;}&quot;);
+char ticket[1024]; peerova_ticket(s, ticket, sizeof ticket);           // nhúng / công bố ticket này
+for (;;) {
+    peerova_event ev;
+    while (peerova_poll_wait(s, &amp;ev, 100)) {
+        if (ev.type == PEEROVA_EVENT_CONNECTED)    { /* người chơi ev.peer vào */ }
+        if (ev.type == PEEROVA_EVENT_MESSAGE)      peerova_send(s, ev.peer, ev.channel, ev.data, ev.len, ev.reliable);
+        if (ev.type == PEEROVA_EVENT_DISCONNECTED) { /* ev.peer rời; lý do trong ev.data */ }
+    }
+}
+
+// Client — key_file giữ danh tính người chơi giữa các lần chạy
+peerova_node* c = peerova_client_connect(ticket, &quot;{\&quot;key_file\&quot;:\&quot;&lt;appdata&gt;/MyGame/peerova-client.key\&quot;}&quot;);
+// mỗi frame: while (peerova_poll(c, &amp;ev)) { ... }   CONNECTED → bắt đầu gửi
+peerova_send(c, server_peer, 0, (const uint8_t*)&quot;hello&quot;, 5, 1);        // reliable, channel 0
+peerova_send(c, server_peer, 1, input, input_len, 0);                  // unreliable ≤ 1180 byte</code></pre>
+<ul><li><strong>Reliable</strong>: có thứ tự trong từng channel, tự gửi lại, kích thước bất kỳ (SDK tự chia/ghép) — chat, vật phẩm, RPC, vào/ra phòng.</li><li><strong>Unreliable</strong>: datagram, độ trễ thấp nhất, có thể mất/đảo, <strong>tối đa 1180 byte</strong> — input, vị trí, trạng thái realtime.</li><li>Channel 0..255: mỗi channel có thứ tự riêng; channel nghẽn không chặn channel khác.</li><li>Mỗi binding bọc đúng API này; xem README của ngôn ngữ bạn dùng: <a href="/developers/c">C/C++</a>, <a href="/developers/csharp">C#</a>, <a href="/developers/unity">Unity</a>,
+<a href="/developers/unreal">Unreal</a>, <a href="/developers/java">Java</a>, <a href="/developers/kotlin-android">Kotlin/Android</a>, <a href="/developers/python">Python</a>, <a href="/developers/go">Go</a>,
+<a href="/developers/nodejs">Node.js</a>, <a href="/developers/dart">Dart/Flutter</a>, <a href="/developers/php">PHP</a>, <a href="/developers/lua">Lua</a>, <a href="/developers/stdio">stdio</a>.</li><li>Dùng đúng cặp: SDK client kết nối tới SDK server (hoặc <code>peerova stdio server</code>); <code>peerova client --forward</code> kết nối tới <code>peerova server --expose</code>.</li></ul>
+<h2 id="6-host-trong-game-một-người-chơi-mở-phòng">6. Host trong game (một người chơi mở phòng)</h2>
+<p>Game của người host chạy SDK server bên trong game; bạn bè chạy SDK client.</p>
+<ol><li>Người host bấm &quot;Mở phòng&quot;: gọi <code>server_start</code> <strong>ngoài main thread</strong> (chặn tới ~3 s). Binding Unity/Unreal/Godot có <code>Host()</code> làm sẵn.
+Dùng <code>key_file</code> riêng của người host (ví dụ <code>&lt;appdata&gt;/&lt;game&gt;/host.key</code>) để phòng có ticket ổn định.</li><li>Cách bạn bè vào:
+<ul><li>qua hệ thống bạn bè/lobby của bạn (Steam, Discord, backend riêng): gửi <strong>ticket</strong> — game tự kết nối, không ai phải gõ;</li><li>hoặc <strong>mã 6 ký tự</strong>: cấu hình <code>{&quot;app&quot;:&quot;prj_...&quot;,&quot;share&quot;:{&quot;name&quot;:&quot;Phòng của Nam&quot;,&quot;max&quot;:4}}</code>; đọc mã bằng <code>peerova_room_code</code>
+(mã đến vài giây sau khi start — gọi lại định kỳ) rồi hiện trên màn hình; bạn bè nhập mã → <code>client_connect(&quot;K7Q2XD&quot;)</code>
+(chặn trong lúc tra mã — gọi ngoài UI thread; mã sai → lỗi <code>E_CODE_NOT_FOUND</code>);</li><li>thêm <code>&quot;public&quot;:true</code> để phòng hiện trong danh sách phòng công khai (§2).</li></ul></li><li>Người host vừa là server vừa chơi: game của host xử lý input của chính mình trực tiếp, còn của người khác qua sự kiện <code>MESSAGE</code>.</li></ol>
+<p>Không có license, server chạy chế độ dev: tối đa 3 client đồng thời (host + 3 bạn). Phòng lớn hơn do người chơi mở: liên hệ Peerova để
+chọn gói phù hợp. <strong>Không bao giờ nhúng license key vào bản game phát hành.</strong></p>
+<h2 id="7-tính-năng-máy-chủ-game">7. Tính năng máy chủ game</h2>
+<h3 id="71-nhiều-cổng-trong-một-process">7.1 Nhiều cổng trong một process</h3>
+<pre><code class="language-sh">peerova server --license PVA-... --expose tcp:8888 --expose udp:8888 --expose udp:27015-27030</code></pre>
+<p><code>--expose</code> lặp lại được, nhận dải cổng (tối đa 1024 cổng/dải) và đích khác: <code>--expose tcp:8888=192.168.1.20:8888</code>.
+Một ticket mở được mọi cổng đã expose; client chọn cổng nào cần bằng <code>--forward</code>.</p>
+<h3 id="72-nhiều-process-ticket-riêng--ví-dụ-remote-desktop-cho-admin--game-công-khai">7.2 Nhiều process (ticket riêng) — ví dụ Remote Desktop cho admin + game công khai</h3>
+<p>Mỗi process cần cổng (<code>--port</code>) và file key (<code>--key</code>) riêng, nên có ticket riêng; <strong>mỗi process tính là một server trong license</strong>.
+Tách riêng khi các nhóm người dùng khác nhau: ai có ticket game thì mở được mọi cổng của process game — đừng expose Remote Desktop chung với game.</p>
+<pre><code class="language-sh"># Game công khai — ticket phát cho mọi người chơi
+peerova server --port 47000 --key game.key  --license PVA-... --expose tcp:8888 --expose udp:8888 --banned banned.txt --ticket-file game-ticket.txt
+
+# Remote Desktop chỉ cho admin — cần token, giấu IP máy chủ
+peerova server --port 47001 --key admin.key --license PVA-... --expose rdp:3389 --token &quot;mật-khẩu-dài-ngẫu-nhiên&quot; --hide-ip</code></pre>
+<p>Admin: <code>peerova client &lt;ADMIN_TICKET&gt; --forward tcp:13389=3389 --token &quot;mật-khẩu-dài-ngẫu-nhiên&quot;</code>, rồi mở Remote Desktop tới <code>127.0.0.1:13389</code>.
+Doanh nghiệp: thay <code>--token</code> chung bằng token cấp cho từng người, giới hạn theo cổng (<code>peerova keygen --access</code>, <code>peerova token issue</code>, <code>--access-key</code>).</p>
+<h3 id="73-mỗi-người-chơi-một-địa-chỉ-riêng--cấm-người-chơi">7.3 Mỗi người chơi một địa chỉ riêng &amp; cấm người chơi</h3>
+<p>Khi game server chạy cùng máy với <code>peerova server</code> (Windows, Linux), game thấy mỗi người chơi là một địa chỉ riêng, ổn định dạng
+<code>127.a.b.c</code> — kể cả khi họ đổi mạng (Wi-Fi ↔ 4G). Nhờ vậy lệnh cấm IP, giới hạn theo IP và log trong game hoạt động đúng cho từng người.
+Log máy chủ in địa chỉ đó khi người chơi vào: <code>người chơi 9f43e9ec → IP trong game: 127.10.210.71</code>.</p>
+<p>Cấm người chơi không cần khởi động lại:</p>
+<pre><code class="language-sh">peerova server --expose tcp:8888 --expose udp:8888 --banned banned.txt</code></pre>
+<p><code>banned.txt</code>: mỗi dòng một địa chỉ (<code>127.10.210.71</code>), <code>#</code> là chú thích. File được đọc lại vài giây một lần; người bị cấm bị ngắt ngay và
+không vào lại được.</p>
+<p>Danh tính đến từ <strong>file key của client</strong> (<code>peerova client --key</code>, SDK <code>key_file</code>): địa chỉ chỉ ổn định khi người chơi giữ file đó —
+người cố tình xoá file sẽ có địa chỉ mới. Muốn cấm chắc chắn, dùng tài khoản: cấp token theo người dùng (<code>--access-key</code> + <code>peerova token issue
+--sub &lt;user&gt;</code>), khi đó địa chỉ gắn với tài khoản, hoặc kiểm tra tài khoản ở tầng game.</p>
+<h3 id="74-ẩn-ip-máy-chủ">7.4 Ẩn IP máy chủ</h3>
+<p><strong>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút.</strong></p>
+<pre><code class="language-sh">peerova server --expose udp:7777 --hide-ip          # SDK: {&quot;hide_ip&quot;: true}</code></pre>
+<p>Mọi người chơi kết nối qua đường mã hoá tự động. Có ở gói Pro, Studio, Enterprise và bản dùng thử; với gói khác (hoặc không có license) máy chủ
+không khởi động và báo cần nâng cấp gói. Lưu ý: <code>--private</code> / <code>&quot;private&quot;: true</code> chỉ bỏ IP khỏi ticket — khi kết nối trực tiếp người chơi vẫn biết IP; muốn giấu thật sự hãy dùng <code>--hide-ip</code>.</p>
+<h3 id="75-chế-độ-mạng-riêng-ảo-vpn-cho-game">7.5 Chế độ mạng riêng ảo (VPN) cho game</h3>
+<p>Cho game cần cả mạng LAN (tìm phòng bằng broadcast, nhiều cổng ngẫu nhiên, ping/ICMP): người chơi và máy chủ ở chung một mạng LAN ảo,
+mỗi người chơi một IP riêng cố định (mặc định <code>10.77.x.x</code>, máy chủ <code>10.77.0.1</code>).</p>
+<pre><code class="language-sh">peerova server --vpn --vpn-allow tcp:8888,udp:8888 --banned banned.txt      # Windows: Administrator · Linux: sudo
+peerova client &lt;TICKET&gt; --vpn                                               # trên máy người chơi, cùng quyền</code></pre>
+<p><code>--vpn-allow</code> chỉ cho phép đúng các cổng của game — phần còn lại của máy chủ không ai truy cập được. <code>--subnet 10.77.0.0/16</code> đổi dải địa chỉ.
+File cấm áp dụng cho địa chỉ VPN. Hỗ trợ Windows và Linux; Windows cần <code>wintun.dll</code> cạnh <code>peerova.exe</code> (cả máy chủ và máy người chơi).</p>
+<p><strong>Quyền hệ điều hành — nói thẳng:</strong> tạo card mạng ảo cần quyền Administrator (Windows) / root (Linux) trên <strong>máy người chơi</strong>. Hộp thoại xin quyền
+(UAC trên Windows, mật khẩu sudo trên Linux) do hệ điều hành hiển thị — <strong>không thể đổi nội dung, giao diện hay bỏ qua</strong>. Khuyến nghị:</p>
+<ul><li>cấp quyền <strong>một lần lúc cài game</strong>: trình cài đặt vốn đã chạy với quyền Administrator, hãy để nó thiết lập sẵn việc chạy <code>peerova</code> với quyền đó
+(ví dụ một Scheduled Task &quot;Run with highest privileges&quot; trên Windows; trên Linux <code>sudo setcap cap_net_admin+ep peerova</code>), để lúc chơi không hỏi lại;</li><li>hoặc dùng chế độ <strong>chuyển tiếp cổng</strong> (§3, §4) — <strong>không cần quyền gì</strong>, đủ cho hầu hết game chỉ dùng vài cổng TCP/UDP cố định.</li></ul>
+<h2 id="8-khái-niệm">8. Khái niệm</h2>
+<div class="table-wrap"><table><thead><tr><th>Khái niệm</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>Server node</strong></td><td>Máy &quot;mở phòng&quot; (host). Gọi <code>peerova_server_start</code>. Nhận nhiều client.</td></tr><tr><td><strong>Client node</strong></td><td>Máy tham gia. Gọi <code>peerova_client_connect(ticket)</code>. Kết nối tới đúng một server.</td></tr><tr><td><strong>Ticket</strong></td><td>Chuỗi <code>pvt_...</code> mà server sinh ra, chứa đủ thông tin để client tìm và xác thực server. Gửi qua bất kỳ kênh nào hoặc nhúng vào game. Cố định theo <code>key_file</code>. Không phải bí mật.</td></tr><tr><td><strong>Connect code</strong></td><td>Mã 6 ký tự (ví dụ <code>K7Q2XD</code>) thay cho ticket. Chỉ có khi server khởi động với <code>app</code> + <code>share</code> (project trên website). Client truyền mã này vào chỗ ticket.</td></tr><tr><td><strong>Connection id (peer)</strong></td><td>Số <code>uint32</code> định danh một kết nối. Server thấy mỗi client một id; client thấy server là một id. Dùng cho <code>send</code>/<code>disconnect</code>. Coi là id mờ.</td></tr><tr><td><strong>Channel</strong></td><td>Số 0..255. Mỗi channel có thứ tự riêng; channel này nghẽn không chặn channel khác.</td></tr><tr><td><strong>Reliable</strong></td><td>Có thứ tự (trong một channel), tự gửi lại khi mất, kích thước lớn được (SDK tự chia/ghép).</td></tr><tr><td><strong>Unreliable</strong></td><td>Datagram, độ trễ thấp nhất, có thể mất hoặc đảo thứ tự, <strong>tối đa 1180 byte</strong>.</td></tr><tr><td><strong>Event</strong></td><td>Mọi thứ đến từ mạng là sự kiện trong hàng đợi của node: <code>CONNECTED</code>, <code>MESSAGE</code>, <code>DISCONNECTED</code>, <code>CONNECT_FAILED</code>. Lấy bằng <code>poll</code>.</td></tr><tr><td><strong>Client key file</strong></td><td>File danh tính của người chơi (<code>key_file</code>, CLI <code>--key</code>). Giữ file ⇒ cùng danh tính, cùng địa chỉ <code>127.a.b.c</code> trên máy chủ.</td></tr><tr><td><strong>Dev mode</strong></td><td>Server không có <code>license</code> chạy chế độ dev: tối đa 3 client đồng thời.</td></tr></tbody></table></div>
+<h2 id="9-vòng-đời">9. Vòng đời</h2>
+<pre><code>SERVER                                          CLIENT
+peerova_server_start(cfg)  ── chặn ≤ ~3 s
+peerova_ticket() / peerova_room_code()
+        │  ticket hoặc mã 6 ký tự (nhúng / gửi qua kênh của bạn)  ──►  peerova_client_connect(ticket, cfg)  (trả về ngay*)
+        │                                                        │
+poll ─► CONNECTED(peer=A)                                poll ─► CONNECTED(peer=S)   | CONNECT_FAILED(reason)
+        │◄──────────── send / MESSAGE (cả hai chiều) ──────────►│
+poll ─► DISCONNECTED(A, reason)  ◄── peerova_disconnect(S) ─────┤   (hoặc mất mạng / timeout)
+peerova_free(server)                                      peerova_free(client)</code></pre>
+<p>* Khi truyền <strong>connect code</strong>, <code>peerova_client_connect</code> tra mã trên website trước nên chặn trong thời gian một lượt tra cứu qua mạng;
+mã sai/đã đóng → trả về <code>NULL</code> ngay (<code>peerova_last_error_code()</code> = <code>E_CODE_NOT_FOUND</code>), không phải sự kiện <code>CONNECT_FAILED</code>. Gọi ngoài UI thread.</p>
+<h2 id="10-tham-chiếu-c-api-includepeerovah">10. Tham chiếu C API (<code>include/peerova.h</code>)</h2>
+<p>Mọi binding đều bọc đúng các hàm này. Tất cả chuỗi là UTF-8, kết thúc bằng NUL.</p>
+<h3 id="struct-sự-kiện">Struct sự kiện</h3>
+<pre><code class="language-c">typedef struct {
+    int32_t        type;     // PEEROVA_EVENT_CONNECTED=1, DISCONNECTED=2, MESSAGE=3, CONNECT_FAILED=4
+    uint32_t       peer;     // connection id
+    uint8_t        channel;  // 0..255 (MESSAGE)
+    uint8_t        reliable; // 1 nếu đến qua reliable (MESSAGE)
+    const uint8_t* data;     // MESSAGE: payload; DISCONNECTED/CONNECT_FAILED: lý do UTF-8 tiếng Anh &quot;E_NAME: ...&quot;
+    uint32_t       len;
+} peerova_event;</code></pre>
+<p><code>data</code> thuộc sở hữu của node và <strong>chỉ hợp lệ tới lần <code>peerova_poll</code>/<code>peerova_poll_wait</code>/<code>peerova_free</code> kế tiếp trên cùng node</strong> — copy nếu cần giữ
+(mọi binding ngôn ngữ đã copy sẵn).</p>
+<h3 id="hàm">Hàm</h3>
+<div class="table-wrap"><table><thead><tr><th>Hàm</th><th>Mô tả</th><th>Trả về / lỗi</th></tr></thead><tbody><tr><td><code>peerova_node* peerova_server_start(const char* config_json)</code></td><td>Khởi động server. <code>config_json</code> có thể <code>NULL</code> (mặc định). <strong>Chặn tới ~3 s</strong> chờ ticket — đừng gọi trên UI/game thread.</td><td>Node, hoặc <code>NULL</code> khi lỗi (xem <code>peerova_last_error_code</code>). Giải phóng bằng <code>peerova_free</code>.</td></tr><tr><td><code>peerova_node* peerova_client_connect(const char* ticket, const char* config_json)</code></td><td>Tạo client tới server. <code>ticket</code> = ticket <code>pvt_...</code> hoặc connect code 6 ký tự. Với ticket: trả về ngay, kết quả đến qua sự kiện <code>CONNECTED</code> / <code>CONNECT_FAILED</code>.</td><td>Node, hoặc <code>NULL</code> (ticket sai định dạng, mã không tồn tại...).</td></tr><tr><td><code>int32_t peerova_ticket(peerova_node*, char* buf, int32_t buf_len)</code></td><td>Copy ticket của server vào <code>buf</code>. Gọi với <code>buf=NULL,0</code> để lấy kích thước.</td><td>Kích thước cần (gồm NUL); <code>0</code> nếu không có (client). Nếu <code>buf_len</code> nhỏ hơn thì không copy gì.</td></tr><tr><td><code>int32_t peerova_room_code(peerova_node*, char* buf, int32_t buf_len)</code></td><td>Như trên cho connect code. Mã đến sau khi website cấp (vài giây sau start) — gọi lại định kỳ.</td><td>Kích thước cần, hoặc <code>0</code> nếu chưa có / không cấu hình <code>app</code>+<code>share</code>.</td></tr><tr><td><code>int32_t peerova_send(node, uint32_t peer, uint8_t channel, const uint8_t* data, uint32_t len, int32_t reliable)</code></td><td>Gửi tới <code>peer</code>. <code>reliable=1</code>: có thứ tự, gửi lại, kích thước lớn được. <code>reliable=0</code>: datagram ≤ 1180 byte. SDK copy dữ liệu trước khi trả về.</td><td><code>0</code> thành công; <code>-1</code> lỗi (<code>E_UNKNOWN_PEER</code>, <code>E_TOO_LARGE</code>, <code>E_INVALID_ARG</code>).</td></tr><tr><td><code>int32_t peerova_poll(node, peerova_event* out)</code></td><td>Không chặn. Lấy một sự kiện nếu có.</td><td><code>1</code> và điền <code>*out</code>, hoặc <code>0</code>.</td></tr><tr><td><code>int32_t peerova_poll_wait(node, peerova_event* out, uint32_t timeout_ms)</code></td><td>Như <code>poll</code> nhưng chờ tối đa <code>timeout_ms</code>.</td><td><code>1</code> hoặc <code>0</code> (hết giờ).</td></tr><tr><td><code>void peerova_disconnect(node, uint32_t peer)</code></td><td>Đóng kết nối tới <code>peer</code> (server: đá client; client: rời server). Phía bên kia nhận <code>DISCONNECTED</code>.</td><td>—</td></tr><tr><td><code>uint32_t peerova_peer_count(node)</code></td><td>Số peer đang kết nối.</td><td>—</td></tr><tr><td><code>void peerova_free(node)</code></td><td>Đóng mọi kết nối, dừng node, giải phóng. <code>NULL</code> an toàn. Sau đó không dùng con trỏ nữa.</td><td>—</td></tr><tr><td><code>const char* peerova_last_error(void)</code></td><td>Thông điệp lỗi cuối <strong>của thread hiện tại</strong>, tiếng Anh, dạng <code>&quot;E_TOO_LARGE: unreliable messages are limited to 1180 bytes&quot;</code>. Đọc ngay sau lời gọi lỗi, trên cùng thread. Không free. Để xử lý theo loại lỗi, dùng <code>peerova_last_error_code</code> thay vì parse chuỗi.</td><td>Chuỗi tĩnh tới lần gọi kế tiếp.</td></tr><tr><td><code>int32_t peerova_last_error_code(void)</code></td><td>Mã lỗi ổn định (<code>PEEROVA_E_*</code>, xem <a href="#mã-lỗi">Mã lỗi</a>) của lời gọi lỗi cuối trên thread hiện tại. <code>server_start</code>, <code>client_connect</code>, <code>send</code> đặt lại về <code>E_OK</code> khi bắt đầu.</td><td><code>PEEROVA_E_*</code>.</td></tr><tr><td><code>const char* peerova_version(void)</code></td><td>Phiên bản thư viện, ví dụ <code>&quot;0.1.0&quot;</code>. Không free.</td><td>—</td></tr></tbody></table></div>
+<h3 id="mã-lỗi">Mã lỗi</h3>
+<p>Mã ổn định (không đổi giữa các phiên bản; có thể thêm mã mới). <code>peerova_last_error_code()</code> trả về giá trị;
+<code>peerova_last_error()</code> và lý do của <code>CONNECT_FAILED</code> / <code>DISCONNECTED</code> là văn bản tiếng Anh bắt đầu bằng tên mã,
+ví dụ <code>&quot;E_TIMEOUT: could not connect: timed out. ...&quot;</code>. Hằng số C: <code>PEEROVA_E_TOO_LARGE</code>…; C#: <code>ErrorCode.TooLarge</code> /
+<code>PeerovaException.Code</code> / <code>Endpoint.LastErrorCode</code> / <code>Event.ErrorCode</code>; Java/Kotlin: <code>Peerova.E_TOO_LARGE</code> / <code>PeerovaException.code</code> /
+<code>Event.errorCode()</code>; Python: <code>peerova.E_TOO_LARGE</code> / <code>PeerovaError.code</code> / <code>Event.error_code</code>; Go: <code>peerova.CodeTooLarge</code> /
+<code>peerova.CodeOf(err)</code> / <code>Event.ErrorCode()</code>; Node.js: <code>ErrorCode</code> / <code>PeerovaError.code === &quot;E_TOO_LARGE&quot;</code> / <code>connectFailed(reason, code)</code>;
+sidecar <code>stdio</code>: trường <code>&quot;code&quot;:&quot;E_TIMEOUT&quot;</code> trong sự kiện.</p>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Giá trị</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>E_OK</code></td><td>0</td><td>Không có lỗi.</td></tr><tr><td><code>E_INVALID_ARG</code></td><td>1</td><td>Tham số/cấu hình sai: con trỏ NULL, JSON hỏng, connect code sai định dạng.</td></tr><tr><td><code>E_TOO_LARGE</code></td><td>2</td><td>Gói unreliable quá 1180 byte — chia nhỏ hoặc gửi reliable.</td></tr><tr><td><code>E_UNKNOWN_PEER</code></td><td>3</td><td><code>peer</code> không (còn) kết nối.</td></tr><tr><td><code>E_CLOSED</code></td><td>4</td><td>Kết nối đã đóng (lý do của <code>DISCONNECTED</code>).</td></tr><tr><td><code>E_CODE_NOT_FOUND</code></td><td>5</td><td>Connect code 6 ký tự không tồn tại hoặc phòng đã đóng.</td></tr><tr><td><code>E_NETWORK</code></td><td>6</td><td>Lỗi mạng/dịch vụ: socket, cổng đang bận, không tới được website Peerova.</td></tr><tr><td><code>E_TIMEOUT</code></td><td>7</td><td>Hết thời gian: kết nối thất bại, server chưa sẵn sàng, peer ngừng phản hồi. Chạy <code>peerova doctor</code>.</td></tr><tr><td><code>E_LICENSE</code></td><td>8</td><td>License sai, hết hạn hoặc bị từ chối.</td></tr><tr><td><code>E_CCU_LIMIT</code></td><td>9</td><td>Server đã đạt giới hạn số client đồng thời.</td></tr><tr><td><code>E_ACCESS_DENIED</code></td><td>10</td><td>Token sai, hết hạn hoặc bị thu hồi.</td></tr><tr><td><code>E_INVALID_TICKET</code></td><td>11</td><td>Ticket sai định dạng, hỏng hoặc phiên bản cũ.</td></tr><tr><td><code>E_IO</code></td><td>12</td><td>Không đọc/ghi được file key (<code>key_file</code>) hoặc file hỏng (thư mục chứa file phải tồn tại).</td></tr><tr><td><code>E_INTERNAL</code></td><td>99</td><td>Lỗi nội bộ/chưa phân loại — báo cho Peerova kèm phiên bản.</td></tr></tbody></table></div>
+<h3 id="cấu-hình-json">Cấu hình (JSON)</h3>
+<p>Server:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>Cổng UDP lắng nghe; <code>0</code> = ngẫu nhiên.</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>File danh tính server; tạo mới nếu chưa có. Cùng key ⇒ cùng ticket. <strong>Bí mật.</strong></td></tr><tr><td><code>license</code></td><td>—</td><td>Key <code>PVA-...</code>. Không có ⇒ dev mode (tối đa 3 client).</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>Giới hạn số client đồng thời (không vượt license).</td></tr><tr><td><code>token</code></td><td>—</td><td>Bí mật chung; client phải gửi đúng <code>token</code> mới vào được.</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>Thử mở port trên router (UPnP/NAT-PMP).</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>Ticket không chứa địa chỉ IP của server.</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Client kết nối qua đường mã hoá tự động. Gói Pro/Studio/Enterprise và bản dùng thử.</td></tr><tr><td><code>app</code></td><td>—</td><td>Project id trên website — cần để có connect code.</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;:&quot;Phòng của Nam&quot;,&quot;public&quot;:false,&quot;max&quot;:8,&quot;mode&quot;:&quot;coop&quot;,&quot;region&quot;:&quot;VN&quot;}</code> — thông tin hiển thị kèm connect code; <code>public</code> = hiện trong danh sách phòng công khai.</td></tr></tbody></table></div>
+<p>Client:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>Phải khớp server.</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>Thời gian tối đa trước <code>CONNECT_FAILED</code>.</td></tr><tr><td><code>key_file</code></td><td>— (key ngẫu nhiên mỗi lần chạy)</td><td>File danh tính của client; tạo mới nếu chưa có (thư mục phải tồn tại). Giữ file này thì người chơi giữ cùng danh tính giữa các lần chạy, và server thấy họ ở cùng một địa chỉ ổn định <code>127.a.b.c</code> (server cấp địa chỉ theo subject của token, nếu không có thì theo key này; chủ server có thể chặn theo địa chỉ đó). Game nên lưu trong thư mục dữ liệu ứng dụng của người dùng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Chặn theo địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này — muốn chắc chắn hãy dùng tài khoản / access token.</td></tr></tbody></table></div>
+<h2 id="11-luồng--vòng-poll-theo-engine">11. Luồng &amp; vòng poll theo engine</h2>
+<ul><li>Mỗi node có mutex nội bộ: <code>send</code>, <code>poll</code>, <code>poll_wait</code>, <code>disconnect</code>, <code>peer_count</code>, <code>ticket</code> gọi được từ bất kỳ thread nào.
+Nhiều node độc lập chạy song song được (ví dụ server và client trong cùng process để test).</li><li><strong>Không</strong> gọi <code>peerova_free</code> khi thread khác đang dùng cùng node. Dừng vòng poll trước, rồi mới free.</li><li><code>peerova_poll_wait</code> giữ khoá trong khi chờ: để gửi từ thread khác với độ trễ thấp, dùng timeout ngắn (10–100 ms) hoặc <code>poll</code> không chặn.</li><li><code>peerova_last_error</code> / <code>_code</code> theo từng thread — đọc ngay sau lời gọi lỗi trên cùng thread (binding đã làm sẵn).</li><li>Mỗi lần poll, rút <strong>hết</strong> hàng đợi (lặp tới khi trả về 0).</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Môi trường</th><th>Vòng poll</th></tr></thead><tbody><tr><td>Unity</td><td><code>PeerovaBehaviour</code> poll trong <code>Update()</code> và phát sự kiện trên main thread; <code>Host()</code> khởi động server trên thread nền.</td></tr><tr><td>Unreal</td><td><code>UPeerovaSubsystem</code> poll trong <code>Tick</code>; <code>Host()</code> chạy server trên thread nền.</td></tr><tr><td>Godot</td><td><code>PeerovaNode</code> poll trong <code>_process</code>, phát signal.</td></tr><tr><td>Flutter</td><td><code>poll()</code> không chặn từ <code>Timer.periodic</code> trên isolate UI (xem <a href="/developers/dart">Dart / Flutter</a>).</td></tr><tr><td>Android / JVM</td><td>thread nền poll có timeout (Kotlin: <code>startPolling { … }</code> hoặc <code>eventFlow()</code>); cập nhật UI qua main thread.</td></tr><tr><td>Server dedicated (mọi ngôn ngữ)</td><td>một thread chạy <code>poll_wait(100)</code> trong vòng lặp; gửi thoải mái từ thread khác.</td></tr><tr><td>Node.js / sidecar</td><td>sự kiện đến bất đồng bộ (EventEmitter / dòng JSON); không cần vòng poll.</td></tr></tbody></table></div>
+<h2 id="12-mẫu-dùng">12. Mẫu dùng</h2>
+<h3 id="game">Game</h3>
+<ul><li>Input/vị trí: unreliable, 10–30 Hz, gói nhỏ có số thứ tự / timestamp, bên nhận bỏ gói cũ hơn gói đã có.</li><li>Sự kiện quan trọng (bắn trúng, nhặt đồ, chat, vào/ra phòng): reliable trên channel riêng.</li><li>Host-authoritative: client gửi input lên server, server tính và phát trạng thái xuống mọi client.</li></ul>
+<h3 id="ứng-dụng">Ứng dụng</h3>
+<ul><li><strong>Chat</strong>: reliable, channel 0, mỗi tin một message.</li><li><strong>Truyền file</strong>: reliable, chia khúc 16–64 KB trên một channel riêng (để chat không phải chờ), gửi header (tên, kích thước, hash) trước,
+xác nhận cuối file. Giới hạn tốc độ đẩy khúc để không chiếm hết bộ nhớ hàng đợi.</li><li><strong>Điều khiển từ xa</strong>: lệnh = reliable; luồng màn hình/telemetry tần suất cao = unreliable hoặc reliable trên channel riêng nếu không được mất.</li></ul>
+<h2 id="13-hiệu-năng">13. Hiệu năng</h2>
+<ul><li>Gộp nhiều cập nhật nhỏ trong cùng frame thành một message thay vì gửi từng cái.</li><li>Unreliable: giữ dưới 1180 byte; gửi trạng thái mới nhất, không gửi lại dữ liệu cũ.</li><li>Reliable: message lớn được, nhưng message cực lớn làm trễ các message sau <strong>trên cùng channel</strong> — tách channel.</li><li>Encode nhị phân (struct cố định, MessagePack, protobuf) thay vì JSON cho gói tần suất cao.</li><li>Sidecar (<code>peerova stdio</code>, Node.js, PHP/Lua không FFI) thêm vài ms + base64 mỗi gói; game cần độ trễ thấp nên dùng native FFI.</li><li>Chuyển tiếp cổng (<code>peerova client --forward</code>) thêm rất ít độ trễ (chỉ qua <code>127.0.0.1</code>); dùng <code>--forward udp:…</code> cho gameplay UDP.</li><li><code>--hide-ip</code> tăng ping một chút — chỉ bật khi cần chống DDoS.</li><li>Mở port UDP của máy chủ (mặc định 47000) hoặc bật UPnP giúp kết nối trực tiếp nhanh hơn; không bắt buộc.</li></ul>
+<h2 id="14-bảo-mật">14. Bảo mật</h2>
+<ul><li>Toàn bộ lưu lượng mã hoá đầu-cuối, kể cả khi đi đường mã hoá tự động; client xác thực server bằng khoá trong ticket.</li><li><code>server.key</code> (<code>key_file</code>) là danh tính server: ai có file này giả mạo được server. Không commit, không gửi đi, phân quyền chỉ đọc cho user chạy server.
+(Chép nó sang các máy của chính bạn để dùng ticket gộp là đúng mục đích.)</li><li>Ticket/connect code <strong>không phải bí mật</strong> — nhúng vào game thoải mái; ai có nó thì thử kết nối được. Giới hạn người vào: <code>token</code>,
+token theo người dùng (<code>--access-key</code>), hoặc kiểm tra tài khoản ở tầng game sau <code>CONNECTED</code>.</li><li><code>license</code> và <code>token</code> là bí mật: không nhúng license vào bản client phát hành. Token đặt trên dòng lệnh có thể bị user khác trên cùng máy thấy — dùng <code>--config</code>.</li><li>Máy chủ không trả lời gói nào thiếu ticket hợp lệ: quét port không thấy gì.</li><li>Chỉ expose đúng các cổng cần thiết; tách dịch vụ quản trị (Remote Desktop, SSH) sang process riêng có token (§7.2).</li><li>File key của client (<code>key_file</code>) không cần giữ bí mật với máy chủ, nhưng là danh tính của người chơi — đừng chia sẻ giữa các người chơi.</li></ul>
+<h2 id="15-khắc-phục-sự-cố">15. Khắc phục sự cố</h2>
+<div class="table-wrap"><table><thead><tr><th>Triệu chứng</th><th>Cách xử lý</th></tr></thead><tbody><tr><td><code>CONNECT_FAILED</code> / <code>E_TIMEOUT</code></td><td>Chạy <code>peerova doctor</code> trên cả hai máy (chẩn đoán IPv6, UPnP, NAT, CGNAT). Kiểm tra máy chủ đang chạy, ticket đúng <code>key_file</code> hiện tại, <code>token</code> khớp.</td></tr><tr><td>Chỉ 3 người vào được / <code>E_CCU_LIMIT</code></td><td>Server ở dev mode — thêm <code>license</code>, hoặc đã đạt <code>max_ccu</code> của gói.</td></tr><tr><td>Ticket đổi mỗi lần chạy</td><td>Server tạo <code>key_file</code> mới (đường dẫn tạm hoặc khác thư mục làm việc). Dùng đường dẫn tuyệt đối cố định.</td></tr><tr><td><code>E_IO</code></td><td>Thư mục chứa <code>key_file</code> không tồn tại, không có quyền ghi, hoặc file hỏng.</td></tr><tr><td><code>E_TOO_LARGE</code></td><td>Gói unreliable &gt; 1180 byte — dùng reliable hoặc chia nhỏ.</td></tr><tr><td>Máy chủ không khởi động khi bật <code>hide_ip</code> / <code>--hide-ip</code></td><td>Gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử, và <code>license</code> hợp lệ).</td></tr><tr><td><code>peerova client</code> báo không mở được cổng</td><td>Cổng local đang bị chương trình khác dùng — chọn cổng khác: <code>--forward tcp:38888=8888</code>.</td></tr><tr><td>Game không thấy người chơi riêng biệt (<code>127.0.0.1</code> cho mọi người)</td><td>Game server phải chạy cùng máy với <code>peerova server</code> và đích <code>--expose</code> là <code>127.0.0.1</code> (mặc định); hỗ trợ Windows và Linux.</td></tr><tr><td>Không tìm thấy thư viện</td><td>Đặt <code>libpeerova.so</code> / <code>peerova.dll</code> / <code>libpeerova.dylib</code> đúng chỗ (xem README của binding) hoặc biến môi trường <code>PEEROVA_LIB</code> (binding nào hỗ trợ có ghi rõ).</td></tr><tr><td>Không chắc file tải về là bản chính thức</td><td><code>peerova verify &lt;file.zip&gt;</code> (kiểm tra chữ ký + SHA-256).</td></tr></tbody></table></div>
+<h2 id="16-faq">16. FAQ</h2>
+<ul><li><strong>Người chơi có phải gõ mã/ticket không?</strong> Không. Nhúng ticket vào game hoặc tải từ URL của bạn (§2); mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không. Kết nối tự động; mở port chỉ giúp nhanh hơn.</li><li><strong>Game có sẵn không có source code, dùng được không?</strong> Được — §3 (người chơi chạy một lệnh) hoặc §4 (launcher chạy ẩn).</li><li><strong>Ticket có phải bí mật không?</strong> Không; <code>server.key</code>, <code>license</code>, <code>token</code> mới là bí mật.</li><li><strong>Đổi máy chủ có phải phát hành bản mới?</strong> Không, nếu game tải ticket từ URL của bạn khi khởi động (§2), hoặc chép <code>server.key</code> sang máy mới.</li><li><strong>Mỗi process <code>peerova server</code> tính là một server?</strong> Có — mỗi process (ticket riêng) là một server trong license.</li><li><strong>Có cấm được người chơi gian lận?</strong> Có: <code>--banned</code> theo địa chỉ <code>127.a.b.c</code> (§7.3); chắc chắn hơn khi dùng tài khoản/token theo người dùng.</li><li><strong>Windows có cần <code>wintun.dll</code>?</strong> Không cho SDK hay chuyển tiếp cổng. Chỉ chế độ VPN (<code>--vpn</code>) cần <code>wintun.dll</code> cạnh <code>peerova.exe</code>.</li><li><strong>Android / iOS / macOS?</strong> Liên hệ Peerova để nhận thư viện cho các nền tảng này; vị trí đặt file có trong README từng binding.
+Mobile không chạy được process con — dùng SDK.</li></ul></div>
+<div lang="en"><p><strong>Contents:</strong> <a href="#1-choosing-an-integration">1. Choosing an integration</a> ·
+<a href="#2-players-never-type-anything">2. Players never type anything</a> ·
+<a href="#3-existing-game-no-code-change">3. Existing game, no code change</a> ·
+<a href="#4-the-game-runs-peerova-hidden-players-run-nothing">4. The game runs peerova hidden</a> ·
+<a href="#5-new-game-with-the-sdk">5. New game with the SDK</a> ·
+<a href="#6-host-in-game-one-player-hosts">6. Host-in-game</a> ·
+<a href="#7-game-server-features">7. Game-server features</a> ·
+<a href="#8-concepts">8. Concepts</a> · <a href="#9-lifecycle">9. Lifecycle</a> · <a href="#10-c-api-reference-includepeerovah">10. C API reference</a> ·
+<a href="#error-codes">Error codes</a> · <a href="#11-threading--poll-loops-per-engine">11. Threading &amp; poll loops</a> · <a href="#12-patterns">12. Patterns</a> ·
+<a href="#13-performance-tips">13. Performance</a> · <a href="#14-security">14. Security</a> · <a href="#15-troubleshooting">15. Troubleshooting</a> · <a href="#16-faq-1">16. FAQ</a></p>
+<p>Peerova connects two (or more) machines directly, end-to-end encrypted, without port forwarding or a public IP.
+Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted route</strong>
+(still end-to-end encrypted) and upgrades to direct as soon as it can. Your application does nothing extra.</p>
+<p>The SDK package contains two things, usable alone or together:</p>
+<ul><li><strong>The <code>peerova</code> command-line tool</strong> (<code>peerova.exe</code> on Windows): shares the TCP/UDP ports of an existing program
+(<code>peerova server --expose …</code>) and opens them on another machine at <code>127.0.0.1</code> (<code>peerova client … --forward …</code>). No code changes.</li><li><strong>The SDK library</strong> (<code>peerova.dll</code> / <code>libpeerova.so</code> / <code>libpeerova.dylib</code> + bindings for C#, Unity, Unreal, Java, Kotlin, Python, Go,
+Node.js, Dart/Flutter, PHP, Lua, C/C++…): send/receive reliable/unreliable messages inside your game or app.</li></ul>
+<h2 id="1-choosing-an-integration">1. Choosing an integration</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Situation</th><th>Use</th><th>What players do</th><th>Read</th></tr></thead><tbody><tr><td>1</td><td><strong>Existing</strong> game/app, no code change</td><td>Server: <code>peerova server --expose tcp:8888</code>. Players: <code>peerova client &lt;TICKET&gt; --forward tcp:8888</code>, then the game connects to <code>127.0.0.1:8888</code></td><td>Run one command (or a <code>.bat</code>/shortcut you ship)</td><td><a href="#3-existing-game-no-code-change">§3</a></td></tr><tr><td>2</td><td><strong>Existing</strong> game, players <strong>must not run anything</strong></td><td>The game/launcher starts <code>peerova</code> hidden (no console window), waits for the ready line, then the existing socket code connects to <code>127.0.0.1:8888</code></td><td>Nothing</td><td><a href="#4-the-game-runs-peerova-hidden-players-run-nothing">§4</a></td></tr><tr><td>3</td><td><strong>New</strong> game (or ready to replace the networking layer)</td><td>SDK in the client and/or server: reliable + unreliable messages, <code>CONNECTED</code>/<code>MESSAGE</code>/… events</td><td>Nothing</td><td><a href="#5-new-game-with-the-sdk">§5</a></td></tr><tr><td>4</td><td><strong>Host-in-game</strong> (one player hosts)</td><td>An SDK server runs inside the host&#39;s game; share the ticket or a 6-character code</td><td>Friends click &quot;Join&quot; / type a 6-character code</td><td><a href="#6-host-in-game-one-player-hosts">§6</a></td></tr></tbody></table></div>
+<p>Languages without a native binding (shell, Perl, Erlang, plain Lua 5.x…) or when you don&#39;t want a native module: use the
+<code>peerova stdio</code> sidecar (JSON lines over stdin/stdout) — same features as the SDK, see <a href="/developers/stdio">stdio</a>.</p>
+<p>Options 1 and 2 work with <strong>any</strong> TCP/UDP game or program (even one you have no source code for). Options 3 and 4 give the lowest
+latency and full control (channels, reliable/unreliable, who connects, kicks).</p>
+<h2 id="2-players-never-type-anything">2. Players never type anything</h2>
+<p>Players <strong>never</strong> need to type a ticket or a code. Pick one of these:</p>
+<ol><li><strong>Embed the ticket in the game.</strong> The ticket (<code>pvt_...</code>) is tied to the server&#39;s <code>server.key</code> file: keep that file and the ticket you
+shipped keeps working across server restarts. A ticket is <strong>not a secret</strong> (like a server address): anyone who has it can try to
+connect, so to restrict who gets in use <code>--token</code> / accounts (see <a href="#14-security">§14</a>). Get the ticket from the <code>TICKET</code> box printed
+at startup, or let the server write it with <code>--ticket-file ticket.txt</code>.</li><li><strong>Fetch the latest ticket from your own URL/API at startup</strong> — change or add servers without shipping a patch.
+The server writes <code>--ticket-file ticket.txt</code>; you publish that file on your website; the game downloads it and falls back to the embedded ticket:
+<pre><code class="language-csharp">string ticket = EmbeddedTicket;                       // ticket embedded in the build
+try { ticket = (await new HttpClient { Timeout = TimeSpan.FromSeconds(5) }
+          .GetStringAsync(&quot;https://mygame.example.com/peerova-ticket.txt&quot;)).Trim(); } catch { }</code></pre></li><li><strong>Several servers with automatic failover.</strong> Copy the <strong>same</strong> <code>server.key</code> to every machine, run
+<code>peerova server --key server.key --ticket-file a.txt …</code> on each, then merge:
+<pre><code class="language-sh">peerova ticket merge @a.txt @b.txt @c.txt &gt; ticket.txt</code></pre>
+<p>The merged ticket contains every machine: clients try them all at once and land on one that is alive. A player on a machine that
+goes down is disconnected; the next connect (CLI: <code>--reconnect</code>) picks another machine. Game state across machines is yours to sync.
+Each running machine counts as one server in the license.</p></li><li><strong>6-character connect codes — only for &quot;invite a friend&quot;.</strong> Player-hosted rooms (§6) need something short to read over voice chat:
+a server started with <code>--app &lt;project id&gt; --share &quot;Room name&quot;</code> (SDK: <code>app</code> + <code>share</code>) gets a code like <code>K7Q2XD</code>; friends enter it
+(clients pass the code where a ticket goes). The code stops working when the room closes. For fixed servers, embed the ticket (options 1–3).</li><li><strong>Public room lists.</strong> Add <code>--public</code> (SDK: <code>&quot;share&quot;:{&quot;public&quot;:true,…}</code>) and the room appears in the project&#39;s public list at
+<code><span class="site-origin" data-origin="">https://…</span>/connect?app=&lt;project id&gt;</code> (the ticket is never shown). Your game can show the list itself with
+<code>GET <span class="site-origin" data-origin="">https://…</span>/api/v1/lobby/list?app=&lt;project id&gt;</code> (optional <code>&amp;mode=…&amp;region=…&amp;q=…&amp;limit=…</code>), which returns
+<code>{&quot;lobbies&quot;:[{&quot;code&quot;,&quot;name&quot;,&quot;players&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;,&quot;version&quot;,&quot;tags&quot;,&quot;age&quot;}]}</code>; the player clicks a room → the game connects with its <code>code</code>.
+Displayed info: <code>--max N</code>, <code>--mode M</code>, <code>--region VN</code>, <code>--tag T</code> (CLI) or <code>share</code> (SDK).</li></ol>
+<h2 id="3-existing-game-no-code-change">3. Existing game, no code change</h2>
+<p>On the server (the machine running the game server, e.g. a game listening on TCP 8888 and UDP 8888):</p>
+<pre><code class="language-sh">peerova server --license PVA-... --expose tcp:8888 --expose udp:8888</code></pre>
+<p>On first run <code>server.key</code> is created in the current folder (keep it — it determines the ticket). The server prints a <code>TICKET</code>
+box containing a <code>pvt_...</code> string. Send it to players (or embed it, §2).</p>
+<p>Players:</p>
+<pre><code class="language-sh">peerova client pvt_... --forward tcp:8888 --forward udp:8888</code></pre>
+<p>Then in the game, connect to <code>127.0.0.1:8888</code>. Once connected the client prints (the tool&#39;s human output is in Vietnamese;
+&quot;ĐÃ KẾT NỐI&quot; = &quot;CONNECTED&quot;):</p>
+<pre><code>[    0.02] ✔ ĐÃ KẾT NỐI TRỰC TIẾP tới 203.0.113.7:47000 [lan] — mã hoá E2E
+[    0.02] ✔ Tcp 127.0.0.1:8888 → server port 8888
+[    0.02] ✔ Udp 127.0.0.1:8888 → server port 8888</code></pre>
+<ul><li><code>--forward PROTO:LOCAL[-LOCAL][=REMOTE]</code>: <code>tcp:8888</code> (local port 8888 → server port 8888), <code>tcp:18888=8888</code> (different local port),
+<code>udp:27015-27030</code> (port range). <code>--bind IP</code> changes the listen address (default <code>127.0.0.1</code>).</li><li><code>--key FILE</code>: the player&#39;s identity file (defaults to a file in the user&#39;s config folder). Keeping it keeps the player at the same
+stable address on the server (§7.3).</li><li><code>--reconnect</code>: reconnect automatically after a disconnect. <code>--token SECRET</code>: when the server requires a token.</li><li>PROTO: <code>tcp http https ws wss ssh rdp grpc</code> (TCP) · <code>udp quic game</code> (UDP).</li><li>Every option can go in a JSON file: <code>peerova server --config peerova.json</code>, e.g.
+<code>{&quot;port&quot;:47000,&quot;license&quot;:&quot;PVA-...&quot;,&quot;expose&quot;:[&quot;tcp:8888&quot;,&quot;udp:8888&quot;],&quot;banned&quot;:&quot;banned.txt&quot;}</code>.</li><li>Without a license the server runs in dev mode (at most 3 concurrent clients).</li></ul>
+<h2 id="4-the-game-runs-peerova-hidden-players-run-nothing">4. The game runs peerova hidden (players run nothing)</h2>
+<p>Ship <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) <strong>with the game</strong>. When the player clicks &quot;Play&quot;, the game or launcher:</p>
+<ol><li>starts <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>hidden</strong> (no console window);</li><li>reads stdout line by line and waits for the ready line (with a timeout, e.g. 30 s);</li><li>connects its <strong>existing</strong> socket code to <code>127.0.0.1:8888</code> — nothing else changes;</li><li>kills the <code>peerova</code> process when the game exits.</li></ol>
+<p><strong>Lines to wait for</strong> (stdout is UTF-8; the text is Vietnamese):</p>
+<div class="table-wrap"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><code>✔ ĐÃ KẾT NỐI TRỰC TIẾP tới …</code> (&quot;connected directly to …&quot;) or <code>✔ ĐÃ KẾT NỐI qua đường dự phòng tự động …</code> (&quot;connected through the automatic route …&quot;)</td><td>Connected to the server.</td></tr><tr><td><code>✔ Tcp 127.0.0.1:8888 → server port 8888</code> (one per <code>--forward</code>, printed right after the line above)</td><td>The local port is open — <strong>ready</strong>. The code below waits for the ASCII text <strong><code>server port</code></strong> (independent of console code pages).</td></tr><tr><td><code>✘ …</code>, or the process exits (exit code <code>1</code>, reason on stderr starting with <code>lỗi:</code> = &quot;error:&quot;)</td><td>Failure: wrong ticket, server unreachable, local port in use…</td></tr></tbody></table></div>
+<p>With several <code>--forward</code> options, wait for that many <code>server port</code> lines. Other lines are logs — write them to your log file, don&#39;t parse them.
+<code>peerova client</code> exits when the connection is lost (unless <code>--reconnect</code> is given) — watch for the exit to show &quot;disconnected&quot; and offer to retry.</p>
+<p>General notes:</p>
+<ul><li>The folder of <code>--key</code> must exist (the code below creates it). Store it in the user&#39;s app-data folder so the player keeps the same
+identity (address bans work, §7.3).</li><li>Linux/macOS: the <code>peerova</code> file must be executable (<code>chmod +x</code>). macOS: codesign it with the app.</li><li>Pick an unusual local port (e.g. <code>tcp:38888=8888</code>) if 8888 may already be used by another program on the player&#39;s machine.</li><li>Always drain stdout/stderr (the code below does) — a full pipe can stall <code>peerova</code>.</li><li><strong><code>peerova stdio</code> does not fit this pattern</strong>: the <code>stdio</code> sidecar does not open a <code>127.0.0.1</code> port; it exchanges SDK messages as
+JSON lines (structured <code>connected</code>/<code>message</code>/… events with a <code>code</code>). It suits you if you are willing to replace the game&#39;s networking with
+messages — see <a href="/developers/stdio">stdio</a>. To keep your socket code, use <code>peerova client</code> as below.</li></ul>
+<h3 id="c-net-winformswpf-console-1">C# (.NET, WinForms/WPF, console)</h3>
+<pre><code class="language-csharp">// PeerovaTunnel.cs — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// Works in .NET Framework 4.7+, .NET 6+, Unity (Mono/IL2CPP standalone Windows/Linux/macOS).
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+
+public sealed class PeerovaTunnel : IDisposable
+{
+    Process _proc;
+    /// Every output line (Vietnamese human-readable log). Called on a background thread.
+    public event Action&lt;string&gt; Log;
+    /// The tunnel closed (connection lost, server gone, or Stop()). Called on a background thread.
+    public event Action Exited;
+
+    /// exe: path to the bundled peerova(.exe); forward: e.g. &quot;tcp:8888&quot;;
+    /// keyFile: e.g. &lt;appdata&gt;/MyGame/peerova-client.key (keeps the player&#39;s identity).
+    /// Returns true once the forwarded port accepts connections on 127.0.0.1.
+    public Task&lt;bool&gt; StartAsync(string exe, string ticket, string forward, string keyFile, int timeoutMs = 30000)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(keyFile));
+        var psi = new ProcessStartInfo(exe)
+        {
+            Arguments = $&quot;client {ticket} --forward {forward} --key \&quot;{keyFile}\&quot;&quot;,
+            UseShellExecute = false,
+            CreateNoWindow = true,                    // no console window
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,   // output is UTF-8
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        var ready = new TaskCompletionSource&lt;bool&gt;();
+        _proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _proc.OutputDataReceived += (_, e) =&gt;
+        {
+            if (e.Data == null) return;
+            Log?.Invoke(e.Data);
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if (e.Data.Contains(&quot;server port&quot;)) ready.TrySetResult(true);
+        };
+        _proc.ErrorDataReceived += (_, e) =&gt; { if (e.Data != null) Log?.Invoke(e.Data); };
+        _proc.Exited += (_, __) =&gt; { ready.TrySetResult(false); Exited?.Invoke(); };
+        _proc.Start();
+        _proc.BeginOutputReadLine();
+        _proc.BeginErrorReadLine();
+        Task.Delay(timeoutMs).ContinueWith(_ =&gt; { if (ready.TrySetResult(false)) Stop(); });
+        return ready.Task;
+    }
+
+    public bool IsRunning =&gt; _proc != null &amp;&amp; !_proc.HasExited;
+
+    public void Stop()
+    {
+        try { if (_proc != null &amp;&amp; !_proc.HasExited) _proc.Kill(); } catch { /* already gone */ }
+    }
+
+    public void Dispose() { Stop(); _proc?.Dispose(); _proc = null; }
+}</code></pre>
+<pre><code class="language-csharp">// Console / WinForms / WPF app
+using System.Runtime.InteropServices;
+
+var tunnel = new PeerovaTunnel();
+AppDomain.CurrentDomain.ProcessExit += (_, __) =&gt; tunnel.Dispose();
+tunnel.Log += line =&gt; Console.WriteLine(&quot;[peerova] &quot; + line);
+
+string exe = Path.Combine(AppContext.BaseDirectory,
+    RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+string key = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+
+if (await tunnel.StartAsync(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key))
+    ConnectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+else
+    ShowError(&quot;Không kết nối được máy chủ / Could not reach the server&quot;);</code></pre>
+<h3 id="unity-windowslinuxmacos-standalone-1">Unity (Windows/Linux/macOS standalone)</h3>
+<p>Reuse the <code>PeerovaTunnel</code> class above (put <code>PeerovaTunnel.cs</code> in <code>Assets/Scripts/</code>). Mobile/consoles can&#39;t run child processes —
+use the SDK (§5).</p>
+<pre><code class="language-csharp">// GameConnection.cs — Unity standalone (Windows/Linux/macOS). Put the CLI in
+// Assets/StreamingAssets/Peerova/peerova.exe (Windows) or .../peerova (Linux/macOS, chmod +x).
+using System.IO;
+using UnityEngine;
+
+public class GameConnection : MonoBehaviour
+{
+    const string Ticket = &quot;pvt_...&quot;;        // or fetch it from your URL at startup
+    readonly PeerovaTunnel tunnel = new PeerovaTunnel();
+
+    async void Start()
+    {
+        bool win = Application.platform == RuntimePlatform.WindowsPlayer
+                || Application.platform == RuntimePlatform.WindowsEditor;
+        string exe = Path.Combine(Application.streamingAssetsPath, &quot;Peerova&quot;, win ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+        string key = Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;);
+        tunnel.Log += line =&gt; Debug.Log(&quot;[peerova] &quot; + line);     // Debug.Log is thread-safe
+
+        bool ok = await tunnel.StartAsync(exe, Ticket, &quot;tcp:8888&quot;, key);
+        // `await` resumes on the Unity main thread here.
+        if (ok) ConnectMyNetworking(&quot;127.0.0.1&quot;, 8888);   // e.g. transport.SetConnectionData(&quot;127.0.0.1&quot;, 8888)
+        else Debug.LogError(&quot;Peerova: could not reach the server&quot;);
+    }
+
+    void OnApplicationQuit() =&gt; tunnel.Dispose();
+
+    void ConnectMyNetworking(string host, ushort port) { /* your existing client code */ }
+}</code></pre>
+<h3 id="java-8-1">Java (8+)</h3>
+<pre><code class="language-java">// PeerovaTunnel.java — Java 8+. Runs the bundled `peerova` CLI and waits until the local port is open.
+// Java starts console programs without a console window on Windows.
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+public final class PeerovaTunnel implements AutoCloseable {
+    private Process proc;
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    public boolean start(String exe, String ticket, String forward, Path keyFile, long timeoutMs)
+            throws IOException, InterruptedException {
+        Files.createDirectories(keyFile.toAbsolutePath().getParent());
+        ProcessBuilder pb = new ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.toString());
+        pb.redirectErrorStream(true);                       // stdout + stderr in one stream
+        proc = pb.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+
+        CountDownLatch ready = new CountDownLatch(1);
+        Thread reader = new Thread(() -&gt; {
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) {
+                    System.out.println(&quot;[peerova] &quot; + line);
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (line.contains(&quot;server port&quot;)) ready.countDown();
+                }
+            } catch (IOException ignored) { }
+        }, &quot;peerova-output&quot;);
+        reader.setDaemon(true);
+        reader.start();
+
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!proc.isAlive() || System.currentTimeMillis() &gt; deadline) { close(); return false; }
+        }
+        return true;
+    }
+
+    public boolean isAlive() { return proc != null &amp;&amp; proc.isAlive(); }
+
+    @Override public void close() { if (proc != null &amp;&amp; proc.isAlive()) proc.destroyForcibly(); }
+}</code></pre>
+<pre><code class="language-java">boolean win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;);
+String appData = win ? System.getenv(&quot;APPDATA&quot;) : System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;;
+Path key = java.nio.file.Paths.get(appData, &quot;MyGame&quot;, &quot;peerova-client.key&quot;);
+String exe = win ? &quot;peerova\\peerova.exe&quot; : &quot;peerova/peerova&quot;;   // next to your game
+
+PeerovaTunnel tunnel = new PeerovaTunnel();
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30_000)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888);      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;);
+}</code></pre>
+<h3 id="nodejs--electron-main-process-1">Node.js / Electron (main process)</h3>
+<pre><code class="language-js">// peerova-tunnel.mjs — Node.js 18+ / Electron main process.
+import { spawn } from &quot;node:child_process&quot;;
+import { createInterface } from &quot;node:readline&quot;;
+import { mkdirSync } from &quot;node:fs&quot;;
+import path from &quot;node:path&quot;;
+
+/** Runs `peerova client` hidden. `ready` resolves once the forwarded port is open on 127.0.0.1. */
+export function startTunnel({ exe, ticket, forward, keyFile, timeoutMs = 30000, onLog = () =&gt; {} }) {
+  mkdirSync(path.dirname(keyFile), { recursive: true });
+  const child = spawn(exe, [&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile], {
+    windowsHide: true,                       // no console window on Windows
+    stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;],
+  });
+  const stop = () =&gt; { if (child.exitCode === null &amp;&amp; child.signalCode === null) child.kill(); };
+  process.once(&quot;exit&quot;, stop);
+
+  const ready = new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; { stop(); reject(new Error(&quot;peerova: timed out&quot;)); }, timeoutMs);
+    for (const stream of [child.stdout, child.stderr]) {
+      createInterface({ input: stream }).on(&quot;line&quot;, (line) =&gt; {
+        onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.includes(&quot;server port&quot;)) { clearTimeout(timer); resolve(); }
+      });
+    }
+    child.once(&quot;error&quot;, (e) =&gt; { clearTimeout(timer); reject(e); });
+    child.once(&quot;exit&quot;, (code) =&gt; { clearTimeout(timer); reject(new Error(`peerova exited (${code})`)); });
+  });
+  return { child, ready, stop };
+}</code></pre>
+<pre><code class="language-js">// Electron main process. Ship the CLI with electron-builder &quot;extraResources&quot;: [{ &quot;from&quot;: &quot;bin&quot;, &quot;to&quot;: &quot;bin&quot; }]
+// (it must not be inside app.asar).
+import { app } from &quot;electron&quot;;
+import path from &quot;node:path&quot;;
+import { startTunnel } from &quot;./peerova-tunnel.mjs&quot;;
+
+const exe = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), &quot;bin&quot;,
+  process.platform === &quot;win32&quot; ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+const tunnel = startTunnel({
+  exe, ticket: &quot;pvt_...&quot;, forward: &quot;tcp:8888&quot;,
+  keyFile: path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;),
+  onLog: (l) =&gt; console.log(&quot;[peerova]&quot;, l),
+});
+app.on(&quot;before-quit&quot;, tunnel.stop);
+tunnel.child.on(&quot;exit&quot;, () =&gt; { /* tunnel closed: show &quot;disconnected&quot;, offer to reconnect */ });
+
+await tunnel.ready;             // throws on failure / timeout
+connectToGameServer(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged</code></pre>
+<h3 id="python-38-1">Python (3.8+)</h3>
+<pre><code class="language-python"># peerova_tunnel.py — Python 3.8+. Runs the bundled `peerova` CLI hidden and waits until the local port is open.
+import atexit, os, subprocess, sys, threading, time
+
+def start_tunnel(exe, ticket, forward, key_file, timeout=30.0, on_log=print):
+    &quot;&quot;&quot;Returns the running Popen once the forwarded port is open on 127.0.0.1, or None on failure/timeout.&quot;&quot;&quot;
+    os.makedirs(os.path.dirname(os.path.abspath(key_file)), exist_ok=True)
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == &quot;win32&quot; else 0   # no console window
+    p = subprocess.Popen(
+        [exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, key_file],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=flags)
+    atexit.register(stop_tunnel, p)
+    ready = threading.Event()
+
+    def reader():
+        for line in p.stdout:
+            on_log(line.rstrip())
+            # &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if &quot;server port&quot; in line:
+                ready.set()
+    threading.Thread(target=reader, daemon=True).start()
+
+    deadline = time.monotonic() + timeout
+    while not ready.wait(0.1):
+        if p.poll() is not None or time.monotonic() &gt; deadline:
+            stop_tunnel(p)
+            return None
+    return p
+
+def stop_tunnel(p):
+    if p.poll() is None:
+        p.kill()
+        p.wait()</code></pre>
+<pre><code class="language-python">import os, sys
+from peerova_tunnel import start_tunnel
+
+here = os.path.dirname(os.path.abspath(sys.argv[0]))
+exe = os.path.join(here, &quot;peerova.exe&quot; if sys.platform == &quot;win32&quot; else &quot;peerova&quot;)
+appdata = os.environ.get(&quot;APPDATA&quot;) or os.path.expanduser(&quot;~/.local/share&quot;)
+key = os.path.join(appdata, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+tunnel = start_tunnel(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)
+if tunnel:
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888)    # your existing socket code, unchanged
+else:
+    show_error(&quot;Could not reach the server&quot;)</code></pre>
+<h3 id="go-1">Go</h3>
+<pre><code class="language-go">// peerovatunnel/tunnel.go — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+package peerovatunnel
+
+import (
+    &quot;bufio&quot;
+    &quot;errors&quot;
+    &quot;os&quot;
+    &quot;os/exec&quot;
+    &quot;path/filepath&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+type Tunnel struct {
+    cmd  *exec.Cmd
+    done chan struct{}
+}
+
+// Start returns once the forwarded port is open on 127.0.0.1.
+func Start(exe, ticket, forward, keyFile string, timeout time.Duration, onLog func(string)) (*Tunnel, error) {
+    if err := os.MkdirAll(filepath.Dir(keyFile), 0o700); err != nil {
+        return nil, err
+    }
+    cmd := exec.Command(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile)
+    hideWindow(cmd)
+    out, err := cmd.StdoutPipe()
+    if err != nil {
+        return nil, err
+    }
+    cmd.Stderr = cmd.Stdout // same pipe for stdout + stderr
+    if err := cmd.Start(); err != nil {
+        return nil, err
+    }
+    t := &amp;Tunnel{cmd: cmd, done: make(chan struct{})}
+    ready := make(chan struct{})
+    go func() {
+        sc := bufio.NewScanner(out)
+        signalled := false
+        for sc.Scan() {
+            line := sc.Text()
+            if onLog != nil {
+                onLog(line)
+            }
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if !signalled &amp;&amp; strings.Contains(line, &quot;server port&quot;) {
+                signalled = true
+                close(ready)
+            }
+        }
+        _ = cmd.Wait()
+        close(t.done)
+    }()
+    select {
+    case &lt;-ready:
+        return t, nil
+    case &lt;-t.done:
+        return nil, errors.New(&quot;peerova exited before connecting&quot;)
+    case &lt;-time.After(timeout):
+        t.Stop()
+        return nil, errors.New(&quot;peerova: timed out&quot;)
+    }
+}
+
+// Done is closed when the tunnel process ends (connection lost or Stop).
+func (t *Tunnel) Done() &lt;-chan struct{} { return t.done }
+
+func (t *Tunnel) Stop() {
+    if t.cmd.Process != nil {
+        _ = t.cmd.Process.Kill()
+    }
+}</code></pre>
+<pre><code class="language-go">// peerovatunnel/hide_windows.go
+//go:build windows
+
+package peerovatunnel
+
+import (
+    &quot;os/exec&quot;
+    &quot;syscall&quot;
+)
+
+func hideWindow(c *exec.Cmd) {
+    c.SysProcAttr = &amp;syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
+}</code></pre>
+<pre><code class="language-go">// peerovatunnel/hide_other.go
+//go:build !windows
+
+package peerovatunnel
+
+import &quot;os/exec&quot;
+
+func hideWindow(*exec.Cmd) {}</code></pre>
+<pre><code class="language-go">exe := &quot;./peerova&quot;
+if runtime.GOOS == &quot;windows&quot; {
+    exe = `.\peerova.exe`
+}
+cfg, _ := os.UserConfigDir() // %APPDATA% on Windows, ~/.config on Linux
+key := filepath.Join(cfg, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+t, err := peerovatunnel.Start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key, 30*time.Second, func(l string) { log.Println(&quot;[peerova]&quot;, l) })
+if err != nil {
+    log.Fatal(err)
+}
+defer t.Stop()
+conn, err := net.Dial(&quot;tcp&quot;, &quot;127.0.0.1:8888&quot;) // your existing socket code, unchanged</code></pre>
+<h3 id="c-17-windows--linuxmacos-1">C++ (17, Windows + Linux/macOS)</h3>
+<p>On Windows this class puts <code>peerova</code> in a <em>job object</em>: if the game exits or crashes, Windows stops <code>peerova</code> automatically.</p>
+<pre><code class="language-cpp">// peerova_tunnel.hpp — C++17, Windows + Linux/macOS. Runs the bundled `peerova` CLI hidden
+// and waits until the local port is open. Header-only, no dependencies.
+#pragma once
+#include &lt;chrono&gt;
+#include &lt;condition_variable&gt;
+#include &lt;functional&gt;
+#include &lt;initializer_list&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+#ifdef _WIN32
+#include &lt;windows.h&gt;
+#else
+#include &lt;csignal&gt;
+#include &lt;spawn.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+extern char** environ;
+#endif
+
+class PeerovaTunnel {
+public:
+    std::function&lt;void(const std::string&amp;)&gt; onLog;   // every output line (background thread)
+
+    ~PeerovaTunnel() { stop(); }
+
+    // keyFile&#39;s folder must exist. Returns true once the forwarded port is open on 127.0.0.1.
+    bool start(const std::string&amp; exe, const std::string&amp; ticket, const std::string&amp; forward,
+               const std::string&amp; keyFile, int timeoutMs = 30000) {
+        if (!spawn(exe, {&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile})) return false;
+        reader_ = std::thread([this] { readLoop(); });
+        std::unique_lock&lt;std::mutex&gt; lk(m_);
+        cv_.wait_for(lk, std::chrono::milliseconds(timeoutMs), [this] { return ready_ || ended_; });
+        bool ok = ready_;
+        lk.unlock();
+        if (!ok) stop();
+        return ok;
+    }
+
+    bool running() { std::lock_guard&lt;std::mutex&gt; g(m_); return ready_ &amp;&amp; !ended_; }
+
+    void stop() {
+        terminate();
+        if (reader_.joinable()) reader_.join();
+        closePipe();
+    }
+
+private:
+    std::thread reader_;
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool ready_ = false, ended_ = false;
+
+    void onLine(const std::string&amp; line) {
+        if (onLog) onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.find(&quot;server port&quot;) != std::string::npos) {
+            std::lock_guard&lt;std::mutex&gt; g(m_);
+            ready_ = true;
+            cv_.notify_all();
+        }
+    }
+    void readLoop() {
+        std::string buf;
+        char chunk[512];
+        for (long n; (n = readSome(chunk, sizeof chunk)) &gt; 0;) {
+            buf.append(chunk, (size_t)n);
+            for (size_t p; (p = buf.find(&#39;\n&#39;)) != std::string::npos; buf.erase(0, p + 1)) {
+                std::string line = buf.substr(0, p);
+                if (!line.empty() &amp;&amp; line.back() == &#39;\r&#39;) line.pop_back();
+                onLine(line);
+            }
+        }
+        std::lock_guard&lt;std::mutex&gt; g(m_);
+        ended_ = true;
+        cv_.notify_all();
+    }
+
+#ifdef _WIN32
+    HANDLE proc_ = nullptr, out_ = nullptr, job_ = nullptr;
+    static std::wstring widen(const std::string&amp; s) {
+        int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
+        std::wstring w(n, L&#39;\0&#39;);
+        MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, &amp;w[0], n);
+        w.pop_back();
+        return w;
+    }
+    bool spawn(const std::string&amp; exe, std::initializer_list&lt;std::string&gt; args) {
+        SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
+        HANDLE rd, wr;
+        if (!CreatePipe(&amp;rd, &amp;wr, &amp;sa, 0)) return false;
+        SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+        std::wstring cmd = L&quot;\&quot;&quot; + widen(exe) + L&quot;\&quot;&quot;;
+        for (const auto&amp; a : args) cmd += L&quot; \&quot;&quot; + widen(a) + L&quot;\&quot;&quot;;
+        STARTUPINFOW si{};
+        si.cb = sizeof si;
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdOutput = wr;
+        si.hStdError = wr;
+        PROCESS_INFORMATION pi{};
+        BOOL ok = CreateProcessW(nullptr, &amp;cmd[0], nullptr, nullptr, TRUE,
+                                 CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr, nullptr, &amp;si, &amp;pi);
+        CloseHandle(wr);
+        if (!ok) { CloseHandle(rd); return false; }
+        // Job object: Windows kills peerova automatically if the game exits or crashes.
+        job_ = CreateJobObjectW(nullptr, nullptr);
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION li{};
+        li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &amp;li, sizeof li);
+        AssignProcessToJobObject(job_, pi.hProcess);
+        ResumeThread(pi.hThread);
+        CloseHandle(pi.hThread);
+        proc_ = pi.hProcess;
+        out_ = rd;
+        return true;
+    }
+    long readSome(char* b, size_t n) {
+        DWORD got = 0;
+        return ReadFile(out_, b, (DWORD)n, &amp;got, nullptr) ? (long)got : -1;
+    }
+    void terminate() {
+        if (proc_) { TerminateProcess(proc_, 0); WaitForSingleObject(proc_, 2000); CloseHandle(proc_); proc_ = nullptr; }
+        if (job_) { CloseHandle(job_); job_ = nullptr; }
+    }
+    void closePipe() { if (out_) { CloseHandle(out_); out_ = nullptr; } }
+#else
+    pid_t pid_ = -1;
+    int out_ = -1;
+    bool spawn(const std::string&amp; exe, std::initializer_list&lt;std::string&gt; args) {
+        int fd[2];
+        if (pipe(fd) != 0) return false;
+        posix_spawn_file_actions_t fa;
+        posix_spawn_file_actions_init(&amp;fa);
+        posix_spawn_file_actions_adddup2(&amp;fa, fd[1], 1);
+        posix_spawn_file_actions_adddup2(&amp;fa, fd[1], 2);
+        posix_spawn_file_actions_addclose(&amp;fa, fd[0]);
+        posix_spawn_file_actions_addclose(&amp;fa, fd[1]);
+        std::vector&lt;std::string&gt; all{exe};
+        all.insert(all.end(), args);
+        std::vector&lt;char*&gt; argv;
+        for (auto&amp; s : all) argv.push_back(&amp;s[0]);
+        argv.push_back(nullptr);
+        int rc = posix_spawn(&amp;pid_, exe.c_str(), &amp;fa, nullptr, argv.data(), environ);
+        posix_spawn_file_actions_destroy(&amp;fa);
+        close(fd[1]);
+        if (rc != 0) { close(fd[0]); pid_ = -1; return false; }
+        out_ = fd[0];
+        return true;
+    }
+    long readSome(char* b, size_t n) { return (long)read(out_, b, n); }
+    void terminate() {
+        if (pid_ &gt; 0) { kill(pid_, SIGTERM); waitpid(pid_, nullptr, 0); pid_ = -1; }
+    }
+    void closePipe() { if (out_ &gt;= 0) { close(out_); out_ = -1; } }
+#endif
+};</code></pre>
+<pre><code class="language-cpp">#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &quot;peerova_tunnel.hpp&quot;
+
+int main() {
+#ifdef _WIN32
+    std::string exe = &quot;peerova.exe&quot;;                                    // next to your game .exe
+    std::string key = std::string(std::getenv(&quot;APPDATA&quot;)) + &quot;\\MyGame\\peerova-client.key&quot;;
+#else
+    std::string exe = &quot;./peerova&quot;;
+    std::string key = std::string(std::getenv(&quot;HOME&quot;)) + &quot;/.local/share/MyGame/peerova-client.key&quot;;
+#endif
+    // create the key file&#39;s folder first (std::filesystem::create_directories)
+    PeerovaTunnel tunnel;
+    tunnel.onLog = [](const std::string&amp; l) { std::fprintf(stderr, &quot;[peerova] %s\n&quot;, l.c_str()); };
+    if (!tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)) {
+        std::fprintf(stderr, &quot;Could not reach the server\n&quot;);
+        return 1;
+    }
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged
+    // ... game loop; tunnel.running() turns false if the connection is lost
+}   // ~PeerovaTunnel() stops peerova</code></pre>
+<h2 id="5-new-game-with-the-sdk">5. New game with the SDK</h2>
+<p>Server (dedicated machine or a hosting player) and client share one API: <code>server_start</code> → ticket; <code>client_connect(ticket)</code>;
+both <code>poll</code> events and <code>send(peer, channel, bytes, reliable)</code>.</p>
+<pre><code class="language-c">// Server
+peerova_node* s = peerova_server_start(&quot;{\&quot;port\&quot;:47000,\&quot;key_file\&quot;:\&quot;server.key\&quot;,\&quot;license\&quot;:\&quot;PVA-...\&quot;}&quot;);
+char ticket[1024]; peerova_ticket(s, ticket, sizeof ticket);           // embed / publish this ticket
+for (;;) {
+    peerova_event ev;
+    while (peerova_poll_wait(s, &amp;ev, 100)) {
+        if (ev.type == PEEROVA_EVENT_CONNECTED)    { /* player ev.peer joined */ }
+        if (ev.type == PEEROVA_EVENT_MESSAGE)      peerova_send(s, ev.peer, ev.channel, ev.data, ev.len, ev.reliable);
+        if (ev.type == PEEROVA_EVENT_DISCONNECTED) { /* ev.peer left; reason in ev.data */ }
+    }
+}
+
+// Client — key_file keeps the player&#39;s identity across runs
+peerova_node* c = peerova_client_connect(ticket, &quot;{\&quot;key_file\&quot;:\&quot;&lt;appdata&gt;/MyGame/peerova-client.key\&quot;}&quot;);
+// every frame: while (peerova_poll(c, &amp;ev)) { ... }   CONNECTED → start sending
+peerova_send(c, server_peer, 0, (const uint8_t*)&quot;hello&quot;, 5, 1);        // reliable, channel 0
+peerova_send(c, server_peer, 1, input, input_len, 0);                  // unreliable ≤ 1180 bytes</code></pre>
+<ul><li><strong>Reliable</strong>: ordered per channel, retransmitted, any size (the SDK fragments/reassembles) — chat, items, RPCs, join/leave.</li><li><strong>Unreliable</strong>: datagram, lowest latency, may be lost/reordered, <strong>max 1180 bytes</strong> — input, positions, realtime state.</li><li>Channels 0..255: ordering is per channel; a stalled channel never blocks another.</li><li>Every binding wraps exactly this API; see the README for your language: <a href="/developers/c">C/C++</a>, <a href="/developers/csharp">C#</a>, <a href="/developers/unity">Unity</a>,
+<a href="/developers/unreal">Unreal</a>, <a href="/developers/java">Java</a>, <a href="/developers/kotlin-android">Kotlin/Android</a>, <a href="/developers/python">Python</a>, <a href="/developers/go">Go</a>,
+<a href="/developers/nodejs">Node.js</a>, <a href="/developers/dart">Dart/Flutter</a>, <a href="/developers/php">PHP</a>, <a href="/developers/lua">Lua</a>, <a href="/developers/stdio">stdio</a>.</li><li>Use matching pairs: an SDK client connects to an SDK server (or <code>peerova stdio server</code>); <code>peerova client --forward</code> connects to <code>peerova server --expose</code>.</li></ul>
+<h2 id="6-host-in-game-one-player-hosts">6. Host-in-game (one player hosts)</h2>
+<p>The host&#39;s game runs an SDK server inside the game; friends run an SDK client.</p>
+<ol><li>The host clicks &quot;Host&quot;: call <code>server_start</code> <strong>off the main thread</strong> (it blocks up to ~3 s). The Unity/Unreal/Godot bindings have a ready-made <code>Host()</code>.
+Give the host its own <code>key_file</code> (e.g. <code>&lt;appdata&gt;/&lt;game&gt;/host.key</code>) so the room keeps a stable ticket.</li><li>How friends join:
+<ul><li>through your friends/lobby system (Steam, Discord, your backend): send the <strong>ticket</strong> — the game connects by itself, nobody types;</li><li>or a <strong>6-character code</strong>: configure <code>{&quot;app&quot;:&quot;prj_...&quot;,&quot;share&quot;:{&quot;name&quot;:&quot;Nam&#39;s room&quot;,&quot;max&quot;:4}}</code>; read the code with <code>peerova_room_code</code>
+(it arrives a few seconds after start — poll it) and show it on screen; friends enter the code → <code>client_connect(&quot;K7Q2XD&quot;)</code>
+(blocks during the lookup — call it off the UI thread; an unknown code fails with <code>E_CODE_NOT_FOUND</code>);</li><li>add <code>&quot;public&quot;:true</code> to list the room in the public room list (§2).</li></ul></li><li>The host is both server and player: the host&#39;s game applies its own input directly and other players&#39; input from <code>MESSAGE</code> events.</li></ol>
+<p>Without a license the server runs in dev mode: at most 3 concurrent clients (host + 3 friends). For larger player-hosted rooms, contact
+Peerova about a suitable plan. <strong>Never embed your license key in a shipped game.</strong></p>
+<h2 id="7-game-server-features">7. Game-server features</h2>
+<h3 id="71-several-ports-from-one-process">7.1 Several ports from one process</h3>
+<pre><code class="language-sh">peerova server --license PVA-... --expose tcp:8888 --expose udp:8888 --expose udp:27015-27030</code></pre>
+<p><code>--expose</code> is repeatable, accepts port ranges (up to 1024 ports per range) and other targets: <code>--expose tcp:8888=192.168.1.20:8888</code>.
+One ticket reaches every exposed port; clients pick the ports they need with <code>--forward</code>.</p>
+<h3 id="72-several-processes-separate-tickets--example-remote-desktop-for-admins--a-public-game">7.2 Several processes (separate tickets) — example: Remote Desktop for admins + a public game</h3>
+<p>Each process needs its own port (<code>--port</code>) and key file (<code>--key</code>), so it has its own ticket; <strong>each process counts as one server in the license</strong>.
+Split them when the audiences differ: whoever holds the game ticket can open every port of the game process — never expose Remote Desktop next to the game.</p>
+<pre><code class="language-sh"># Public game — ticket given to every player
+peerova server --port 47000 --key game.key  --license PVA-... --expose tcp:8888 --expose udp:8888 --banned banned.txt --ticket-file game-ticket.txt
+
+# Remote Desktop for admins only — token required, server IP hidden
+peerova server --port 47001 --key admin.key --license PVA-... --expose rdp:3389 --token &quot;long-random-secret&quot; --hide-ip</code></pre>
+<p>Admin: <code>peerova client &lt;ADMIN_TICKET&gt; --forward tcp:13389=3389 --token &quot;long-random-secret&quot;</code>, then open Remote Desktop to <code>127.0.0.1:13389</code>.
+Businesses: replace the shared <code>--token</code> with per-person tokens scoped to ports (<code>peerova keygen --access</code>, <code>peerova token issue</code>, <code>--access-key</code>).</p>
+<h3 id="73-every-player-gets-their-own-address--banning-players">7.3 Every player gets their own address &amp; banning players</h3>
+<p>When the game server runs on the same machine as <code>peerova server</code> (Windows, Linux), the game sees each player as their own stable
+<code>127.a.b.c</code> address — even when they switch networks (Wi-Fi ↔ mobile). In-game IP bans, per-IP limits and logs therefore work per player.
+The server log prints the address when a player joins: <code>người chơi 9f43e9ec → IP trong game: 127.10.210.71</code> (&quot;player … → in-game IP …&quot;).</p>
+<p>Ban players without a restart:</p>
+<pre><code class="language-sh">peerova server --expose tcp:8888 --expose udp:8888 --banned banned.txt</code></pre>
+<p><code>banned.txt</code>: one address per line (<code>127.10.210.71</code>), <code>#</code> starts a comment. The file is re-read every few seconds; a banned player is
+disconnected at once and cannot come back.</p>
+<p>The identity comes from the <strong>client key file</strong> (<code>peerova client --key</code>, SDK <code>key_file</code>): the address is stable only while the player keeps
+that file — someone who deletes it on purpose gets a new address. For robust bans use accounts: issue per-user tokens
+(<code>--access-key</code> + <code>peerova token issue --sub &lt;user&gt;</code>), which ties the address to the account, or check accounts in your game.</p>
+<h3 id="74-hide-the-server-ip">7.4 Hide the server IP</h3>
+<p><strong>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency.</strong></p>
+<pre><code class="language-sh">peerova server --expose udp:7777 --hide-ip          # SDK: {&quot;hide_ip&quot;: true}</code></pre>
+<p>All players connect through the automatic encrypted route. Included in Pro, Studio, Enterprise and the trial; on other plans (or without
+a license) the server refuses to start and asks you to upgrade. Note: <code>--private</code> / <code>&quot;private&quot;: true</code> only removes IPs from the ticket —
+on a direct connection players still learn the IP; to really hide it use <code>--hide-ip</code>.</p>
+<h3 id="75-private-network-vpn-mode-for-games">7.5 Private network (VPN) mode for games</h3>
+<p>For games that need a whole LAN (broadcast room discovery, many random ports, ping/ICMP): players and server share a private virtual LAN,
+each player with a stable private IP (default <code>10.77.x.x</code>, server <code>10.77.0.1</code>).</p>
+<pre><code class="language-sh">peerova server --vpn --vpn-allow tcp:8888,udp:8888 --banned banned.txt      # Windows: Administrator · Linux: sudo
+peerova client &lt;TICKET&gt; --vpn                                               # on the player&#39;s machine, same permission</code></pre>
+<p><code>--vpn-allow</code> allows only the game&#39;s ports — nothing else on the server is reachable. <code>--subnet 10.77.0.0/16</code> changes the address range.
+The ban file applies to VPN addresses. Windows and Linux; Windows needs <code>wintun.dll</code> next to <code>peerova.exe</code> (server and players).</p>
+<p><strong>OS permission — honestly:</strong> creating a virtual network adapter needs Administrator (Windows) / root (Linux) on the <strong>player&#39;s device</strong>. The
+permission prompt (UAC on Windows, the sudo password on Linux) is shown by the operating system — <strong>its text and look can&#39;t be customized or
+skipped</strong>. Recommendations:</p>
+<ul><li>grant it <strong>once at game install time</strong>: your installer already runs elevated, so let it set up running <code>peerova</code> with that permission
+(e.g. a Windows Scheduled Task with &quot;Run with highest privileges&quot;; on Linux <code>sudo setcap cap_net_admin+ep peerova</code>), so playing never asks again;</li><li>or use <strong>port-forwarding mode</strong> (§3, §4) — <strong>no permission at all</strong>, enough for most games that use a few fixed TCP/UDP ports.</li></ul>
+<h2 id="8-concepts">8. Concepts</h2>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Server node</strong></td><td>The host. Created with <code>peerova_server_start</code>. Accepts many clients.</td></tr><tr><td><strong>Client node</strong></td><td>The joining side. Created with <code>peerova_client_connect(ticket)</code>. Connects to exactly one server.</td></tr><tr><td><strong>Ticket</strong></td><td>A <code>pvt_...</code> string produced by the server; everything a client needs to find and authenticate it. Share it through any channel or embed it in the game. Stable for a given <code>key_file</code>. Not a secret.</td></tr><tr><td><strong>Connect code</strong></td><td>A 6-character code (e.g. <code>K7Q2XD</code>) usable instead of the ticket. Only available when the server is started with <code>app</code> + <code>share</code> (a project on the website). Clients pass it where a ticket goes.</td></tr><tr><td><strong>Connection id (peer)</strong></td><td>A <code>uint32</code> identifying one connection. The server sees one id per client; a client sees the server as one id. Used with <code>send</code>/<code>disconnect</code>. Treat it as opaque.</td></tr><tr><td><strong>Channel</strong></td><td>0..255. Ordering is per channel; a stalled channel never blocks another.</td></tr><tr><td><strong>Reliable</strong></td><td>Ordered (per channel), retransmitted, can be large (the SDK fragments/reassembles).</td></tr><tr><td><strong>Unreliable</strong></td><td>Datagram, lowest latency, may be lost or reordered, <strong>max 1180 bytes</strong>.</td></tr><tr><td><strong>Event</strong></td><td>Everything from the network is an event in the node&#39;s queue: <code>CONNECTED</code>, <code>MESSAGE</code>, <code>DISCONNECTED</code>, <code>CONNECT_FAILED</code>. You fetch them with <code>poll</code>.</td></tr><tr><td><strong>Client key file</strong></td><td>The player&#39;s identity file (<code>key_file</code>, CLI <code>--key</code>). Keep it ⇒ same identity, same <code>127.a.b.c</code> address on the server.</td></tr><tr><td><strong>Dev mode</strong></td><td>A server without <code>license</code> runs in dev mode: at most 3 concurrent clients.</td></tr></tbody></table></div>
+<h2 id="9-lifecycle">9. Lifecycle</h2>
+<pre><code>SERVER                                          CLIENT
+peerova_server_start(cfg)  ── blocks ≤ ~3 s
+peerova_ticket() / peerova_room_code()
+        │  ticket or 6-char code (embedded / sent over your own channel)  ──►  peerova_client_connect(ticket, cfg)  (returns at once*)
+        │                                                        │
+poll ─► CONNECTED(peer=A)                                poll ─► CONNECTED(peer=S)   | CONNECT_FAILED(reason)
+        │◄──────────── send / MESSAGE (both directions) ────────►│
+poll ─► DISCONNECTED(A, reason)  ◄── peerova_disconnect(S) ─────┤   (or network loss / timeout)
+peerova_free(server)                                      peerova_free(client)</code></pre>
+<p>* With a <strong>connect code</strong>, <code>peerova_client_connect</code> first looks the code up on the website, so it blocks for one network lookup; an
+unknown/closed code returns <code>NULL</code> immediately (<code>peerova_last_error_code()</code> = <code>E_CODE_NOT_FOUND</code>) rather than a <code>CONNECT_FAILED</code> event.
+Call it off the UI thread.</p>
+<h2 id="10-c-api-reference-includepeerovah">10. C API reference (<code>include/peerova.h</code>)</h2>
+<p>Every binding wraps exactly these functions. All strings are NUL-terminated UTF-8.</p>
+<h3 id="event-struct">Event struct</h3>
+<pre><code class="language-c">typedef struct {
+    int32_t        type;     // PEEROVA_EVENT_CONNECTED=1, DISCONNECTED=2, MESSAGE=3, CONNECT_FAILED=4
+    uint32_t       peer;     // connection id
+    uint8_t        channel;  // 0..255 (MESSAGE)
+    uint8_t        reliable; // 1 if it arrived reliably (MESSAGE)
+    const uint8_t* data;     // MESSAGE: payload; DISCONNECTED/CONNECT_FAILED: English UTF-8 reason &quot;E_NAME: ...&quot;
+    uint32_t       len;
+} peerova_event;</code></pre>
+<p><code>data</code> is owned by the node and <strong>valid only until the next <code>peerova_poll</code> / <code>peerova_poll_wait</code> / <code>peerova_free</code>
+on the same node</strong> — copy it if you keep it (every language binding already copies it).</p>
+<h3 id="functions">Functions</h3>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>Description</th><th>Returns / errors</th></tr></thead><tbody><tr><td><code>peerova_node* peerova_server_start(const char* config_json)</code></td><td>Starts a server. <code>config_json</code> may be <code>NULL</code> (defaults). <strong>Blocks up to ~3 s</strong> until the ticket is ready — don&#39;t call it on a UI/game thread.</td><td>Node, or <code>NULL</code> on error (see <code>peerova_last_error_code</code>). Release with <code>peerova_free</code>.</td></tr><tr><td><code>peerova_node* peerova_client_connect(const char* ticket, const char* config_json)</code></td><td>Creates a client. <code>ticket</code> = a <code>pvt_...</code> ticket or a 6-character connect code. With a ticket it returns immediately; the outcome arrives as <code>CONNECTED</code> / <code>CONNECT_FAILED</code>.</td><td>Node, or <code>NULL</code> (malformed ticket, unknown code, ...).</td></tr><tr><td><code>int32_t peerova_ticket(peerova_node*, char* buf, int32_t buf_len)</code></td><td>Copies the server&#39;s ticket into <code>buf</code>. Call with <code>buf=NULL,0</code> to get the size.</td><td>Required size incl. NUL; <code>0</code> if none (clients). Nothing is copied if <code>buf_len</code> is too small.</td></tr><tr><td><code>int32_t peerova_room_code(peerova_node*, char* buf, int32_t buf_len)</code></td><td>Same for the connect code. The code arrives a few seconds after start, once the website assigns it — poll it periodically.</td><td>Required size, or <code>0</code> if not available yet / <code>app</code>+<code>share</code> not configured.</td></tr><tr><td><code>int32_t peerova_send(node, uint32_t peer, uint8_t channel, const uint8_t* data, uint32_t len, int32_t reliable)</code></td><td>Sends to <code>peer</code>. <code>reliable=1</code>: ordered, retransmitted, any size. <code>reliable=0</code>: datagram ≤ 1180 bytes. Data is copied before returning.</td><td><code>0</code> on success; <code>-1</code> on error (<code>E_UNKNOWN_PEER</code>, <code>E_TOO_LARGE</code>, <code>E_INVALID_ARG</code>).</td></tr><tr><td><code>int32_t peerova_poll(node, peerova_event* out)</code></td><td>Non-blocking. Fetches one event if available.</td><td><code>1</code> and fills <code>*out</code>, or <code>0</code>.</td></tr><tr><td><code>int32_t peerova_poll_wait(node, peerova_event* out, uint32_t timeout_ms)</code></td><td>Like <code>poll</code> but waits up to <code>timeout_ms</code>.</td><td><code>1</code>, or <code>0</code> on timeout.</td></tr><tr><td><code>void peerova_disconnect(node, uint32_t peer)</code></td><td>Closes the connection to <code>peer</code> (server: kick; client: leave). The other side gets <code>DISCONNECTED</code>.</td><td>—</td></tr><tr><td><code>uint32_t peerova_peer_count(node)</code></td><td>Number of connected peers.</td><td>—</td></tr><tr><td><code>void peerova_free(node)</code></td><td>Closes all connections, stops and frees the node. <code>NULL</code> is safe. Don&#39;t use the pointer afterwards.</td><td>—</td></tr><tr><td><code>const char* peerova_last_error(void)</code></td><td>Last error message <strong>for the calling thread</strong>, in English: <code>&quot;E_TOO_LARGE: unreliable messages are limited to 1180 bytes&quot;</code>. Read it right after the failing call, on the same thread. Don&#39;t free it. To branch on the kind of error use <code>peerova_last_error_code</code> instead of parsing the text.</td><td>Static until the next call.</td></tr><tr><td><code>int32_t peerova_last_error_code(void)</code></td><td>Stable error code (<code>PEEROVA_E_*</code>, see <a href="#error-codes">Error codes</a>) of the last failed call on the calling thread. <code>server_start</code>, <code>client_connect</code> and <code>send</code> reset it to <code>E_OK</code> on entry.</td><td><code>PEEROVA_E_*</code>.</td></tr><tr><td><code>const char* peerova_version(void)</code></td><td>Library version, e.g. <code>&quot;0.1.0&quot;</code>. Don&#39;t free it.</td><td>—</td></tr></tbody></table></div>
+<h3 id="error-codes">Error codes</h3>
+<p>Stable codes (never renumbered; new codes may be added). <code>peerova_last_error_code()</code> returns the value;
+<code>peerova_last_error()</code> and the <code>CONNECT_FAILED</code> / <code>DISCONNECTED</code> reasons are English text starting with the code name,
+e.g. <code>&quot;E_TIMEOUT: could not connect: timed out. ...&quot;</code>. C constants: <code>PEEROVA_E_TOO_LARGE</code>…; C#: <code>ErrorCode.TooLarge</code> /
+<code>PeerovaException.Code</code> / <code>Endpoint.LastErrorCode</code> / <code>Event.ErrorCode</code>; Java/Kotlin: <code>Peerova.E_TOO_LARGE</code> / <code>PeerovaException.code</code> /
+<code>Event.errorCode()</code>; Python: <code>peerova.E_TOO_LARGE</code> / <code>PeerovaError.code</code> / <code>Event.error_code</code>; Go: <code>peerova.CodeTooLarge</code> /
+<code>peerova.CodeOf(err)</code> / <code>Event.ErrorCode()</code>; Node.js: <code>ErrorCode</code> / <code>PeerovaError.code === &quot;E_TOO_LARGE&quot;</code> / <code>connectFailed(reason, code)</code>;
+<code>stdio</code> sidecar: the <code>&quot;code&quot;:&quot;E_TIMEOUT&quot;</code> field of events.</p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>E_OK</code></td><td>0</td><td>No error.</td></tr><tr><td><code>E_INVALID_ARG</code></td><td>1</td><td>Invalid argument/config: NULL pointer, malformed JSON, bad connect code format.</td></tr><tr><td><code>E_TOO_LARGE</code></td><td>2</td><td>Unreliable payload over 1180 bytes — split it or send it reliably.</td></tr><tr><td><code>E_UNKNOWN_PEER</code></td><td>3</td><td>The <code>peer</code> id is not (or no longer) connected.</td></tr><tr><td><code>E_CLOSED</code></td><td>4</td><td>Connection closed (<code>DISCONNECTED</code> reasons).</td></tr><tr><td><code>E_CODE_NOT_FOUND</code></td><td>5</td><td>The 6-character connect code is unknown or the room was closed.</td></tr><tr><td><code>E_NETWORK</code></td><td>6</td><td>Network/service error: socket, port in use, Peerova website unreachable.</td></tr><tr><td><code>E_TIMEOUT</code></td><td>7</td><td>Timed out: connect failed, server not ready, peer stopped responding. Run <code>peerova doctor</code>.</td></tr><tr><td><code>E_LICENSE</code></td><td>8</td><td>License invalid, expired or rejected.</td></tr><tr><td><code>E_CCU_LIMIT</code></td><td>9</td><td>The server reached its concurrent-client limit.</td></tr><tr><td><code>E_ACCESS_DENIED</code></td><td>10</td><td>Token wrong, expired or revoked.</td></tr><tr><td><code>E_INVALID_TICKET</code></td><td>11</td><td>Ticket malformed, corrupted or from an unsupported version.</td></tr><tr><td><code>E_IO</code></td><td>12</td><td>Key file (<code>key_file</code>) unreadable, unwritable or corrupted (its folder must exist).</td></tr><tr><td><code>E_INTERNAL</code></td><td>99</td><td>Internal/unclassified error — report it to Peerova with the version.</td></tr></tbody></table></div>
+<h3 id="configuration-json">Configuration (JSON)</h3>
+<p>Server:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>UDP port to listen on; <code>0</code> = random.</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>Server identity file; created if missing. Same key ⇒ same ticket. <strong>Secret.</strong></td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key. Without it: dev mode (max 3 clients).</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>Cap on concurrent clients (never above the license).</td></tr><tr><td><code>token</code></td><td>—</td><td>Shared secret; clients must present the same <code>token</code>.</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>Try to open a port on the router (UPnP/NAT-PMP).</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>The ticket carries no server IP addresses.</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Clients connect through the automatic encrypted route. Pro/Studio/Enterprise plans and the trial.</td></tr><tr><td><code>app</code></td><td>—</td><td>Project id from the website — required for a connect code.</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;:&quot;Nam&#39;s room&quot;,&quot;public&quot;:false,&quot;max&quot;:8,&quot;mode&quot;:&quot;coop&quot;,&quot;region&quot;:&quot;VN&quot;}</code> — info shown with the connect code; <code>public</code> = listed in the public room list.</td></tr></tbody></table></div>
+<p>Client:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>Must match the server.</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>Max time before <code>CONNECT_FAILED</code>.</td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>The client&#39;s identity file; created if missing (the folder must exist). Keeping it keeps the player&#39;s identity across runs, so the server sees them at the same stable address <code>127.a.b.c</code> (servers assign it from the token subject, else from this key, and operators can ban by that address). Games should store it in the user&#39;s app-data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Banning by address works per player only while they keep that file — accounts / access tokens are the robust way.</td></tr></tbody></table></div>
+<h2 id="11-threading--poll-loops-per-engine">11. Threading &amp; poll loops per engine</h2>
+<ul><li>Each node has an internal mutex: <code>send</code>, <code>poll</code>, <code>poll_wait</code>, <code>disconnect</code>, <code>peer_count</code>, <code>ticket</code> may be called from any thread.
+Independent nodes run in parallel (e.g. server and client in one process for testing).</li><li><strong>Never</strong> call <code>peerova_free</code> while another thread uses the same node. Stop your poll loop first, then free.</li><li><code>peerova_poll_wait</code> holds the node lock while it waits: if other threads send with low latency, use short timeouts (10–100 ms) or non-blocking <code>poll</code>.</li><li><code>peerova_last_error</code> / <code>_code</code> are per thread — read them right after the failing call on the same thread (the bindings do this).</li><li>Drain the <strong>whole</strong> queue on each pass (loop until poll returns 0).</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Environment</th><th>Poll loop</th></tr></thead><tbody><tr><td>Unity</td><td><code>PeerovaBehaviour</code> polls in <code>Update()</code> and raises events on the main thread; <code>Host()</code> starts the server on a background thread.</td></tr><tr><td>Unreal</td><td><code>UPeerovaSubsystem</code> polls in <code>Tick</code>; <code>Host()</code> starts the server on a background thread.</td></tr><tr><td>Godot</td><td><code>PeerovaNode</code> polls in <code>_process</code> and emits signals.</td></tr><tr><td>Flutter</td><td>non-blocking <code>poll()</code> from a <code>Timer.periodic</code> on the UI isolate (see <a href="/developers/dart">Dart / Flutter</a>).</td></tr><tr><td>Android / JVM</td><td>a background thread polls with a timeout (Kotlin: <code>startPolling { … }</code> or <code>eventFlow()</code>); update the UI on the main thread.</td></tr><tr><td>Dedicated server (any language)</td><td>one thread runs <code>poll_wait(100)</code> in a loop; send freely from other threads.</td></tr><tr><td>Node.js / sidecar</td><td>events arrive asynchronously (EventEmitter / JSON lines); no poll loop needed.</td></tr></tbody></table></div>
+<h2 id="12-patterns">12. Patterns</h2>
+<h3 id="games">Games</h3>
+<ul><li>Input/positions: unreliable, 10–30 Hz, small packets with a sequence number/timestamp; the receiver drops packets older than the newest it has.</li><li>Important events (hits, pickups, chat, join/leave): reliable on their own channel.</li><li>Host-authoritative: clients send input to the server, the server simulates and broadcasts state to every client.</li></ul>
+<h3 id="apps">Apps</h3>
+<ul><li><strong>Chat</strong>: reliable, channel 0, one message per line.</li><li><strong>File transfer</strong>: reliable, 16–64 KB chunks on a dedicated channel (so chat doesn&#39;t wait), a header first (name, size, hash), an
+acknowledgement at the end. Pace the chunks so the send queue doesn&#39;t grow without bound.</li><li><strong>Remote control</strong>: commands = reliable; high-rate screen/telemetry = unreliable, or reliable on a separate channel if nothing may be lost.</li></ul>
+<h2 id="13-performance-tips">13. Performance tips</h2>
+<ul><li>Batch many small updates from the same frame into one message.</li><li>Unreliable: stay under 1180 bytes; send the latest state, never resend stale data.</li><li>Reliable: large messages are fine, but a huge one delays later messages <strong>on the same channel</strong> — use separate channels.</li><li>Use binary encodings (fixed structs, MessagePack, protobuf) instead of JSON for high-rate packets.</li><li>Sidecars (<code>peerova stdio</code>, Node.js, PHP/Lua without FFI) add a few ms + base64 per packet; latency-sensitive games should use native FFI.</li><li>Port forwarding (<code>peerova client --forward</code>) adds very little latency (just a hop through <code>127.0.0.1</code>); use <code>--forward udp:…</code> for UDP gameplay.</li><li><code>--hide-ip</code> adds a little latency — enable it when you need DDoS protection.</li><li>Opening the server&#39;s UDP port (default 47000) or enabling UPnP makes direct connections faster; it is optional.</li></ul>
+<h2 id="14-security">14. Security</h2>
+<ul><li>All traffic is end-to-end encrypted, including on the automatic encrypted route; clients authenticate the server with the key in the ticket.</li><li><code>server.key</code> (<code>key_file</code>) is the server identity: anyone holding it can impersonate your server. Never commit or send it; make it readable only
+by the server&#39;s user. (Copying it to your own machines for merged tickets is the intended use.)</li><li>Tickets/connect codes are <strong>not secrets</strong> — embedding them in the game is fine; whoever has one can attempt to connect. To restrict access use
+<code>token</code>, per-user tokens (<code>--access-key</code>), or an account check in your game after <code>CONNECTED</code>.</li><li><code>license</code> and <code>token</code> are secrets: never embed the license in a shipped client. A token on the command line may be visible to other users of the same machine — use <code>--config</code>.</li><li>The server answers no packet without a valid ticket: port scans see nothing.</li><li>Expose only the ports you need; move admin services (Remote Desktop, SSH) to a separate process with a token (§7.2).</li><li>The client key file (<code>key_file</code>) is not a secret towards the server, but it is the player&#39;s identity — don&#39;t share one file between players.</li></ul>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>What to do</th></tr></thead><tbody><tr><td><code>CONNECT_FAILED</code> / <code>E_TIMEOUT</code></td><td>Run <code>peerova doctor</code> on both machines (checks IPv6, UPnP, NAT, CGNAT). Check the server is running, the ticket matches its current <code>key_file</code>, and <code>token</code> matches.</td></tr><tr><td>Only 3 players can join / <code>E_CCU_LIMIT</code></td><td>The server is in dev mode — add a <code>license</code>, or the plan&#39;s <code>max_ccu</code> is reached.</td></tr><tr><td>The ticket changes on every run</td><td>The server creates a new <code>key_file</code> each time (temp path or different working directory). Use a fixed absolute path.</td></tr><tr><td><code>E_IO</code></td><td>The <code>key_file</code> folder doesn&#39;t exist, isn&#39;t writable, or the file is corrupted.</td></tr><tr><td><code>E_TOO_LARGE</code></td><td>Unreliable packet over 1180 bytes — send it reliably or split it.</td></tr><tr><td>The server won&#39;t start with <code>hide_ip</code> / <code>--hide-ip</code></td><td>Your plan doesn&#39;t include hiding the IP (needs Pro/Studio/Enterprise or the trial, and a valid <code>license</code>).</td></tr><tr><td><code>peerova client</code> can&#39;t open the local port</td><td>Another program uses it — pick another port: <code>--forward tcp:38888=8888</code>.</td></tr><tr><td>The game doesn&#39;t see separate players (<code>127.0.0.1</code> for everyone)</td><td>The game server must run on the same machine as <code>peerova server</code> with the <code>--expose</code> target on <code>127.0.0.1</code> (the default); Windows and Linux.</td></tr><tr><td>Library not found</td><td>Put <code>libpeerova.so</code> / <code>peerova.dll</code> / <code>libpeerova.dylib</code> where the binding&#39;s README says, or set <code>PEEROVA_LIB</code> (where supported).</td></tr><tr><td>Not sure a download is genuine</td><td><code>peerova verify &lt;file.zip&gt;</code> (checks the signature + SHA-256).</td></tr></tbody></table></div>
+<h2 id="16-faq-1">16. FAQ</h2>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket in the game or fetch it from your URL (§2); 6-character codes are only for inviting friends to player-hosted rooms.</li><li><strong>Do I need port forwarding / a static IP?</strong> No. Connections are automatic; an open port only makes them faster.</li><li><strong>Does it work with an existing game I have no source for?</strong> Yes — §3 (players run one command) or §4 (a launcher runs it hidden).</li><li><strong>Is the ticket a secret?</strong> No; <code>server.key</code>, <code>license</code> and <code>token</code> are.</li><li><strong>Do I need a patch to change servers?</strong> No, if the game fetches the ticket from your URL at startup (§2), or if you copy <code>server.key</code> to the new machine.</li><li><strong>Does each <code>peerova server</code> process count as a server?</strong> Yes — each process (own ticket) is one server in the license.</li><li><strong>Can I ban cheaters?</strong> Yes: <code>--banned</code> by <code>127.a.b.c</code> address (§7.3); more robust with accounts / per-user tokens.</li><li><strong>Does Windows need <code>wintun.dll</code>?</strong> Not for the SDK or port forwarding. Only VPN mode (<code>--vpn</code>) needs <code>wintun.dll</code> next to <code>peerova.exe</code>.</li><li><strong>Android / iOS / macOS?</strong> Contact Peerova for these builds; each binding&#39;s README says where the files go. Mobile can&#39;t run child
+processes — use the SDK.</li></ul></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

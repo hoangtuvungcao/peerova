@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /invoice
+Disallow: /reset
+Disallow: /forgot
+Disallow: /api/

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Dart / Flutter — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dart / Flutter — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Dart / Flutter: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dart / Flutter — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Dart / Flutter: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/dart">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Dart / Flutter — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Dart / Flutter</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#flutter">Flutter</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#kiểm-thử">Kiểm thử</a></div><div lang="en"><h4>Dart / Flutter</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#sdk-contents">SDK contents</a><a href="#where-to-put-the-native-library">Where to put the native library</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#flutter-1">Flutter</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#tests">Tests</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Dart / Flutter</div>
+<h1>Peerova cho Dart / Flutter</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=dart#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<p>Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a> · Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a></p>
+<div lang="vi"><p>Binding <code>dart:ffi</code> (<code>lib/peerova.dart</code>) cho thư viện Peerova: kết nối ngang hàng (P2P), mã hoá đầu-cuối,
+gửi tin cậy (reliable) và không tin cậy (unreliable) trên 256 kênh. Chạy trong Dart VM (CLI, server) và Flutter
+(Android, iOS, macOS, Windows, Linux). Kết nối hoàn toàn tự động: thử kết nối trực tiếp trước, nếu mạng chặn thì
+tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Game/app mới, hoặc host trong game</strong> (tình huống 3/4 của hướng dẫn): dùng SDK Dart này — mọi nền tảng Flutter, kể cả Android/iOS.</li><li><strong>Game có sẵn dùng socket TCP/UDP, người chơi không phải chạy gì</strong> (tình huống 2): app desktop tự chạy <code>peerova client</code> ẩn —
+xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a> (chỉ desktop; mobile không chạy được process con → dùng SDK).</li><li>Bảng so sánh đầy đủ: <a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> nhúng ticket <code>pvt_...</code> vào app, hoặc tải ticket mới nhất từ URL của bạn khi app khởi động
+(dùng ticket nhúng nếu tải không được). Mã 6 ký tự chỉ dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết:
+<a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<pre><code class="language-dart">var ticket = embeddedTicket;                       // ticket nhúng trong bản build
+try {
+  final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+  final r = await (await c.getUrl(Uri.parse(&#39;https://mygame.example.com/peerova-ticket.txt&#39;))).close();
+  if (r.statusCode == 200) ticket = (await r.transform(utf8.decoder).join()).trim();
+} catch (_) {}</code></pre>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Dart SDK 3.0 trở lên (Flutter 3.10+). Đã kiểm thử: Dart VM trên Linux x64; Flutter 3.38 Linux desktop.</li><li>Gói <code>ffi</code> (<code>^2.1.0</code>, tự cài khi <code>dart pub get</code>).</li><li>Thư viện native của Peerova cho nền tảng đích (xem bên dưới).</li></ul>
+<h3 id="bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</h3>
+<pre><code>include/peerova.h                    C header (tham chiếu)
+lib/linux-x86_64/libpeerova.so       thư viện Linux (+ libpeerova.a, và chương trình peerova)
+lib/windows-x86_64/peerova.dll       thư viện Windows (+ peerova.exe)
+bindings/dart/                       gói Dart này</code></pre>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<div class="table-wrap"><table><thead><tr><th>Nền tảng</th><th>File</th><th>Vị trí</th></tr></thead><tbody><tr><td>Linux (Dart CLI)</td><td><code>libpeerova.so</code></td><td>cạnh file chạy / thư mục làm việc, hoặc đặt biến môi trường <code>PEEROVA_LIB=/đường/dẫn/libpeerova.so</code>, hoặc <code>LD_LIBRARY_PATH</code></td></tr><tr><td>Windows (Dart CLI)</td><td><code>peerova.dll</code></td><td>cạnh file <code>.exe</code>, hoặc <code>PEEROVA_LIB</code>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ chế độ VPN của công cụ dòng lệnh <code>peerova</code> mới cần)</td></tr><tr><td>Flutter Linux / Windows / Android / iOS / macOS</td><td></td><td>xem mục <a href="#flutter">Flutter</a></td></tr></tbody></table></div>
+<p>Trong code có thể chỉ định đường dẫn trước lần gọi Peerova đầu tiên: <code>peerovaLibraryPath = &#39;/opt/app/libpeerova.so&#39;;</code></p>
+<p>Thứ tự tìm: <code>peerovaLibraryPath</code> → <code>PEEROVA_LIB</code> → (desktop) thư mục làm việc / thư mục script → (macOS)
+<code>Contents/Frameworks/</code> của app → bộ nạp của hệ thống (<code>DynamicLibrary.open</code>). iOS luôn dùng ký hiệu đã liên kết
+tĩnh vào app (<code>DynamicLibrary.process()</code>).</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<pre><code class="language-yaml"># pubspec.yaml của bạn
+dependencies:
+  peerova:
+    path: ../peerova-sdk/bindings/dart</code></pre>
+<pre><code class="language-sh">dart pub get        # hoặc: flutter pub get</code></pre>
+<h3 id="bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</h3>
+<p>Server:</p>
+<pre><code class="language-dart">import &#39;package:peerova/peerova.dart&#39;;
+
+final srv = PeerovaServer.start({&#39;port&#39;: 47000, &#39;key_file&#39;: &#39;server.key&#39;}); // chặn tối đa ~3 s
+print(&#39;ticket: ${srv.ticket}&#39;);           // pvt_... — nhúng vào game / gửi cho client
+// Mã kết nối 6 ký tự (chỉ khi khởi động với &#39;app&#39; + &#39;share&#39;, xem Cấu hình); có thể là null lúc đầu:
+print(&#39;code: ${srv.roomCode}&#39;);</code></pre>
+<p>Client:</p>
+<pre><code class="language-dart">// ticket &quot;pvt_...&quot; hoặc mã 6 ký tự. Với ticket: trả về ngay; với mã: tra mã trên website trước (chặn chốc lát)
+// key_file: giữ danh tính người chơi giữa các lần chạy (thư mục phải tồn tại)
+final cli = PeerovaClient.connect(ticketOrCode, {&#39;key_file&#39;: &#39;$appData/MyGame/peerova-client.key&#39;});
+switch (cli.pollWait(const Duration(seconds: 20))) {
+  case ConnectedEvent(:final peer):
+    cli.sendText(peer, &#39;xin chào&#39;);                // reliable, kênh 0
+  case ConnectFailedEvent(:final reason):
+    print(&#39;không kết nối được: $reason&#39;);          // &quot;E_TIMEOUT: ...&quot;
+  default:
+}</code></pre>
+<p>Ví dụ chạy được: <code>examples/chat.dart</code> (chat + đồng bộ vị trí, chạy trong terminal) và
+<code>examples/flutter_chat/</code> (widget Flutter):</p>
+<pre><code class="language-sh">cd bindings/dart &amp;&amp; dart pub get
+dart run examples/chat.dart server                   # in ra ticket
+dart run examples/chat.dart client &lt;ticket|mã&gt;       # gõ để chat, /quit để thoát</code></pre>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<pre><code class="language-dart">node.send(peer, bytes, channel: 1, reliable: false);  // unreliable
+node.sendText(peer, &#39;gg&#39;, channel: 0);                // reliable (mặc định)</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (mặc định)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự <strong>trong cùng kênh</strong></td><td>có thể mất hoặc đảo thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> mỗi tin (<code>maxUnreliablePayload</code>); lớn hơn sẽ bị từ chối</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, khối dữ liệu file</td><td>input gameplay, vị trí, trạng thái thời gian thực kiểu voice — tin sau thay thế tin trước</td></tr></tbody></table></div>
+<p>Kênh 0..255. Các kênh khác nhau không chặn nhau: một file lớn trên kênh 5 không làm chậm chat trên kênh 0.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>poll()</code> không chặn, trả về <code>null</code> khi hết sự kiện. <code>pollWait(timeout)</code> chờ tối đa <code>timeout</code> (chặn cả isolate).</p>
+<div class="table-wrap"><table><thead><tr><th>Lớp</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>ConnectedEvent(peer)</code></td><td>server: một client vào; client: đã kết nối tới server</td></tr><tr><td><code>MessageEvent(peer, channel, reliable, data, text)</code></td><td>có tin nhắn; <code>data</code> là <code>Uint8List</code> (bản sao, giữ lại được)</td></tr><tr><td><code>DisconnectedEvent(peer, reason)</code></td><td>kết nối đã đóng</td></tr><tr><td><code>ConnectFailedEvent(reason)</code></td><td>chỉ client: không kết nối được (hết giờ, sai token, server đầy…)</td></tr></tbody></table></div>
+<p>Vòng lặp trong CLI / server (một isolate riêng):</p>
+<pre><code class="language-dart">while (running) {
+  final ev = srv.pollWait(const Duration(milliseconds: 50));
+  if (ev case MessageEvent(:final peer, :final text)) print(&#39;$peer: $text&#39;);
+}</code></pre>
+<p>Vòng lặp trên event loop (Flutter, hoặc CLI dùng <code>async</code>): xả hết sự kiện mỗi tick:</p>
+<pre><code class="language-dart">final timer = Timer.periodic(const Duration(milliseconds: 16), (_) {
+  PeerovaEvent? ev;
+  while ((ev = node.poll()) != null) handle(ev!);
+});</code></pre>
+<h3 id="flutter">Flutter</h3>
+<p><strong>Vòng lặp.</strong> <code>PeerovaClient.connect</code> với ticket trả về ngay (với mã kết nối thì chặn chốc lát để tra mã); <code>PeerovaServer.start</code> chặn tối đa ~3 s (hiện spinner trước).
+Sau đó gọi <code>poll()</code> (không chặn) từ <code>Timer.periodic</code> trên isolate UI như trên — đây là cách đã kiểm thử. Không
+gọi <code>pollWait</code> trên isolate UI. Nếu cần tải nặng: tạo một <code>Isolate</code> sở hữu node, lặp <code>pollWait(50 ms)</code> và gửi sự
+kiện về UI qua <code>SendPort</code> (node native an toàn đa luồng).</p>
+<p><strong>Đóng gói thư viện</strong> (tên file phải giữ nguyên):</p>
+<div class="table-wrap"><table><thead><tr><th>Nền tảng</th><th>Cách làm</th></tr></thead><tbody><tr><td>Linux</td><td>Thêm vào cuối <code>linux/CMakeLists.txt</code>:<br><code>install(FILES &quot;${CMAKE_CURRENT_SOURCE_DIR}/libs/libpeerova.so&quot; DESTINATION &quot;${INSTALL_BUNDLE_LIB_DIR}&quot; COMPONENT Runtime)</code><br>File sẽ nằm ở <code>build/linux/x64/&lt;mode&gt;/bundle/lib/</code>, cách tìm mặc định nạp được (đã kiểm thử).</td></tr><tr><td>Windows</td><td>Thêm vào <code>windows/CMakeLists.txt</code>:<br><code>install(FILES &quot;${CMAKE_CURRENT_SOURCE_DIR}/libs/peerova.dll&quot; DESTINATION &quot;${INSTALL_BUNDLE_LIB_DIR}&quot; COMPONENT Runtime)</code><br>→ <code>peerova.dll</code> nằm cạnh <code>.exe</code> của app.</td></tr><tr><td>Android</td><td>Liên hệ Peerova để nhận bản Android. Đặt <code>android/app/src/main/jniLibs/&lt;abi&gt;/libpeerova.so</code> (<code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>); thêm <code>&lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;/&gt;</code> vào <code>AndroidManifest.xml</code>.</td></tr><tr><td>iOS</td><td>Liên hệ Peerova để nhận bản iOS (<code>libpeerova.a</code>, liên kết tĩnh). Thêm vào Runner (<em>Frameworks, Libraries</em>), và đặt <code>OTHER_LDFLAGS = -force_load $(PROJECT_DIR)/libpeerova.a</code> để ký hiệu không bị loại bỏ (Dart tìm chúng lúc chạy qua <code>DynamicLibrary.process()</code>).</td></tr><tr><td>macOS</td><td>Liên hệ Peerova để nhận bản macOS (<code>libpeerova.dylib</code>). Xcode → Runner → <em>Build Phases</em> → <em>Copy Files</em> (Destination: Frameworks) → app có <code>Contents/Frameworks/libpeerova.dylib</code> (binding tự tìm ở đó). Bật entitlement <code>com.apple.security.network.client</code> và <code>com.apple.security.network.server</code>.</td></tr></tbody></table></div>
+<p>Ví dụ: <code>examples/flutter_chat/lib/main.dart</code> + <code>examples/flutter_chat/pubspec.yaml</code>. Tạo project bằng
+<code>flutter create my_chat</code>, chép <code>main.dart</code>, thêm dependency <code>peerova</code>, thêm dòng <code>install(...)</code> ở trên, rồi <code>flutter run</code>.</p>
+<p><code>key_file</code> của server/client phải nằm ở thư mục ghi được — trong app thật dùng thư mục dữ liệu ứng dụng
+(ví dụ <code>getApplicationSupportDirectory()</code> của gói <code>path_provider</code>), không dùng thư mục làm việc.</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Dành cho app/game desktop (Dart CLI, Flutter Windows/Linux/macOS) đã có code socket TCP/UDP và không muốn đổi sang SDK:
+phát hành <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) kèm app; app tự chạy <code>peerova client</code>, chờ cổng local mở,
+rồi code socket cũ kết nối <code>127.0.0.1:8888</code>. Máy chủ chạy <code>peerova server --expose tcp:8888</code>
+(<a href="/developers#3-game-có-sẵn-không-sửa-code">hướng dẫn §3</a>). Chi tiết và các dòng log:
+<a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>.</p>
+<pre><code class="language-dart">// peerova_tunnel.dart — chỉ desktop (Dart CLI, Flutter Windows/Linux/macOS).
+// Chạy chương trình `peerova` đi kèm và chờ tới khi cổng local mở.
+import &#39;dart:async&#39;;
+import &#39;dart:convert&#39;;
+import &#39;dart:io&#39;;
+
+class PeerovaTunnel {
+  PeerovaTunnel._(this.process);
+  final Process process;
+
+  /// Hoàn thành khi `peerova` thoát (mất kết nối, bị kill...).
+  Future&lt;int&gt; get exitCode =&gt; process.exitCode;
+
+  /// Trả về tunnel khi cổng forward đã mở trên 127.0.0.1, hoặc null nếu lỗi / hết giờ.
+  static Future&lt;PeerovaTunnel?&gt; start(String exe, String ticket, String forward, String keyFile,
+      {Duration timeout = const Duration(seconds: 30), void Function(String)? onLog}) async {
+    await File(keyFile).parent.create(recursive: true);          // thư mục chứa key phải tồn tại
+    final p = await Process.start(
+        exe, [&#39;client&#39;, ticket, &#39;--forward&#39;, forward, &#39;--key&#39;, keyFile]);
+    p.stdin.close();
+    final ready = Completer&lt;bool&gt;();
+    void onLine(String line) {
+      (onLog ?? print)(line);
+      // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = đã kết nối và cổng local đã mở
+      if (line.contains(&#39;server port&#39;) &amp;&amp; !ready.isCompleted) ready.complete(true);
+    }
+    for (final s in [p.stdout, p.stderr]) {                       // đọc hết cả hai pipe, UTF-8, từng dòng
+      s.transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .listen(onLine);
+    }
+    p.exitCode.then((_) { if (!ready.isCompleted) ready.complete(false); });   // thoát trước = thất bại
+    final ok = await ready.future.timeout(timeout, onTimeout: () =&gt; false);
+    if (!ok) { p.kill(); return null; }
+    return PeerovaTunnel._(p);
+  }
+
+  /// Dừng `peerova`. Gọi khi game thoát.
+  void stop() =&gt; process.kill();
+}</code></pre>
+<pre><code class="language-dart">final dir = File(Platform.resolvedExecutable).parent.path;
+final exe = &#39;$dir${Platform.pathSeparator}${Platform.isWindows ? &#39;peerova.exe&#39; : &#39;peerova&#39;}&#39;;
+final appData = Platform.environment[&#39;APPDATA&#39;] ?? &#39;${Platform.environment[&#39;HOME&#39;]}/.local/share&#39;;
+final key = &#39;$appData/MyGame/peerova-client.key&#39;;
+
+final tunnel = await PeerovaTunnel.start(exe, ticket, &#39;tcp:8888&#39;, key);
+if (tunnel != null) {
+  await connectToGameServer(&#39;127.0.0.1&#39;, 8888);   // code socket có sẵn, không đổi
+  tunnel.exitCode.then((_) =&gt; showError(&#39;Mất kết nối&#39;));
+} else {
+  showError(&#39;Không kết nối được máy chủ&#39;);
+}
+// khi thoát game: tunnel?.stop();</code></pre>
+<ul><li>Đã kiểm thử trên Linux (Dart VM): đúng ticket → sẵn sàng rồi HTTP qua <code>127.0.0.1</code> chạy được; ticket sai → process thoát
+với dòng <code>lỗi: ...</code> trên stderr và hàm trả về <code>null</code>.</li><li><strong>Windows:</strong> <code>Process.start</code> của Dart không có tuỳ chọn ẩn cửa sổ console. App Flutter Windows là app GUI; việc chạy
+<code>peerova.exe</code> (chương trình console) từ đó có làm hiện cửa sổ console hay không thì <strong>chúng tôi chưa kiểm chứng</strong> — hãy thử
+bằng bản build release trên máy Windows. Nếu cửa sổ hiện ra, dùng SDK Dart ở trên (không cần process con) cho cách chắc chắn nhất.
+Từ Dart CLI chạy trong console, <code>peerova.exe</code> dùng chung console đó.</li><li><strong>Thoát app:</strong> Dart không tự kill process con khi app thoát. Gọi <code>tunnel.stop()</code> trong đường tắt app của bạn (Flutter:
+<code>AppLifecycleListener(onExitRequested: ...)</code>; CLI: <code>ProcessSignal.sigint.watch()</code>).</li><li>Linux/macOS: file <code>peerova</code> phải có quyền chạy (<code>chmod +x</code>); macOS: ký (codesign) cùng app.</li><li>Nhiều <code>--forward</code> → chờ đủ số dòng <code>server port</code>. Muốn tránh đụng cổng: <code>tcp:38888=8888</code>.</li><li><strong>Android / iOS không chạy được process con</strong> → dùng SDK Dart.</li><li><code>peerova stdio</code> <strong>không</strong> dùng được cho cách này: nó không mở cổng local, mà trao đổi message SDK dạng JSON lines
+(xem <a href="/developers/stdio">stdio</a>). Trong Dart cứ dùng thẳng SDK FFI ở trên.</li></ul>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node.disconnect(peer)</code> đóng một kết nối (sau đó có <code>DisconnectedEvent</code>).</li><li><code>node.close()</code> ngắt mọi kết nối và giải phóng node; gọi nhiều lần không sao. Một <code>NativeFinalizer</code> sẽ giải phóng
+node bị quên, nhưng chỉ khi GC chạy — hãy tự gọi <code>close()</code>.</li><li><strong>Không bao giờ</strong> <code>close()</code> khi một isolate khác đang <code>poll</code>/<code>pollWait</code>/<code>send</code> trên node đó: dừng vòng lặp
+(<code>timer.cancel()</code>) trước rồi mới <code>close()</code>.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li><code>PeerovaException(message)</code>: lỗi từ thư viện native (cấu hình sai, cổng đang dùng, ticket hỏng, peer không tồn
+tại, mã kết nối không tồn tại / phòng đã đóng, gói unreliable &gt; 1180 byte…). <code>message</code> lấy từ <code>peerova_last_error</code>
+và bắt đầu bằng tên mã lỗi ổn định, ví dụ <code>&quot;E_TOO_LARGE: ...&quot;</code>.</li><li><code>ConnectFailedEvent.reason</code> và <code>DisconnectedEvent.reason</code> cũng bắt đầu bằng tên mã (<code>&quot;E_TIMEOUT: ...&quot;</code>, <code>&quot;E_ACCESS_DENIED: ...&quot;</code>).
+Xử lý theo loại lỗi bằng tiền tố, không phân tích phần còn lại:</li></ul>
+<pre><code class="language-dart">try {
+  cli = PeerovaClient.connect(code);
+} on PeerovaException catch (e) {
+  if (e.message.startsWith(&#39;E_CODE_NOT_FOUND&#39;)) showError(&#39;Phòng không tồn tại hoặc đã đóng&#39;);
+}
+// ...
+if (ev case ConnectFailedEvent(:final reason) when reason.startsWith(&#39;E_CCU_LIMIT&#39;)) showError(&#39;Máy chủ đầy&#39;);</code></pre>
+<p>Danh sách mã (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>,
+<code>E_LICENSE</code>, <code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#mã-lỗi">hướng dẫn — Mã lỗi</a>.</p>
+<ul><li><code>StateError</code>: dùng node đã <code>close()</code>. <code>RangeError</code>: kênh ngoài 0..255. <code>ArgumentError</code>: ticket rỗng, hoặc
+không tìm thấy thư viện native (<code>Failed to load dynamic library</code>).</li><li>Lỗi mạng của client đến dưới dạng <code>ConnectFailedEvent</code>, không phải exception.</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Server — <code>PeerovaServer.start({...})</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng UDP; <code>0</code> = ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server; cùng key ⇒ cùng ticket. <strong>Bí mật</strong></td></tr><tr><td><code>license</code></td><td>—</td><td>khoá <code>PVA-...</code>; không có ⇒ chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>giới hạn số client đồng thời</td></tr><tr><td><code>token</code></td><td>—</td><td>mật khẩu chung client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>tự mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã dự án trên website Peerova (cần cho mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;: &quot;...&quot;, &quot;public&quot;: true, &quot;max&quot;: 16, &quot;mode&quot;: &quot;...&quot;, &quot;region&quot;: &quot;VN&quot;}</code> — đăng phòng và nhận mã 6 ký tự; <code>public</code> = hiện trong danh sách phòng công khai</td></tr></tbody></table></div>
+<p>Client — <code>PeerovaClient.connect(ticketOrCode, {...})</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>phải khớp server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>thời gian tối đa trước <code>ConnectFailedEvent</code></td></tr><tr><td><code>key_file</code></td><td>— (key ngẫu nhiên mỗi lần chạy)</td><td>file danh tính người chơi; tạo mới nếu chưa có (<strong>thư mục phải tồn tại</strong>). Lưu trong thư mục dữ liệu ứng dụng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Giữ file này thì máy chủ thấy người chơi ở cùng một địa chỉ ổn định; cấm theo địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này</td></tr></tbody></table></div>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Máy chủ dedicated thường chạy công cụ dòng lệnh <code>peerova server</code> (nhiều <code>--expose</code>, tách process cho Remote Desktop và game,
+mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>, <code>--hide-ip</code>, chế độ VPN): xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, không commit vào git.</li><li>Ticket không phải bí mật: nhúng vào app hoặc gửi cho client thoải mái. <code>token</code> và <code>license</code> là bí mật — <strong>không nhúng
+license vào bản app phát hành</strong>.</li><li>Mọi dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh trong SDK) để chẩn đoán mạng.</li><li><code>Failed to load dynamic library &#39;libpeerova.so&#39;</code>: kiểm tra vị trí file, hoặc đặt <code>PEEROVA_LIB</code> / <code>peerovaLibraryPath</code>.</li><li><code>ConnectFailedEvent</code> với <code>E_TIMEOUT</code>: server chưa chạy, sai ticket/mã, hoặc tường lửa; tăng <code>timeout_ms</code>, chạy <code>peerova doctor</code> ở cả hai đầu.</li><li>Client thứ 4 bị từ chối (<code>E_CCU_LIMIT</code>): server đang ở chế độ dev (tối đa 3 client) — thêm <code>license</code>.</li><li><code>PeerovaException</code> <code>E_TOO_LARGE</code> khi gửi unreliable: gói &gt; 1180 byte — chia nhỏ hoặc dùng reliable.</li><li><code>E_IO</code>: thư mục chứa <code>key_file</code> không tồn tại hoặc không ghi được.</li><li>Server không khởi động khi bật <code>hide_ip</code>: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).</li><li>Thêm: <a href="/developers#15-khắc-phục-sự-cố">hướng dẫn §15</a>.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở.</li><li><strong>Flutter mobile chạy <code>peerova client</code> được không?</strong> Không — Android/iOS không chạy được process con. Dùng SDK Dart.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không; mở port chỉ giúp kết nối trực tiếp nhanh hơn.</li><li>Thêm: <a href="/developers#16-faq">hướng dẫn §16</a>.</li></ul>
+<h3 id="kiểm-thử">Kiểm thử</h3>
+<pre><code class="language-sh">cd bindings/dart &amp;&amp; dart pub get &amp;&amp; dart run test/peerova_test.dart</code></pre></div>
+<div lang="en"><p><code>dart:ffi</code> binding (<code>lib/peerova.dart</code>) for the Peerova library: peer-to-peer connections, end-to-end
+encryption, reliable and unreliable delivery on 256 channels. Runs in the Dart VM (CLI tools, servers) and in Flutter
+(Android, iOS, macOS, Windows, Linux). Connections are automatic: direct first, with the <strong>automatic encrypted route</strong>
+(still end-to-end encrypted) when networks block direct connections.</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>New game/app, or host-in-game</strong> (scenarios 3/4 of the guide): use this Dart SDK — every Flutter platform, Android/iOS included.</li><li><strong>Existing game with TCP/UDP socket code, players must not run anything</strong> (scenario 2): the desktop app starts <code>peerova client</code>
+itself — see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a> (desktop only; mobile can&#39;t spawn processes → use the SDK).</li><li>Full comparison: <a href="/developers#1-choosing-an-integration">guide §1</a>.</li></ul>
+<p><strong>Players never type anything:</strong> embed the <code>pvt_...</code> ticket in the app, or fetch the latest ticket from your own URL at startup
+(falling back to the embedded one). 6-character codes are only for inviting friends to player-hosted rooms. Details:
+<a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<pre><code class="language-dart">var ticket = embeddedTicket;                       // ticket embedded in the build
+try {
+  final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+  final r = await (await c.getUrl(Uri.parse(&#39;https://mygame.example.com/peerova-ticket.txt&#39;))).close();
+  if (r.statusCode == 200) ticket = (await r.transform(utf8.decoder).join()).trim();
+} catch (_) {}</code></pre>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Dart SDK 3.0 or newer (Flutter 3.10+). Tested: Dart VM on Linux x64; Flutter 3.38 Linux desktop.</li><li>Package <code>ffi</code> (<code>^2.1.0</code>, installed by <code>dart pub get</code>).</li><li>The Peerova native library for the target platform (see below).</li></ul>
+<h3 id="sdk-contents">SDK contents</h3>
+<pre><code>include/peerova.h                    C header (reference)
+lib/linux-x86_64/libpeerova.so       Linux library (+ libpeerova.a, and the peerova program)
+lib/windows-x86_64/peerova.dll       Windows library (+ peerova.exe)
+bindings/dart/                       this Dart package</code></pre>
+<h3 id="where-to-put-the-native-library">Where to put the native library</h3>
+<div class="table-wrap"><table><thead><tr><th>Platform</th><th>File</th><th>Location</th></tr></thead><tbody><tr><td>Linux (Dart CLI)</td><td><code>libpeerova.so</code></td><td>next to the executable / working directory, or set <code>PEEROVA_LIB=/path/to/libpeerova.so</code>, or <code>LD_LIBRARY_PATH</code></td></tr><tr><td>Windows (Dart CLI)</td><td><code>peerova.dll</code></td><td>next to the <code>.exe</code>, or <code>PEEROVA_LIB</code>. <code>wintun.dll</code> is <strong>not</strong> needed (only the VPN mode of the <code>peerova</code> command-line tool uses it)</td></tr><tr><td>Flutter Linux / Windows / Android / iOS / macOS</td><td></td><td>see <a href="#flutter-1">Flutter</a></td></tr></tbody></table></div>
+<p>You can also set the path in code before the first Peerova call: <code>peerovaLibraryPath = &#39;/opt/app/libpeerova.so&#39;;</code></p>
+<p>Lookup order: <code>peerovaLibraryPath</code> → <code>PEEROVA_LIB</code> → (desktop) working directory / script directory → (macOS) the
+app&#39;s <code>Contents/Frameworks/</code> → the platform loader (<code>DynamicLibrary.open</code>). iOS always uses the symbols statically
+linked into the app (<code>DynamicLibrary.process()</code>).</p>
+<h3 id="install">Install</h3>
+<pre><code class="language-yaml"># your pubspec.yaml
+dependencies:
+  peerova:
+    path: ../peerova-sdk/bindings/dart</code></pre>
+<pre><code class="language-sh">dart pub get        # or: flutter pub get</code></pre>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-dart">import &#39;package:peerova/peerova.dart&#39;;
+
+final srv = PeerovaServer.start({&#39;port&#39;: 47000, &#39;key_file&#39;: &#39;server.key&#39;}); // blocks up to ~3 s
+print(&#39;ticket: ${srv.ticket}&#39;);           // pvt_... — embed it in the game / give it to clients
+// 6-character connect code (only when started with &#39;app&#39; + &#39;share&#39;, see Configuration); may be null at first:
+print(&#39;code: ${srv.roomCode}&#39;);</code></pre>
+<p>Client:</p>
+<pre><code class="language-dart">// &quot;pvt_...&quot; ticket or 6-char code. Ticket: returns immediately; code: looked up on the website first (blocks briefly)
+// key_file: keeps the player&#39;s identity across runs (the folder must exist)
+final cli = PeerovaClient.connect(ticketOrCode, {&#39;key_file&#39;: &#39;$appData/MyGame/peerova-client.key&#39;});
+switch (cli.pollWait(const Duration(seconds: 20))) {
+  case ConnectedEvent(:final peer):
+    cli.sendText(peer, &#39;hello&#39;);                   // reliable, channel 0
+  case ConnectFailedEvent(:final reason):
+    print(&#39;could not connect: $reason&#39;);           // &quot;E_TIMEOUT: ...&quot;
+  default:
+}</code></pre>
+<p>Runnable examples: <code>examples/chat.dart</code> (chat + position sync in a terminal) and <code>examples/flutter_chat/</code>
+(a Flutter widget):</p>
+<pre><code class="language-sh">cd bindings/dart &amp;&amp; dart pub get
+dart run examples/chat.dart server                    # prints the ticket
+dart run examples/chat.dart client &lt;ticket|code&gt;      # type to chat, /quit to leave</code></pre>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<pre><code class="language-dart">node.send(peer, bytes, channel: 1, reliable: false);  // unreliable
+node.sendText(peer, &#39;gg&#39;, channel: 0);                // reliable (default)</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (default)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order <strong>within the channel</strong></td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> per message (<code>maxUnreliablePayload</code>); larger sends are rejected</td></tr><tr><td>Use for</td><td>chat, inventory, RPCs, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state — each update supersedes the previous one</td></tr></tbody></table></div>
+<p>Channels are 0..255. Different channels don&#39;t block each other: a large file on channel 5 does not delay chat on
+channel 0.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>poll()</code> never blocks and returns <code>null</code> when no event is pending. <code>pollWait(timeout)</code> waits up to <code>timeout</code>
+(blocking the whole isolate).</p>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ConnectedEvent(peer)</code></td><td>server: a client joined; client: connected to the server</td></tr><tr><td><code>MessageEvent(peer, channel, reliable, data, text)</code></td><td>a message; <code>data</code> is a <code>Uint8List</code> copy, safe to keep</td></tr><tr><td><code>DisconnectedEvent(peer, reason)</code></td><td>the connection closed</td></tr><tr><td><code>ConnectFailedEvent(reason)</code></td><td>client only: could not connect (timeout, wrong token, server full, ...)</td></tr></tbody></table></div>
+<p>Loop in a CLI tool / server (its own isolate):</p>
+<pre><code class="language-dart">while (running) {
+  final ev = srv.pollWait(const Duration(milliseconds: 50));
+  if (ev case MessageEvent(:final peer, :final text)) print(&#39;$peer: $text&#39;);
+}</code></pre>
+<p>Loop on the event loop (Flutter, or an <code>async</code> CLI): drain all pending events every tick:</p>
+<pre><code class="language-dart">final timer = Timer.periodic(const Duration(milliseconds: 16), (_) {
+  PeerovaEvent? ev;
+  while ((ev = node.poll()) != null) handle(ev!);
+});</code></pre>
+<h3 id="flutter-1">Flutter</h3>
+<p><strong>Loop.</strong> <code>PeerovaClient.connect</code> with a ticket returns immediately (with a connect code it blocks briefly for the lookup); <code>PeerovaServer.start</code> blocks up to ~3 s (show a spinner
+first). Then call the non-blocking <code>poll()</code> from <code>Timer.periodic</code> on the UI isolate as above — this is the tested
+setup. Never call <code>pollWait</code> on the UI isolate. For heavy traffic, spawn an <code>Isolate</code> that owns the node, loops
+<code>pollWait(50 ms)</code> and forwards events to the UI through a <code>SendPort</code> (native nodes are thread-safe).</p>
+<p><strong>Bundling the library</strong> (keep the file name unchanged):</p>
+<div class="table-wrap"><table><thead><tr><th>Platform</th><th>How</th></tr></thead><tbody><tr><td>Linux</td><td>Append to <code>linux/CMakeLists.txt</code>:<br><code>install(FILES &quot;${CMAKE_CURRENT_SOURCE_DIR}/libs/libpeerova.so&quot; DESTINATION &quot;${INSTALL_BUNDLE_LIB_DIR}&quot; COMPONENT Runtime)</code><br>The file lands in <code>build/linux/x64/&lt;mode&gt;/bundle/lib/</code> and the default lookup loads it (tested).</td></tr><tr><td>Windows</td><td>Append to <code>windows/CMakeLists.txt</code>:<br><code>install(FILES &quot;${CMAKE_CURRENT_SOURCE_DIR}/libs/peerova.dll&quot; DESTINATION &quot;${INSTALL_BUNDLE_LIB_DIR}&quot; COMPONENT Runtime)</code><br>→ <code>peerova.dll</code> ends up next to the app&#39;s <code>.exe</code>.</td></tr><tr><td>Android</td><td>Contact Peerova for Android builds. Put <code>android/app/src/main/jniLibs/&lt;abi&gt;/libpeerova.so</code> (<code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>); add <code>&lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;/&gt;</code> to <code>AndroidManifest.xml</code>.</td></tr><tr><td>iOS</td><td>Contact Peerova for iOS builds (<code>libpeerova.a</code>, static). Add it to Runner (<em>Frameworks, Libraries</em>) and set <code>OTHER_LDFLAGS = -force_load $(PROJECT_DIR)/libpeerova.a</code> so the symbols are not stripped (Dart looks them up at runtime via <code>DynamicLibrary.process()</code>).</td></tr><tr><td>macOS</td><td>Contact Peerova for macOS builds (<code>libpeerova.dylib</code>). Xcode → Runner → <em>Build Phases</em> → <em>Copy Files</em> (Destination: Frameworks) → the app contains <code>Contents/Frameworks/libpeerova.dylib</code> (the binding looks there). Enable the <code>com.apple.security.network.client</code> and <code>com.apple.security.network.server</code> entitlements.</td></tr></tbody></table></div>
+<p>Example: <code>examples/flutter_chat/lib/main.dart</code> + <code>examples/flutter_chat/pubspec.yaml</code>. Create a project with
+<code>flutter create my_chat</code>, copy <code>main.dart</code>, add the <code>peerova</code> dependency and the <code>install(...)</code> line above, then
+<code>flutter run</code>.</p>
+<p>Server and client <code>key_file</code>s must be in a writable folder — in a real app use the app-data folder
+(e.g. <code>getApplicationSupportDirectory()</code> from the <code>path_provider</code> package), not the working directory.</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>For desktop apps/games (Dart CLI, Flutter Windows/Linux/macOS) that already have TCP/UDP socket code and don&#39;t want to move to
+the SDK: ship <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) with the app; the app starts <code>peerova client</code>, waits for the
+local port to open, then the existing socket code connects to <code>127.0.0.1:8888</code>. The server runs <code>peerova server --expose tcp:8888</code>
+(<a href="/developers#3-existing-game-no-code-change">guide §3</a>). Details and the log lines:
+<a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>.</p>
+<pre><code class="language-dart">// peerova_tunnel.dart — desktop only (Dart CLI, Flutter Windows/Linux/macOS).
+// Runs the bundled `peerova` CLI and waits until the local port is open.
+import &#39;dart:async&#39;;
+import &#39;dart:convert&#39;;
+import &#39;dart:io&#39;;
+
+class PeerovaTunnel {
+  PeerovaTunnel._(this.process);
+  final Process process;
+
+  /// Completes when `peerova` exits (connection lost, killed, ...).
+  Future&lt;int&gt; get exitCode =&gt; process.exitCode;
+
+  /// Returns the tunnel once the forwarded port is open on 127.0.0.1, or null on failure/timeout.
+  static Future&lt;PeerovaTunnel?&gt; start(String exe, String ticket, String forward, String keyFile,
+      {Duration timeout = const Duration(seconds: 30), void Function(String)? onLog}) async {
+    await File(keyFile).parent.create(recursive: true);          // the key folder must exist
+    final p = await Process.start(
+        exe, [&#39;client&#39;, ticket, &#39;--forward&#39;, forward, &#39;--key&#39;, keyFile]);
+    p.stdin.close();
+    final ready = Completer&lt;bool&gt;();
+    void onLine(String line) {
+      (onLog ?? print)(line);
+      // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+      if (line.contains(&#39;server port&#39;) &amp;&amp; !ready.isCompleted) ready.complete(true);
+    }
+    for (final s in [p.stdout, p.stderr]) {                       // drain both pipes, UTF-8, line by line
+      s.transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .listen(onLine);
+    }
+    p.exitCode.then((_) { if (!ready.isCompleted) ready.complete(false); });   // exited first = failure
+    final ok = await ready.future.timeout(timeout, onTimeout: () =&gt; false);
+    if (!ok) { p.kill(); return null; }
+    return PeerovaTunnel._(p);
+  }
+
+  /// Stops `peerova`. Call it when the game exits.
+  void stop() =&gt; process.kill();
+}</code></pre>
+<pre><code class="language-dart">final dir = File(Platform.resolvedExecutable).parent.path;
+final exe = &#39;$dir${Platform.pathSeparator}${Platform.isWindows ? &#39;peerova.exe&#39; : &#39;peerova&#39;}&#39;;
+final appData = Platform.environment[&#39;APPDATA&#39;] ?? &#39;${Platform.environment[&#39;HOME&#39;]}/.local/share&#39;;
+final key = &#39;$appData/MyGame/peerova-client.key&#39;;
+
+final tunnel = await PeerovaTunnel.start(exe, ticket, &#39;tcp:8888&#39;, key);
+if (tunnel != null) {
+  await connectToGameServer(&#39;127.0.0.1&#39;, 8888);   // your existing socket code, unchanged
+  tunnel.exitCode.then((_) =&gt; showError(&#39;Disconnected&#39;));
+} else {
+  showError(&#39;Could not reach the server&#39;);
+}
+// on game exit: tunnel?.stop();</code></pre>
+<ul><li>Tested on Linux (Dart VM): with a valid ticket it becomes ready and HTTP through <code>127.0.0.1</code> works; with a bad ticket the
+process exits with a <code>lỗi: ...</code> line on stderr and the function returns <code>null</code>.</li><li><strong>Windows:</strong> Dart&#39;s <code>Process.start</code> has no option to hide a console window. A Flutter Windows app is a GUI app; whether starting
+<code>peerova.exe</code> (a console program) from it shows a console window <strong>has not been verified by us</strong> — try it with a release build
+on a Windows machine. If a window appears, use the Dart SDK above instead (no child process) — the most robust option.
+From a Dart CLI running in a console, <code>peerova.exe</code> shares that console.</li><li><strong>App exit:</strong> Dart does not kill child processes when the app exits. Call <code>tunnel.stop()</code> from your shutdown path (Flutter:
+<code>AppLifecycleListener(onExitRequested: ...)</code>; CLI: <code>ProcessSignal.sigint.watch()</code>).</li><li>Linux/macOS: the <code>peerova</code> file must be executable (<code>chmod +x</code>); macOS: codesign it with the app.</li><li>With several <code>--forward</code> options, wait for that many <code>server port</code> lines. To avoid port clashes: <code>tcp:38888=8888</code>.</li><li><strong>Android / iOS can&#39;t spawn child processes</strong> → use the Dart SDK.</li><li><code>peerova stdio</code> does <strong>not</strong> fit this pattern: it opens no local port; it exchanges SDK messages as JSON lines
+(see <a href="/developers/stdio">stdio</a>). In Dart, just use the FFI SDK above.</li></ul>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node.disconnect(peer)</code> closes one connection (a <code>DisconnectedEvent</code> follows).</li><li><code>node.close()</code> drops all connections and frees the node; calling it twice is fine. A <code>NativeFinalizer</code> frees
+forgotten nodes, but only when the GC runs — call <code>close()</code> yourself.</li><li><strong>Never</strong> <code>close()</code> while another isolate is inside <code>poll</code>/<code>pollWait</code>/<code>send</code> on that node: stop the loop
+(<code>timer.cancel()</code>) first, then <code>close()</code>.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li><code>PeerovaException(message)</code>: a native failure (bad config, port in use, malformed ticket, unknown peer,
+unknown or closed connect code, unreliable payload &gt; 1180 bytes, ...). <code>message</code> comes from <code>peerova_last_error</code>
+and starts with a stable error-code name, e.g. <code>&quot;E_TOO_LARGE: ...&quot;</code>.</li><li><code>ConnectFailedEvent.reason</code> and <code>DisconnectedEvent.reason</code> also start with the code name (<code>&quot;E_TIMEOUT: ...&quot;</code>, <code>&quot;E_ACCESS_DENIED: ...&quot;</code>).
+Branch on the prefix; don&#39;t parse the rest:</li></ul>
+<pre><code class="language-dart">try {
+  cli = PeerovaClient.connect(code);
+} on PeerovaException catch (e) {
+  if (e.message.startsWith(&#39;E_CODE_NOT_FOUND&#39;)) showError(&#39;That room does not exist or has closed&#39;);
+}
+// ...
+if (ev case ConnectFailedEvent(:final reason) when reason.startsWith(&#39;E_CCU_LIMIT&#39;)) showError(&#39;Server is full&#39;);</code></pre>
+<p>Code list (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>,
+<code>E_LICENSE</code>, <code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#error-codes">guide — Error codes</a>.</p>
+<ul><li><code>StateError</code>: using a closed node. <code>RangeError</code>: channel outside 0..255. <code>ArgumentError</code>: empty ticket, or the
+native library could not be loaded (<code>Failed to load dynamic library</code>).</li><li>Client network failures arrive as <code>ConnectFailedEvent</code>, not as exceptions.</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p>Server — <code>PeerovaServer.start({...})</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>UDP port; <code>0</code> = random</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file; same key ⇒ same ticket. <strong>Secret</strong></td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key; without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>cap on concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>open the port on the router automatically</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;: &quot;...&quot;, &quot;public&quot;: true, &quot;max&quot;: 16, &quot;mode&quot;: &quot;...&quot;, &quot;region&quot;: &quot;VN&quot;}</code> — list the room and get a 6-char code; <code>public</code> = shown in the public room list</td></tr></tbody></table></div>
+<p>Client — <code>PeerovaClient.connect(ticketOrCode, {...})</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>must match the server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>max time before <code>ConnectFailedEvent</code></td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>the player&#39;s identity file; created if missing (<strong>the folder must exist</strong>). Store it in the user&#39;s app-data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Keeping it lets the server see the player at the same stable address; banning by address works per player only while they keep that file</td></tr></tbody></table></div>
+<h3 id="game-servers">Game servers</h3>
+<p>Dedicated servers usually run the <code>peerova server</code> command-line tool (several <code>--expose</code>, separate processes for Remote Desktop and
+the game, a <code>127.a.b.c</code> address per player + <code>--banned</code>, <code>--hide-ip</code>, VPN mode): see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate the server. Keep it secret, don&#39;t commit it.</li><li>The ticket is not a secret: embed it in the app or share it with clients. <code>token</code> and <code>license</code> are secrets — <strong>never embed
+the license in a shipped app</strong>.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the SDK&#39;s command-line tool) for a network diagnosis.</li><li><code>Failed to load dynamic library &#39;libpeerova.so&#39;</code>: check the file location, or set <code>PEEROVA_LIB</code> / <code>peerovaLibraryPath</code>.</li><li><code>ConnectFailedEvent</code> with <code>E_TIMEOUT</code>: server not running, wrong ticket/code, or a firewall; raise <code>timeout_ms</code>,
+run <code>peerova doctor</code> on both ends.</li><li>A 4th client is refused (<code>E_CCU_LIMIT</code>): the server runs in dev mode (max 3 clients) — add a <code>license</code>.</li><li><code>PeerovaException</code> <code>E_TOO_LARGE</code> on an unreliable send: payload &gt; 1180 bytes — split it or send reliably.</li><li><code>E_IO</code>: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li>The server won&#39;t start with <code>hide_ip</code>: your plan doesn&#39;t include hiding the IP (needs Pro/Studio/Enterprise or the trial).</li><li>More: <a href="/developers#15-troubleshooting">guide §15</a>.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends to player-hosted rooms.</li><li><strong>Can Flutter mobile run <code>peerova client</code>?</strong> No — Android/iOS can&#39;t spawn child processes. Use the Dart SDK.</li><li><strong>Do I need port forwarding / a static IP?</strong> No; an open port only makes direct connections faster.</li><li>More: <a href="/developers#16-faq-1">guide §16</a>.</li></ul>
+<h3 id="tests">Tests</h3>
+<pre><code class="language-sh">cd bindings/dart &amp;&amp; dart pub get &amp;&amp; dart run test/peerova_test.dart</code></pre></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

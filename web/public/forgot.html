@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Forgot password — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quên mật khẩu — Peerova</title>
+<meta name="description" content="Reset your Peerova password">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Forgot password — Peerova">
+<meta property="og:description" content="Reset your Peerova password">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/forgot.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand-slot"></div>
+    <h1><span lang="vi">Quên mật khẩu</span><span lang="en">Forgot password</span></h1>
+    <p class="text-2 small"><span lang="vi">Nhập email tài khoản. Nếu email tồn tại, chúng tôi gửi link đặt lại mật khẩu (hiệu lực 30 phút, dùng một lần).</span><span lang="en">Enter your account email. If it exists, we send a reset link (valid 30 minutes, single use).</span></p>
+    <form id="forgot-form" novalidate>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="form-msg" id="form-msg" role="alert"></div>
+      <button class="btn btn-primary btn-lg" type="submit" id="submit"><span lang="vi">Gửi link đặt lại</span><span lang="en">Send reset link</span></button>
+    </form>
+    <p class="small muted"><a href="/login"><span lang="vi">← Quay lại đăng nhập</span><span lang="en">← Back to log in</span></a></p>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

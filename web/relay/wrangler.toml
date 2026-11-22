@@ -1,0 +1,14 @@
+# Peerova relay Worker (Durable Objects). Separate from the website on purpose:
+# relay load or quota can never take the site, licensing or direct P2P down.
+#   cd web/relay && npx wrangler deploy
+name = "peerova-relay"
+main = "relay.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayRoom"]   # SQLite-backed: available on the Workers Free plan

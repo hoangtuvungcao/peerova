@@ -1,0 +1,43 @@
+{
+  "description": "peerova lease token test vector (CONTRACT §2). Test-only key; never use in production.",
+  "seed_b64url": "m3ZV-heAhtnoGmx7HA2J_9bEUmtz9T8ZJoK_JM-uLlU",
+  "seed_hex": "9b7655fa178086d9e81a6c7b1c0d89ffd6c4526b73f53f192682bf24cfae2e55",
+  "public_key_b64url": "c7FrDDGEJQHNVkZREZV6Ts9A-MsMoEqT4-Fc6Rz6DHo",
+  "public_key_hex": "73b16b0c31842501cd56465111957a4ecf40f8cb0ca04a93e3e15ce91cfa0c7a",
+  "payload": {
+    "v": 1,
+    "lid": "lic_test0000000000001",
+    "pid": "prj_test0000000000001",
+    "plan": "indie",
+    "srv": 3,
+    "ccu": 200,
+    "mid": "0123456789abcdef0123456789abcdef",
+    "iat": 1761955200,
+    "exp": 1762560000
+  },
+  "payload_json": "{\"v\":1,\"lid\":\"lic_test0000000000001\",\"pid\":\"prj_test0000000000001\",\"plan\":\"indie\",\"srv\":3,\"ccu\":200,\"mid\":\"0123456789abcdef0123456789abcdef\",\"iat\":1761955200,\"exp\":1762560000}",
+  "signing_input": "pvl1.eyJ2IjoxLCJsaWQiOiJsaWNfdGVzdDAwMDAwMDAwMDAwMDEiLCJwaWQiOiJwcmpfdGVzdDAwMDAwMDAwMDAwMDEiLCJwbGFuIjoiaW5kaWUiLCJzcnYiOjMsImNjdSI6MjAwLCJtaWQiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2MTk1NTIwMCwiZXhwIjoxNzYyNTYwMDAwfQ",
+  "signature_b64url": "eFlXpISmc6vyL4CfJLEj56Uvp1O-xy4s8COroIiUADtbRal_19r1jBn-i6gU2-VqaA_OQYKzUiIqgtW4KSL8Cw",
+  "lease": "pvl1.eyJ2IjoxLCJsaWQiOiJsaWNfdGVzdDAwMDAwMDAwMDAwMDEiLCJwaWQiOiJwcmpfdGVzdDAwMDAwMDAwMDAwMDEiLCJwbGFuIjoiaW5kaWUiLCJzcnYiOjMsImNjdSI6MjAwLCJtaWQiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2MTk1NTIwMCwiZXhwIjoxNzYyNTYwMDAwfQ.eFlXpISmc6vyL4CfJLEj56Uvp1O-xy4s8COroIiUADtbRal_19r1jBn-i6gU2-VqaA_OQYKzUiIqgtW4KSL8Cw",
+  "expect": {
+    "valid_for_mid": "0123456789abcdef0123456789abcdef",
+    "valid_when_now_lt": 1762560000
+  },
+  "v2": {
+    "payload": {
+      "v": 1,
+      "lid": "lic_test0000000000001",
+      "pid": "prj_test0000000000001",
+      "plan": "indie",
+      "srv": 3,
+      "ccu": 200,
+      "mid": "0123456789abcdef0123456789abcdef",
+      "iat": 1761955200,
+      "exp": 1762560000,
+      "spk": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    "payload_json": "{\"v\":1,\"lid\":\"lic_test0000000000001\",\"pid\":\"prj_test0000000000001\",\"plan\":\"indie\",\"srv\":3,\"ccu\":200,\"mid\":\"0123456789abcdef0123456789abcdef\",\"iat\":1761955200,\"exp\":1762560000,\"spk\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+    "signing_input": "pvl1.eyJ2IjoxLCJsaWQiOiJsaWNfdGVzdDAwMDAwMDAwMDAwMDEiLCJwaWQiOiJwcmpfdGVzdDAwMDAwMDAwMDAwMDEiLCJwbGFuIjoiaW5kaWUiLCJzcnYiOjMsImNjdSI6MjAwLCJtaWQiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2MTk1NTIwMCwiZXhwIjoxNzYyNTYwMDAwLCJzcGsiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4In0",
+    "lease": "pvl1.eyJ2IjoxLCJsaWQiOiJsaWNfdGVzdDAwMDAwMDAwMDAwMDEiLCJwaWQiOiJwcmpfdGVzdDAwMDAwMDAwMDAwMDEiLCJwbGFuIjoiaW5kaWUiLCJzcnYiOjMsImNjdSI6MjAwLCJtaWQiOiIwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsImlhdCI6MTc2MTk1NTIwMCwiZXhwIjoxNzYyNTYwMDAwLCJzcGsiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4In0.aBWaz67Mf1bV27MgMyxEKsHoaf092Ezq-pWl49gFDT1NIpF7xv0rW8dnqk2I0QfsRn3p8ZA8QUiYwKwlBIhCAA"
+  }
+}

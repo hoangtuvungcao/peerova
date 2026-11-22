@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Unreal Engine 5 — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unreal Engine 5 — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Unreal Engine 5: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unreal Engine 5 — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Unreal Engine 5: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/unreal">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Unreal Engine 5 — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Unreal Engine 5</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#cấu-trúc">Cấu trúc</a><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-event-tick">Nhận event (Tick)</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#kiểm-tra-không-cần-unreal">Kiểm tra không cần Unreal</a></div><div lang="en"><h4>Unreal Engine 5</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#layout">Layout</a><a href="#requirements">Requirements</a><a href="#where-to-put-the-native-library">Where to put the native library</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-or-unreliable">Sending: reliable or unreliable</a><a href="#receiving-events-tick">Receiving events (Tick)</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#players-never-type-anything">Players never type anything</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#checking-without-unreal">Checking without Unreal</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Unreal Engine 5</div>
+<h1>Peerova — plugin Unreal Engine 5 / Unreal Engine 5 plugin</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=unreal#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p>Plugin <code>Peerova</code> cho Unreal Engine 5.x: kết nối P2P trực tiếp, mã hoá đầu-cuối, dùng được từ Blueprint và
+C++ qua <code>UPeerovaSubsystem</code> (một node host hoặc client cho mỗi game instance). Lõi C++ không phụ thuộc engine
+<code>PeerovaCore.h</code> dùng được trong mọi dự án C++.</p>
+<p>Trạng thái: lõi <code>PeerovaCore.h</code> và <code>examples/core_demo.cpp</code> đã được biên dịch và chạy thử (g++ / clang++). Phần
+Unreal (subsystem, <code>Peerova.Build.cs</code>, <code>Peerova_APL.xml</code>, ví dụ actor) <strong>chưa được build trong Unreal</strong> — hãy
+báo cho Peerova nếu gặp lỗi biên dịch.</p>
+<p>Khái niệm chung và C API đầy đủ: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<p>Plugin này phục vụ tình huống 3 (game mới dùng SDK) và 4 (host trong game) của <a href="/developers#1-chọn-cách-tích-hợp">bảng chọn cách tích hợp</a>.
+Game có sẵn dùng netcode riêng của Unreal (hoặc socket riêng) mà không muốn thay lớp mạng: tình huống 2 — game tự chạy <code>peerova</code> ẩn,
+xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a> (chỉ Windows/Linux/macOS; mobile/console không chạy được process con → dùng plugin).</p>
+<h3 id="cấu-trúc">Cấu trúc</h3>
+<pre><code>Peerova/                                    chép thư mục này vào &lt;Project&gt;/Plugins/Peerova
+  Peerova.uplugin
+  Source/Peerova/Peerova.Build.cs           đường dẫn thư viện theo nền tảng, delay-load, RuntimeDependencies
+  Source/Peerova/Peerova_APL.xml            Android: đóng gói lib/&lt;abi&gt;/libpeerova.so, quyền INTERNET
+  Source/Peerova/Public/PeerovaCore.h       wrapper C++17 RAII header-only (không dùng kiểu của UE)
+  Source/Peerova/Public/PeerovaSubsystem.h  UPeerovaSubsystem (UGameInstanceSubsystem + FTickableGameObject)
+  Source/Peerova/Public/PeerovaModule.h     module: nạp peerova.dll / libpeerova.dylib
+  Source/ThirdParty/PeerovaLibrary/         include/peerova.h + lib/&lt;Platform&gt;/ (xem README trong đó)
+examples/PeerovaDemoActor.h/.cpp            actor mẫu: đồng bộ vị trí 20 Hz + chat
+examples/core_demo.cpp                      cùng demo, không cần Unreal (chỉ dùng PeerovaCore.h)</code></pre>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Unreal Engine 5.x, dự án có C++ (plugin được build từ mã nguồn; dự án chỉ có Blueprint thì thêm một class
+C++ bất kỳ để có toolchain).</li><li>Thư viện native Peerova cho từng nền tảng bạn phát hành.</li></ul>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<p>Trong <code>Peerova/Source/ThirdParty/PeerovaLibrary/lib/</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Nền tảng</th><th>File</th><th>Lấy từ đâu</th></tr></thead><tbody><tr><td>Windows (Win64)</td><td><code>Win64/peerova.dll</code> + <code>Win64/peerova.dll.lib</code></td><td><code>lib/windows-x86_64/peerova.dll</code> trong gói SDK. Import library MSVC <code>peerova.dll.lib</code>: nếu gói không có, tạo từ <code>Win64/peerova.def</code> trong <em>x64 Native Tools Command Prompt for VS</em>: <code>lib /def:peerova.def /machine:x64 /out:peerova.dll.lib</code></td></tr><tr><td>Linux</td><td><code>Linux/libpeerova.so</code></td><td><code>lib/linux-x86_64/libpeerova.so</code> trong gói SDK</td></tr><tr><td>macOS</td><td><code>Mac/libpeerova.dylib</code></td><td>liên hệ Peerova</td></tr><tr><td>Android</td><td><code>Android/&lt;arm64-v8a|armeabi-v7a|x86_64&gt;/libpeerova.so</code></td><td>liên hệ Peerova</td></tr><tr><td>iOS</td><td><code>IOS/libpeerova.a</code> (static)</td><td>liên hệ Peerova</td></tr></tbody></table></div>
+<p>Khi build/đóng gói, plugin tự chép thư viện: Windows → <code>peerova.dll</code> cạnh file exe; Linux → <code>libpeerova.so</code>
+cạnh binary (tìm qua rpath <code>$ORIGIN</code>); macOS → <code>libpeerova.dylib</code> cạnh binary của game; Android → APK
+<code>lib/&lt;abi&gt;/</code>; iOS → link tĩnh vào app. <code>wintun.dll</code> <strong>không</strong> cần cho SDK (chỉ dùng cho chế độ VPN của công cụ
+dòng lệnh <code>peerova</code>).</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<ol><li>Chép <code>Peerova/</code> vào <code>&lt;Project&gt;/Plugins/Peerova/</code>.</li><li>Đặt thư viện native như bảng trên.</li><li>Generate project files, build, bật plugin (Edit → Plugins → Networking → Peerova).</li><li>C++: thêm <code>&quot;Peerova&quot;</code> vào <code>PublicDependencyModuleNames</code> trong <code>&lt;YourGame&gt;.Build.cs</code>.</li></ol>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p><strong>Blueprint</strong> — <code>Get Game Instance → Get Subsystem (Peerova Subsystem)</code>, rồi:</p>
+<ul><li><strong>Host (server):</strong> bind <strong>OnHostStarted</strong> (Ticket) → hiển thị/gửi ticket cho người chơi; gọi <strong>Host</strong>
+(Port 47000, ExtraConfigJson tuỳ chọn, ví dụ <code>{&quot;license&quot;:&quot;PVA-...&quot;}</code>). Mã kết nối 6 ký tự: host với
+<code>{&quot;app&quot;:&quot;prj_...&quot;,&quot;share&quot;:{&quot;name&quot;:&quot;Phòng của tôi&quot;,&quot;public&quot;:true,&quot;max&quot;:8}}</code> rồi đọc <strong>Get Room Code</strong> (rỗng
+cho tới khi website cấp mã, thường vài giây sau OnHostStarted).</li><li><strong>Join (client):</strong> gọi <strong>Join</strong> (Ticket — ticket <code>pvt_...</code> hoặc mã kết nối 6 ký tự); bind <strong>OnConnected</strong>
+(Peer).</li><li><strong>OnMessage</strong> (Peer, Data, Channel, bReliable) — dùng <strong>Bytes To Utf8 String</strong> để đọc text.</li><li><strong>Send</strong> / <strong>SendString</strong> (Peer, …, Channel 0..255, bReliable), <strong>Disconnect</strong> (Peer), <strong>Shutdown</strong>.</li><li><strong>OnDisconnected</strong> (Peer, Reason), <strong>OnConnectFailed</strong> (Reason — cũng được gọi khi Host thất bại).</li><li><strong>Get Ticket</strong>, <strong>Get Room Code</strong>, <strong>Get Peer Count</strong>, <strong>Is Active</strong>, <strong>Is Host Pending</strong>, <strong>Get Last Error</strong>.</li></ul>
+<p><strong>C++:</strong></p>
+<pre><code class="language-cpp">#include &quot;PeerovaSubsystem.h&quot;
+
+UPeerovaSubsystem* Net = GetGameInstance()-&gt;GetSubsystem&lt;UPeerovaSubsystem&gt;();
+Net-&gt;OnHostStarted.AddDynamic(this, &amp;AMyActor::HandleHostStarted);   // UFUNCTION void(const FString&amp; Ticket)
+Net-&gt;OnConnected.AddDynamic(this, &amp;AMyActor::HandleConnected);       // UFUNCTION void(int32 Peer)
+Net-&gt;OnMessage.AddDynamic(this, &amp;AMyActor::HandleMessage);           // UFUNCTION void(int32, const TArray&lt;uint8&gt;&amp;, int32, bool)
+
+Net-&gt;Host(47000);                        // server: khởi động trên thread nền (≤ ~3 giây), rồi OnHostStarted(Ticket)
+// client:
+Net-&gt;Join(Ticket);                       // hoặc Net-&gt;Join(TEXT(&quot;K7Q2XD&quot;)); rồi OnConnected(Peer)
+Net-&gt;SendString(Peer, TEXT(&quot;hello&quot;), /*Channel*/ 0, /*bReliable*/ true);</code></pre>
+<p>Ví dụ đầy đủ: <span class="mdoc-ref">examples/PeerovaDemoActor.cpp</span> (chép vào module game của bạn).</p>
+<p><strong>Không dùng Unreal</strong> — dùng thẳng <code>PeerovaCore.h</code>:</p>
+<pre><code class="language-cpp">auto srv = peerova::Node::server(R&quot;({&quot;port&quot;:47000})&quot;);   // chặn ≤ ~3 giây
+auto cli = peerova::Node::client(srv.ticket());           // hoặc mã kết nối 6 ký tự
+peerova::Event ev;
+while (cli.poll(ev, 100)) if (ev.type == peerova::EventType::Connected) cli.send(ev.peer, &quot;hi&quot;);</code></pre>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>bReliable = true</code></th><th><code>bReliable = false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>có thứ tự, gửi lại khi mất (theo từng kênh)</td><td>datagram: có thể mất hoặc đến sai thứ tự</td></tr><tr><td>Kích thước</td><td>có thể lớn</td><td>tối đa <strong>1180 byte</strong> mỗi message (lớn hơn → <code>Send</code> trả <code>false</code>)</td></tr><tr><td>Dùng cho</td><td>chat, inventory, RPC, từng phần file</td><td>input gameplay, vị trí, trạng thái thời gian thực kiểu voice</td></tr></tbody></table></div>
+<p>Kênh 0..255. Các kênh khác nhau không chặn nhau: một message reliable lớn trên kênh 0 không làm chậm kênh 1.</p>
+<h3 id="nhận-event-tick">Nhận event (Tick)</h3>
+<p><code>UPeerovaSubsystem</code> là <code>FTickableGameObject</code>: mỗi frame nó gọi <code>poll</code> không chặn và phát tối đa
+<code>MaxEventsPerTick</code> event (mặc định 4096; phần còn lại để frame sau). Vì vậy <strong>mọi delegate chạy trên game
+thread</strong>, kể cả khi game đang pause. Không cần tự tạo thread.</p>
+<div class="table-wrap"><table><thead><tr><th>Delegate</th><th>Khi nào</th></tr></thead><tbody><tr><td><code>OnHostStarted(Ticket)</code></td><td>Host đã sẵn sàng</td></tr><tr><td><code>OnConnected(Peer)</code></td><td>Host: một client vừa vào. Client: đã kết nối tới host</td></tr><tr><td><code>OnMessage(Peer, Data, Channel, bReliable)</code></td><td>có dữ liệu</td></tr><tr><td><code>OnDisconnected(Peer, Reason)</code></td><td>peer đã ngắt</td></tr><tr><td><code>OnConnectFailed(Reason)</code></td><td>client không kết nối được (hết thời gian, sai token, host đầy...) hoặc Host thất bại</td></tr></tbody></table></div>
+<p><strong>Peer id là <code>int32</code>:</strong> id gốc là số không dấu 32 bit; Blueprint không có <code>uint32</code> nên plugin chuyển nguyên
+bit sang <code>int32</code> — id lớn hơn 2147483647 hiện thành <strong>số âm</strong>, đó là id hợp lệ. Coi nó như handle: truyền lại
+nguyên vẹn cho <code>Send</code>/<code>SendString</code>/<code>Disconnect</code>, so sánh, làm key của map; đừng kiểm tra <code>Peer &gt;= 0</code>. Trong C++
+có thể lấy lại giá trị gốc bằng <code>static_cast&lt;uint32&gt;(Peer)</code>.</p>
+<p>Dùng <code>PeerovaCore.h</code> trực tiếp: gọi <code>node.poll(ev, 0)</code> trong vòng lặp tick cho tới khi trả <code>false</code>.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>Disconnect(Peer)</code>: đóng một kết nối; cả hai phía nhận <code>OnDisconnected</code>.</li><li><code>Shutdown()</code>: ngắt tất cả và giải phóng node; an toàn khi gọi bất cứ lúc nào (kể cả khi Host đang chờ, hoặc
+trong một delegate). Được gọi tự động khi game instance kết thúc. Gọi <code>Host</code>/<code>Join</code> lần nữa sẽ thay node cũ.</li><li><code>PeerovaCore.h</code>: <code>node.reset()</code> hoặc hủy <code>Node</code>. Không hủy node khi thread khác đang <code>poll</code>/<code>send</code> trên nó.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li><code>Join</code> trả <code>false</code> (và <code>OnConnectFailed</code> được gọi ngay) khi ticket sai, mã không tồn tại hoặc config sai.</li><li>Host thất bại (port bận, license sai...) → <code>OnConnectFailed(Reason)</code>.</li><li><code>Send</code>/<code>SendString</code> trả <code>false</code> khi chưa có node, kênh ngoài 0..255, peer không tồn tại, hoặc unreliable &gt;
+1180 byte. Lý do: <code>GetLastError()</code> (văn bản từ thư viện native) và log <code>LogPeerova</code>.</li><li>Lý do trong <code>OnConnectFailed</code> / <code>OnDisconnected</code> và <code>GetLastError()</code> của thư viện native là văn bản tiếng Anh bắt đầu bằng mã
+lỗi ổn định, ví dụ <code>&quot;E_TIMEOUT: ...&quot;</code>, <code>&quot;E_CODE_NOT_FOUND: ...&quot;</code>, <code>&quot;E_CCU_LIMIT: ...&quot;</code> — so sánh phần trước dấu <code>:</code> nếu cần xử lý theo loại lỗi.
+Danh sách mã: <a href="/developers#mã-lỗi">Mã lỗi</a>.</li><li><code>PeerovaCore.h</code> không ném exception (build được với exceptions tắt): factory trả <code>Node</code> không hợp lệ
+(<code>!node</code>) và <code>node.error</code>; <code>send()</code> trả <code>false</code> và đặt <code>node.error</code>.</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p><code>Host(Port, ExtraConfigJson)</code> — <code>ExtraConfigJson</code> là một object JSON:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>license</code></td><td>khoá license <code>PVA-...</code>. Không có → chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>số client đồng thời tối đa</td></tr><tr><td><code>token</code></td><td>bí mật chung mà client phải gửi kèm</td></tr><tr><td><code>upnp</code></td><td>xin router mở cổng, mặc định <code>true</code></td></tr><tr><td><code>private</code></td><td>ticket không chứa địa chỉ IP (chia sẻ ticket không lộ địa chỉ host), mặc định <code>false</code>. Khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật sự dùng <code>hide_ip</code></td></tr><tr><td><code>hide_ip</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử. Mặc định <code>false</code></td></tr><tr><td><code>key_file</code></td><td>file khoá danh tính, mặc định <code>Saved/Peerova/server.key</code>. Cùng khoá ⇒ cùng ticket</td></tr><tr><td><code>app</code>, <code>share</code></td><td>mã kết nối 6 ký tự: <code>app</code> = project id trên website Peerova, <code>share</code> = <code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code></td></tr></tbody></table></div>
+<p><code>Port</code>: cổng UDP, mặc định <code>47000</code>; <code>0</code> = cổng ngẫu nhiên (ghi đè <code>port</code> trong JSON).</p>
+<p><code>Join(Ticket, ConfigJson)</code> — <code>ConfigJson</code>: <code>token</code> (phải khớp với host), <code>timeout_ms</code> (mặc định <code>20000</code>), <code>key_file</code>
+(file danh tính người chơi, tạo mới nếu chưa có; mặc định mỗi lần chạy một khoá ngẫu nhiên). Nên lưu trong thư mục dữ liệu ứng dụng của
+người dùng, ví dụ <code>FPaths::Combine(FPlatformProcess::UserSettingsDir(), FApp::GetProjectName(), TEXT(&quot;peerova-client.key&quot;))</code> —
+<strong>thư mục phải tồn tại</strong> (<code>IFileManager::Get().MakeDirectory(Dir, true)</code>). Giữ file ⇒ cùng danh tính, cùng địa chỉ trên máy chủ; cấm theo
+địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này.</p>
+<p>Kết nối là tự động: ưu tiên kết nối trực tiếp, và tự động dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối) khi mạng chặn kết
+nối trực tiếp. Lưu ý: <code>Join</code> với mã kết nối sẽ tra mã trên website trước, việc này chặn game thread trong thời
+gian của request đó.</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Tình huống 2 (<a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">§4 của hướng dẫn</a>): giữ nguyên netcode của game
+(replication của Unreal qua UDP 7777, hoặc socket riêng), phát hành <code>peerova.exe</code> / <code>peerova</code> <strong>kèm game</strong>, và game tự chạy
+<code>peerova client &lt;TICKET&gt; --forward ... --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>ẩn</strong>. Máy chủ chạy <code>peerova server --expose udp:7777</code>
+(dedicated server của Unreal mặc định nghe UDP 7777).</p>
+<p>Component dưới đây chạy <code>peerova</code> bằng <code>FPlatformProcess::CreateProc</code> (ẩn, không cửa sổ console), đọc pipe trong <code>TickComponent</code>
+(không chặn), tách từng dòng UTF-8 và báo <strong>sẵn sàng</strong> khi một dòng chứa chuỗi ASCII <code>server port</code> (CLI in <code>✔ ĐÃ KẾT NỐI …</code> rồi
+<code>✔ Udp 127.0.0.1:7777 → server port 7777</code>, mỗi <code>--forward</code> một dòng). Thất bại nếu process thoát trước (mã thoát 1, dòng cuối bắt đầu bằng
+<code>lỗi:</code>) hoặc quá 30 s (khi đó kill). <code>EndPlay</code> kill <code>peerova</code>.</p>
+<blockquote><p><strong>Chưa được biên dịch trong Unreal</strong> (không có Unreal Editor để thử) — viết theo API <code>FPlatformProcess</code> của UE 5. Hãy báo cho Peerova nếu
+gặp lỗi biên dịch. Đổi <code>MYGAME_API</code> thành macro API của module game.</p></blockquote>
+<pre><code class="language-cpp">// PeerovaTunnelComponent.h — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// NOT compiled inside Unreal (written against the UE 5 FPlatformProcess API) — please report problems.
+#pragma once
+#include &quot;CoreMinimal.h&quot;
+#include &quot;Components/ActorComponent.h&quot;
+#include &quot;PeerovaTunnelComponent.generated.h&quot;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPeerovaTunnelReady);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPeerovaTunnelFailed, const FString&amp;, Reason);
+
+UCLASS(ClassGroup = (Networking), meta = (BlueprintSpawnableComponent))
+class MYGAME_API UPeerovaTunnelComponent : public UActorComponent
+{
+    GENERATED_BODY()
+public:
+    UPeerovaTunnelComponent();
+
+    /** Starts `peerova client &lt;Ticket&gt; --forward &lt;Forward&gt; --key &lt;user settings&gt;/&lt;project&gt;/peerova-client.key`. */
+    UFUNCTION(BlueprintCallable, Category = &quot;Peerova&quot;)
+    bool StartTunnel(const FString&amp; Ticket, const FString&amp; Forward = TEXT(&quot;tcp:8888&quot;), float TimeoutSeconds = 30.f);
+
+    UFUNCTION(BlueprintCallable, Category = &quot;Peerova&quot;)
+    void StopTunnel();
+
+    UFUNCTION(BlueprintPure, Category = &quot;Peerova&quot;)
+    bool IsReady() const { return bReady; }
+
+    /** The local port is open: connect your existing socket code / ClientTravel to 127.0.0.1 now. */
+    UPROPERTY(BlueprintAssignable, Category = &quot;Peerova&quot;)
+    FPeerovaTunnelReady OnReady;
+
+    /** Start failed, timed out, or (after OnReady) the connection was lost. */
+    UPROPERTY(BlueprintAssignable, Category = &quot;Peerova&quot;)
+    FPeerovaTunnelFailed OnFailed;
+
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    void Fail(const FString&amp; Reason);
+    FProcHandle Proc;
+    void* ReadPipe = nullptr;
+    void* WritePipe = nullptr;
+    TArray&lt;uint8&gt; Pending;   // bytes not yet split into lines
+    FString LastLine;        // last output line, e.g. &quot;lỗi: ...&quot; before exit code 1
+    double Deadline = 0.0;
+    bool bReady = false;
+};</code></pre>
+<pre><code class="language-cpp">// PeerovaTunnelComponent.cpp — NOT compiled inside Unreal.
+#include &quot;PeerovaTunnelComponent.h&quot;
+#include &quot;HAL/FileManager.h&quot;
+#include &quot;HAL/PlatformProcess.h&quot;
+#include &quot;HAL/PlatformTime.h&quot;
+#include &quot;Misc/App.h&quot;
+#include &quot;Misc/Paths.h&quot;
+
+UPeerovaTunnelComponent::UPeerovaTunnelComponent()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bStartWithTickEnabled = false;
+}
+
+bool UPeerovaTunnelComponent::StartTunnel(const FString&amp; Ticket, const FString&amp; Forward, float TimeoutSeconds)
+{
+    StopTunnel();
+#if PLATFORM_WINDOWS
+    const FString Exe = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT(&quot;peerova.exe&quot;));   // next to the game binary
+#else
+    const FString Exe = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT(&quot;peerova&quot;));       // must be executable
+#endif
+    // &lt;appdata&gt;/&lt;game&gt;/peerova-client.key — the folder must exist
+    const FString KeyDir = FPaths::Combine(FPlatformProcess::UserSettingsDir(), FApp::GetProjectName());
+    IFileManager::Get().MakeDirectory(*KeyDir, /*Tree*/ true);
+    const FString Key = FPaths::Combine(KeyDir, TEXT(&quot;peerova-client.key&quot;));
+    const FString Args = FString::Printf(TEXT(&quot;client \&quot;%s\&quot; --forward %s --key \&quot;%s\&quot;&quot;), *Ticket, *Forward, *Key);
+
+    if (!FPlatformProcess::CreatePipe(ReadPipe, WritePipe))
+    {
+        Fail(TEXT(&quot;CreatePipe failed&quot;));
+        return false;
+    }
+    Proc = FPlatformProcess::CreateProc(*Exe, *Args, /*bLaunchDetached*/ false, /*bLaunchHidden*/ true,
+        /*bLaunchReallyHidden*/ true, /*OutProcessID*/ nullptr, /*PriorityModifier*/ 0,
+        /*OptionalWorkingDirectory*/ nullptr, /*PipeWriteChild*/ WritePipe);
+    if (!Proc.IsValid())
+    {
+        Fail(FString::Printf(TEXT(&quot;could not start %s&quot;), *Exe));
+        return false;
+    }
+    Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+    SetComponentTickEnabled(true);   // the pipe is polled in TickComponent (non-blocking)
+    return true;
+}
+
+void UPeerovaTunnelComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (!Proc.IsValid()) return;
+
+    const bool bRunning = FPlatformProcess::IsProcRunning(Proc);   // check first, then drain what it wrote
+
+    // Drain the pipe every tick (a full pipe stalls peerova) and split it into UTF-8 lines.
+    TArray&lt;uint8&gt; Chunk;
+    while (FPlatformProcess::ReadPipeToArray(ReadPipe, Chunk) &amp;&amp; Chunk.Num() &gt; 0)
+    {
+        Pending.Append(Chunk);
+        Chunk.Reset();
+    }
+    int32 Nl;
+    while (Pending.Find(uint8(&#39;\n&#39;), Nl))
+    {
+        FUTF8ToTCHAR Conv(reinterpret_cast&lt;const ANSICHAR*&gt;(Pending.GetData()), Nl);
+        FString Line(Conv.Length(), Conv.Get());
+        Pending.RemoveAt(0, Nl + 1);
+        Line.TrimEndInline();                                         // strips &quot;\r&quot;
+        if (Line.IsEmpty()) continue;
+        UE_LOG(LogTemp, Log, TEXT(&quot;[peerova] %s&quot;), *Line);
+        LastLine = Line;
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (!bReady &amp;&amp; Line.Contains(TEXT(&quot;server port&quot;)))
+        {
+            bReady = true;
+            OnReady.Broadcast();
+        }
+    }
+
+    if (!bRunning)
+    {
+        int32 Code = 0;
+        FPlatformProcess::GetProcReturnCode(Proc, &amp;Code);
+        Fail(bReady ? TEXT(&quot;connection lost&quot;)
+                    : FString::Printf(TEXT(&quot;peerova exited (code %d): %s&quot;), Code, *LastLine));
+    }
+    else if (!bReady &amp;&amp; FPlatformTime::Seconds() &gt; Deadline)
+    {
+        Fail(TEXT(&quot;timed out&quot;));
+    }
+}
+
+void UPeerovaTunnelComponent::Fail(const FString&amp; Reason)
+{
+    StopTunnel();
+    OnFailed.Broadcast(Reason);
+}
+
+void UPeerovaTunnelComponent::StopTunnel()
+{
+    if (Proc.IsValid())
+    {
+        if (FPlatformProcess::IsProcRunning(Proc)) FPlatformProcess::TerminateProc(Proc, /*KillTree*/ true);
+        FPlatformProcess::CloseProc(Proc);
+    }
+    if (ReadPipe || WritePipe) FPlatformProcess::ClosePipe(ReadPipe, WritePipe);
+    ReadPipe = WritePipe = nullptr;
+    Pending.Reset();
+    bReady = false;
+    SetComponentTickEnabled(false);
+}
+
+void UPeerovaTunnelComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    StopTunnel();   // kill peerova when the level / game ends
+    Super::EndPlay(EndPlayReason);
+}</code></pre>
+<p>Dùng (ví dụ trong <code>PlayerController</code> hoặc menu):</p>
+<pre><code class="language-cpp">Tunnel = CreateDefaultSubobject&lt;UPeerovaTunnelComponent&gt;(TEXT(&quot;PeerovaTunnel&quot;));   // trong constructor
+// ...
+Tunnel-&gt;OnReady.AddDynamic(this, &amp;AMyPlayerController::HandleTunnelReady);   // UFUNCTION void()
+Tunnel-&gt;OnFailed.AddDynamic(this, &amp;AMyPlayerController::HandleTunnelFailed); // UFUNCTION void(const FString&amp; Reason)
+Tunnel-&gt;StartTunnel(TEXT(&quot;pvt_...&quot;), TEXT(&quot;udp:7777&quot;));                        // ticket nhúng trong game
+
+void AMyPlayerController::HandleTunnelReady()
+{
+    ClientTravel(TEXT(&quot;127.0.0.1:7777&quot;), TRAVEL_Absolute);   // netcode có sẵn, không đổi gì khác
+}</code></pre>
+<p>Lưu ý:</p>
+<ul><li>Đóng gói <code>peerova.exe</code> cạnh binary của game, ví dụ trong <code>&lt;YourGame&gt;.Build.cs</code>:
+<code>RuntimeDependencies.Add(&quot;$(TargetOutputDir)/peerova.exe&quot;, Path.Combine(ModuleDirectory, &quot;../../ThirdParty/Peerova/peerova.exe&quot;));</code>
+(<code>FPlatformProcess::BaseDir()</code> là thư mục binary đó). Linux/macOS: file <code>peerova</code> phải có quyền chạy; macOS: codesign cùng app.</li><li>Windows: <code>CreateProc</code> gửi cả stdout và stderr vào pipe. Nếu trên nền tảng/phiên bản engine của bạn dòng <code>lỗi:</code> không xuất hiện,
+mã thoát <code>1</code> vẫn cho biết là thất bại.</li><li>Muốn chắc chắn <code>peerova</code> dừng cả khi game crash: dùng class C++ thuần <code>PeerovaTunnel</code> (<code>peerova_tunnel.hpp</code>) trong
+<a href="/developers/c#game-có-sẵn-chạy-peerova-ẩn">README C/C++</a> — trên Windows nó dùng <em>job object</em>. Header đó không dùng kiểu nào của UE nên
+dùng được trong build Unreal (Windows: bọc <code>#include</code> bằng <code>&quot;Windows/AllowWindowsPlatformTypes.h&quot;</code> / <code>&quot;Windows/HideWindowsPlatformTypes.h&quot;</code>);
+cũng chưa được thử bên trong Unreal.</li><li>Mobile / console không chạy được process con → dùng <code>UPeerovaSubsystem</code>. <code>peerova stdio</code> <strong>không</strong> mở cổng local (đó là SDK message
+dạng JSON lines), không dùng cho cách này.</li></ul>
+<h3 id="người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</h3>
+<p>Người chơi không bao giờ phải gõ ticket hay mã: nhúng ticket vào game, hoặc tải ticket mới nhất từ URL của bạn khi game khởi động
+(dùng ticket nhúng nếu không tải được). Mã 6 ký tự (<strong>Get Room Code</strong>) chỉ để mời bạn bè vào phòng do người chơi mở. Chi tiết và failover
+nhiều máy chủ (<code>peerova ticket merge</code>): <a href="/developers#2-người-chơi-không-phải-gõ-gì">§2 của hướng dẫn</a>.</p>
+<p><strong>Máy chủ game:</strong> nhiều cổng trong một process, tách Remote Desktop cho admin, mỗi người chơi một địa chỉ <code>127.a.b.c</code> + cấm người chơi,
+ẩn IP máy chủ, chế độ VPN — xem <a href="/developers#7-tính-năng-máy-chủ-game">§7 của hướng dẫn</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của host: ai có file này có thể giả mạo host. Giữ bí mật, không commit, không đóng
+gói vào content (mặc định nằm trong <code>Saved/</code>, không bị đóng gói).</li><li>Ticket có thể chia sẻ cho người chơi. <code>token</code> và <code>license</code> là bí mật — đừng hard-code license trong bản build
+phát cho người chơi nếu người chơi không phải là người host.</li><li>Mọi dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh) để chẩn đoán mạng.</li><li><strong>Không nạp được thư viện</strong> (log <code>Peerova: could not load peerova.dll</code>, hoặc lỗi link): kiểm tra file nằm
+đúng <code>ThirdParty/PeerovaLibrary/lib/&lt;Platform&gt;/</code>; Windows cần cả <code>peerova.dll.lib</code>.</li><li><strong><code>OnConnectFailed</code> do hết thời gian</strong>: kiểm tra ticket/mã còn đúng, host đang chạy, chạy <code>peerova doctor</code>
+ở cả hai máy.</li><li><strong>Client thứ 4 bị từ chối</strong>: host đang ở chế độ dev (tối đa 3 client) — thêm <code>license</code>.</li><li><strong><code>Send</code> unreliable trả <code>false</code></strong>: payload &gt; 1180 byte; dùng reliable hoặc chia nhỏ.</li><li><strong>Không gửi được tới peer có id âm</strong>: bạn đang lọc <code>Peer &gt;= 0</code> — id âm là hợp lệ (xem phần Peer id).</li><li><strong>Host thất bại khi bật <code>hide_ip</code></strong>: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).</li><li><strong><code>UPeerovaTunnelComponent</code> báo <code>OnFailed</code></strong>: xem log <code>[peerova]</code> — ticket sai, máy chủ không tới được, cổng local đang bận
+(đổi <code>--forward udp:17777=7777</code> và <code>ClientTravel(&quot;127.0.0.1:17777&quot;)</code>), hoặc không tìm thấy <code>peerova.exe</code> cạnh binary.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không; mở port chỉ giúp kết nối trực tiếp nhanh hơn.</li><li><strong>Giữ được netcode/replication sẵn có của Unreal không?</strong> Được — <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>.</li><li>Thêm: <a href="/developers#16-faq">FAQ của hướng dẫn</a>, <a href="/developers#15-khắc-phục-sự-cố">Khắc phục sự cố</a>.</li></ul>
+<h3 id="kiểm-tra-không-cần-unreal">Kiểm tra không cần Unreal</h3>
+<p>Biên dịch và chạy <code>examples/core_demo.cpp</code> trên Linux (từ thư mục <code>bindings/unreal</code> của gói SDK):</p>
+<pre><code class="language-sh">g++ -std=c++17 -IPeerova/Source/ThirdParty/PeerovaLibrary/include -IPeerova/Source/Peerova/Public \
+    examples/core_demo.cpp -L../../lib/linux-x86_64 -lpeerova -Wl,-rpath,&#39;$ORIGIN&#39; -o core_demo
+cp ../../lib/linux-x86_64/libpeerova.so .
+./core_demo server 10                 # in &quot;ticket: pvt_...&quot;
+./core_demo client pvt_... 5          # terminal khác: gửi vị trí 20 Hz + một dòng chat mỗi giây</code></pre></div>
+<div lang="en"><p>The <code>Peerova</code> plugin for Unreal Engine 5.x: direct, end-to-end encrypted P2P connections, usable from Blueprint
+and C++ through <code>UPeerovaSubsystem</code> (one host or client node per game instance). The engine-agnostic C++ core
+<code>PeerovaCore.h</code> works in any C++ project.</p>
+<p>Status: the <code>PeerovaCore.h</code> core and <code>examples/core_demo.cpp</code> are compiled and run (g++ / clang++). The Unreal parts
+(subsystem, <code>Peerova.Build.cs</code>, <code>Peerova_APL.xml</code>, example actor) are <strong>not yet built inside Unreal</strong> — please
+report compile errors to Peerova.</p>
+<p>Concepts and the full C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<p>This plugin covers scenarios 3 (new game with the SDK) and 4 (host-in-game) of the <a href="/developers#1-choosing-an-integration">integration table</a>.
+An existing game that keeps Unreal&#39;s own netcode (or its own sockets) and does not want to replace its networking: scenario 2 — the game runs
+<code>peerova</code> hidden, see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a> (Windows/Linux/macOS only; mobile/consoles can&#39;t spawn
+processes → use the plugin).</p>
+<h3 id="layout">Layout</h3>
+<pre><code>Peerova/                                    copy this folder to &lt;Project&gt;/Plugins/Peerova
+  Peerova.uplugin
+  Source/Peerova/Peerova.Build.cs           per-platform library paths, delay-load, RuntimeDependencies
+  Source/Peerova/Peerova_APL.xml            Android: packages lib/&lt;abi&gt;/libpeerova.so, INTERNET permission
+  Source/Peerova/Public/PeerovaCore.h       header-only C++17 RAII wrapper (no UE types)
+  Source/Peerova/Public/PeerovaSubsystem.h  UPeerovaSubsystem (UGameInstanceSubsystem + FTickableGameObject)
+  Source/Peerova/Public/PeerovaModule.h     module: loads peerova.dll / libpeerova.dylib
+  Source/ThirdParty/PeerovaLibrary/         include/peerova.h + lib/&lt;Platform&gt;/ (see its README)
+examples/PeerovaDemoActor.h/.cpp            example actor: 20 Hz position sync + chat
+examples/core_demo.cpp                      the same demo without Unreal (PeerovaCore.h only)</code></pre>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Unreal Engine 5.x and a C++ project (the plugin is built from source; for a Blueprint-only project add any C++
+class to get the toolchain).</li><li>The Peerova native library for each platform you ship.</li></ul>
+<h3 id="where-to-put-the-native-library">Where to put the native library</h3>
+<p>In <code>Peerova/Source/ThirdParty/PeerovaLibrary/lib/</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Platform</th><th>File</th><th>Where to get it</th></tr></thead><tbody><tr><td>Windows (Win64)</td><td><code>Win64/peerova.dll</code> + <code>Win64/peerova.dll.lib</code></td><td><code>lib/windows-x86_64/peerova.dll</code> from the SDK package. The MSVC import library <code>peerova.dll.lib</code>: if your package does not include it, generate it from <code>Win64/peerova.def</code> in an <em>x64 Native Tools Command Prompt for VS</em>: <code>lib /def:peerova.def /machine:x64 /out:peerova.dll.lib</code></td></tr><tr><td>Linux</td><td><code>Linux/libpeerova.so</code></td><td><code>lib/linux-x86_64/libpeerova.so</code> from the SDK package</td></tr><tr><td>macOS</td><td><code>Mac/libpeerova.dylib</code></td><td>contact Peerova</td></tr><tr><td>Android</td><td><code>Android/&lt;arm64-v8a|armeabi-v7a|x86_64&gt;/libpeerova.so</code></td><td>contact Peerova</td></tr><tr><td>iOS</td><td><code>IOS/libpeerova.a</code> (static)</td><td>contact Peerova</td></tr></tbody></table></div>
+<p>When building/packaging, the plugin copies the library for you: Windows → <code>peerova.dll</code> next to the exe;
+Linux → <code>libpeerova.so</code> next to the binary (found through rpath <code>$ORIGIN</code>); macOS → <code>libpeerova.dylib</code> next
+to the game binary; Android → the APK&#39;s <code>lib/&lt;abi&gt;/</code>; iOS → statically linked into the app. <code>wintun.dll</code> is
+<strong>not</strong> needed by the SDK (only by the <code>peerova</code> command-line tool&#39;s VPN mode).</p>
+<h3 id="install">Install</h3>
+<ol><li>Copy <code>Peerova/</code> to <code>&lt;Project&gt;/Plugins/Peerova/</code>.</li><li>Put the native libraries in place (table above).</li><li>Regenerate project files, build, enable the plugin (Edit → Plugins → Networking → Peerova).</li><li>C++: add <code>&quot;Peerova&quot;</code> to <code>PublicDependencyModuleNames</code> in <code>&lt;YourGame&gt;.Build.cs</code>.</li></ol>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p><strong>Blueprint</strong> — <code>Get Game Instance → Get Subsystem (Peerova Subsystem)</code>, then:</p>
+<ul><li><strong>Host (server):</strong> bind <strong>OnHostStarted</strong> (Ticket) → show/send the ticket to players; call <strong>Host</strong>
+(Port 47000, optional ExtraConfigJson such as <code>{&quot;license&quot;:&quot;PVA-...&quot;}</code>). 6-character connect code: host with
+<code>{&quot;app&quot;:&quot;prj_...&quot;,&quot;share&quot;:{&quot;name&quot;:&quot;My room&quot;,&quot;public&quot;:true,&quot;max&quot;:8}}</code> and read <strong>Get Room Code</strong> (empty until the
+website assigns the code, usually a few seconds after OnHostStarted).</li><li><strong>Join (client):</strong> call <strong>Join</strong> (Ticket — a <code>pvt_...</code> ticket or a 6-character connect code); bind
+<strong>OnConnected</strong> (Peer).</li><li><strong>OnMessage</strong> (Peer, Data, Channel, bReliable) — use <strong>Bytes To Utf8 String</strong> for text.</li><li><strong>Send</strong> / <strong>SendString</strong> (Peer, …, Channel 0..255, bReliable), <strong>Disconnect</strong> (Peer), <strong>Shutdown</strong>.</li><li><strong>OnDisconnected</strong> (Peer, Reason), <strong>OnConnectFailed</strong> (Reason — also fired when Host fails).</li><li><strong>Get Ticket</strong>, <strong>Get Room Code</strong>, <strong>Get Peer Count</strong>, <strong>Is Active</strong>, <strong>Is Host Pending</strong>, <strong>Get Last Error</strong>.</li></ul>
+<p><strong>C++:</strong></p>
+<pre><code class="language-cpp">#include &quot;PeerovaSubsystem.h&quot;
+
+UPeerovaSubsystem* Net = GetGameInstance()-&gt;GetSubsystem&lt;UPeerovaSubsystem&gt;();
+Net-&gt;OnHostStarted.AddDynamic(this, &amp;AMyActor::HandleHostStarted);   // UFUNCTION void(const FString&amp; Ticket)
+Net-&gt;OnConnected.AddDynamic(this, &amp;AMyActor::HandleConnected);       // UFUNCTION void(int32 Peer)
+Net-&gt;OnMessage.AddDynamic(this, &amp;AMyActor::HandleMessage);           // UFUNCTION void(int32, const TArray&lt;uint8&gt;&amp;, int32, bool)
+
+Net-&gt;Host(47000);                        // server: starts on a background thread (≤ ~3 s), then OnHostStarted(Ticket)
+// client:
+Net-&gt;Join(Ticket);                       // or Net-&gt;Join(TEXT(&quot;K7Q2XD&quot;)); then OnConnected(Peer)
+Net-&gt;SendString(Peer, TEXT(&quot;hello&quot;), /*Channel*/ 0, /*bReliable*/ true);</code></pre>
+<p>Full example: <span class="mdoc-ref">examples/PeerovaDemoActor.cpp</span> (copy it into your game module).</p>
+<p><strong>Without Unreal</strong> — use <code>PeerovaCore.h</code> directly:</p>
+<pre><code class="language-cpp">auto srv = peerova::Node::server(R&quot;({&quot;port&quot;:47000})&quot;);   // blocks ≤ ~3 s
+auto cli = peerova::Node::client(srv.ticket());           // or a 6-character connect code
+peerova::Event ev;
+while (cli.poll(ev, 100)) if (ev.type == peerova::EventType::Connected) cli.send(ev.peer, &quot;hi&quot;);</code></pre>
+<h3 id="sending-reliable-or-unreliable">Sending: reliable or unreliable</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>bReliable = true</code></th><th><code>bReliable = false</code></th></tr></thead><tbody><tr><td>Guarantees</td><td>ordered, retransmitted (per channel)</td><td>datagram: may be lost or reordered</td></tr><tr><td>Size</td><td>can be large</td><td>max <strong>1180 bytes</strong> per message (larger → <code>Send</code> returns <code>false</code>)</td></tr><tr><td>Use for</td><td>chat, inventory, RPC, file chunks</td><td>gameplay inputs, positions, voice-like real-time state</td></tr></tbody></table></div>
+<p>Channels are 0..255. Different channels don&#39;t block each other: a large reliable message on channel 0 does
+not delay channel 1.</p>
+<h3 id="receiving-events-tick">Receiving events (Tick)</h3>
+<p><code>UPeerovaSubsystem</code> is an <code>FTickableGameObject</code>: every frame it calls the non-blocking <code>poll</code> and broadcasts up
+to <code>MaxEventsPerTick</code> events (default 4096; the rest wait for the next frame). So <strong>every delegate fires on the
+game thread</strong>, also while the game is paused. You don&#39;t need your own thread.</p>
+<div class="table-wrap"><table><thead><tr><th>Delegate</th><th>When</th></tr></thead><tbody><tr><td><code>OnHostStarted(Ticket)</code></td><td>hosting is ready</td></tr><tr><td><code>OnConnected(Peer)</code></td><td>Host: a client joined. Client: connected to the host</td></tr><tr><td><code>OnMessage(Peer, Data, Channel, bReliable)</code></td><td>data arrived</td></tr><tr><td><code>OnDisconnected(Peer, Reason)</code></td><td>the peer is gone</td></tr><tr><td><code>OnConnectFailed(Reason)</code></td><td>the client could not connect (timeout, wrong token, host full...) or Host failed</td></tr></tbody></table></div>
+<p><strong>Peer ids are <code>int32</code>:</strong> the native id is an unsigned 32-bit number; Blueprint has no <code>uint32</code>, so the plugin
+bit-casts it to <code>int32</code> — ids above 2147483647 show up as <strong>negative numbers</strong>, and they are valid. Treat the
+id as a handle: pass it back unchanged to <code>Send</code>/<code>SendString</code>/<code>Disconnect</code>, compare it, use it as a map key;
+never check <code>Peer &gt;= 0</code>. In C++ you get the native value back with <code>static_cast&lt;uint32&gt;(Peer)</code>.</p>
+<p>Using <code>PeerovaCore.h</code> directly: call <code>node.poll(ev, 0)</code> in your tick loop until it returns <code>false</code>.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>Disconnect(Peer)</code>: closes one connection; both sides get <code>OnDisconnected</code>.</li><li><code>Shutdown()</code>: disconnects everyone and frees the node; safe at any time (also while Host is pending, or from
+inside a delegate). Called automatically when the game instance shuts down. Calling <code>Host</code>/<code>Join</code> again
+replaces the current node.</li><li><code>PeerovaCore.h</code>: <code>node.reset()</code> or destroy the <code>Node</code>. Never destroy it while another thread is inside
+<code>poll</code>/<code>send</code> on it.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li><code>Join</code> returns <code>false</code> (and <code>OnConnectFailed</code> fires immediately) for a malformed ticket, unknown code or bad
+config.</li><li>Host failure (port in use, invalid license...) → <code>OnConnectFailed(Reason)</code>.</li><li><code>Send</code>/<code>SendString</code> return <code>false</code> when there is no node, the channel is outside 0..255, the peer is unknown,
+or an unreliable payload exceeds 1180 bytes. The reason: <code>GetLastError()</code> (text from the native library) and
+the <code>LogPeerova</code> log.</li><li>Reasons in <code>OnConnectFailed</code> / <code>OnDisconnected</code> and the native library&#39;s <code>GetLastError()</code> text are English and start with a stable
+error code, e.g. <code>&quot;E_TIMEOUT: ...&quot;</code>, <code>&quot;E_CODE_NOT_FOUND: ...&quot;</code>, <code>&quot;E_CCU_LIMIT: ...&quot;</code> — compare the part before the <code>:</code> to branch on the
+error type. Full list: <a href="/developers#error-codes">Error codes</a>.</li><li><code>PeerovaCore.h</code> never throws (it builds with exceptions disabled): factories return an invalid <code>Node</code>
+(<code>!node</code>) with <code>node.error</code>; <code>send()</code> returns <code>false</code> and sets <code>node.error</code>.</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p><code>Host(Port, ExtraConfigJson)</code> — <code>ExtraConfigJson</code> is a JSON object:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>license</code></td><td><code>PVA-...</code> license key. Without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>maximum concurrent clients</td></tr><tr><td><code>token</code></td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td>ask the router to open the port, default <code>true</code></td></tr><tr><td><code>private</code></td><td>the ticket contains no IP addresses (sharing it does not reveal the host&#39;s address), default <code>false</code>. On a direct connection players still see the IP — use <code>hide_ip</code> to really hide it</td></tr><tr><td><code>hide_ip</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial. Default <code>false</code></td></tr><tr><td><code>key_file</code></td><td>identity key file, default <code>Saved/Peerova/server.key</code>. Same key ⇒ same ticket</td></tr><tr><td><code>app</code>, <code>share</code></td><td>6-character connect code: <code>app</code> = project id from the Peerova website, <code>share</code> = <code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code></td></tr></tbody></table></div>
+<p><code>Port</code>: UDP port, default <code>47000</code>; <code>0</code> = random free port (overrides <code>port</code> in the JSON).</p>
+<p><code>Join(Ticket, ConfigJson)</code> — <code>ConfigJson</code>: <code>token</code> (must match the host), <code>timeout_ms</code> (default <code>20000</code>), <code>key_file</code> (the
+player&#39;s identity file, created if missing; default: a random key per run). Store it in the user&#39;s app-data folder, e.g.
+<code>FPaths::Combine(FPlatformProcess::UserSettingsDir(), FApp::GetProjectName(), TEXT(&quot;peerova-client.key&quot;))</code> — <strong>the folder must exist</strong>
+(<code>IFileManager::Get().MakeDirectory(Dir, true)</code>). Keeping the file keeps the same identity and the same address on the server; banning by
+address works per player only while they keep that file.</p>
+<p>Connections are automatic: direct first, with the <strong>automatic encrypted route</strong> (still end-to-end encrypted) when networks block direct
+connections. Note: <code>Join</code> with a connect code first looks the code up on the website, which blocks the game
+thread for that request.</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>Scenario 2 (<a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>): keep the game&#39;s networking (Unreal
+replication over UDP 7777, or your own sockets), ship <code>peerova.exe</code> / <code>peerova</code> <strong>with the game</strong>, and let the game start
+<code>peerova client &lt;TICKET&gt; --forward ... --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>hidden</strong>. The server runs <code>peerova server --expose udp:7777</code>
+(an Unreal dedicated server listens on UDP 7777 by default).</p>
+<p>The component below starts <code>peerova</code> with <code>FPlatformProcess::CreateProc</code> (hidden, no console window), reads the pipe in <code>TickComponent</code>
+(non-blocking), splits it into UTF-8 lines and reports <strong>ready</strong> when a line contains the ASCII text <code>server port</code> (the CLI prints
+<code>✔ ĐÃ KẾT NỐI …</code> = &quot;connected&quot;, then <code>✔ Udp 127.0.0.1:7777 → server port 7777</code>, once per <code>--forward</code>). It has failed if the process exits first
+(exit code 1, last line starting with <code>lỗi:</code> = &quot;error:&quot;) or after 30 s (then it is killed). <code>EndPlay</code> kills <code>peerova</code>.</p>
+<blockquote><p><strong>Not compiled inside Unreal</strong> (no Unreal Editor was available to try it) — written against the UE 5 <code>FPlatformProcess</code> API. Please report
+compile errors to Peerova. Rename <code>MYGAME_API</code> to your game module&#39;s API macro.</p></blockquote>
+<pre><code class="language-cpp">// PeerovaTunnelComponent.h — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// NOT compiled inside Unreal (written against the UE 5 FPlatformProcess API) — please report problems.
+#pragma once
+#include &quot;CoreMinimal.h&quot;
+#include &quot;Components/ActorComponent.h&quot;
+#include &quot;PeerovaTunnelComponent.generated.h&quot;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPeerovaTunnelReady);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPeerovaTunnelFailed, const FString&amp;, Reason);
+
+UCLASS(ClassGroup = (Networking), meta = (BlueprintSpawnableComponent))
+class MYGAME_API UPeerovaTunnelComponent : public UActorComponent
+{
+    GENERATED_BODY()
+public:
+    UPeerovaTunnelComponent();
+
+    /** Starts `peerova client &lt;Ticket&gt; --forward &lt;Forward&gt; --key &lt;user settings&gt;/&lt;project&gt;/peerova-client.key`. */
+    UFUNCTION(BlueprintCallable, Category = &quot;Peerova&quot;)
+    bool StartTunnel(const FString&amp; Ticket, const FString&amp; Forward = TEXT(&quot;tcp:8888&quot;), float TimeoutSeconds = 30.f);
+
+    UFUNCTION(BlueprintCallable, Category = &quot;Peerova&quot;)
+    void StopTunnel();
+
+    UFUNCTION(BlueprintPure, Category = &quot;Peerova&quot;)
+    bool IsReady() const { return bReady; }
+
+    /** The local port is open: connect your existing socket code / ClientTravel to 127.0.0.1 now. */
+    UPROPERTY(BlueprintAssignable, Category = &quot;Peerova&quot;)
+    FPeerovaTunnelReady OnReady;
+
+    /** Start failed, timed out, or (after OnReady) the connection was lost. */
+    UPROPERTY(BlueprintAssignable, Category = &quot;Peerova&quot;)
+    FPeerovaTunnelFailed OnFailed;
+
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    void Fail(const FString&amp; Reason);
+    FProcHandle Proc;
+    void* ReadPipe = nullptr;
+    void* WritePipe = nullptr;
+    TArray&lt;uint8&gt; Pending;   // bytes not yet split into lines
+    FString LastLine;        // last output line, e.g. &quot;lỗi: ...&quot; before exit code 1
+    double Deadline = 0.0;
+    bool bReady = false;
+};</code></pre>
+<pre><code class="language-cpp">// PeerovaTunnelComponent.cpp — NOT compiled inside Unreal.
+#include &quot;PeerovaTunnelComponent.h&quot;
+#include &quot;HAL/FileManager.h&quot;
+#include &quot;HAL/PlatformProcess.h&quot;
+#include &quot;HAL/PlatformTime.h&quot;
+#include &quot;Misc/App.h&quot;
+#include &quot;Misc/Paths.h&quot;
+
+UPeerovaTunnelComponent::UPeerovaTunnelComponent()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bStartWithTickEnabled = false;
+}
+
+bool UPeerovaTunnelComponent::StartTunnel(const FString&amp; Ticket, const FString&amp; Forward, float TimeoutSeconds)
+{
+    StopTunnel();
+#if PLATFORM_WINDOWS
+    const FString Exe = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT(&quot;peerova.exe&quot;));   // next to the game binary
+#else
+    const FString Exe = FPaths::Combine(FPlatformProcess::BaseDir(), TEXT(&quot;peerova&quot;));       // must be executable
+#endif
+    // &lt;appdata&gt;/&lt;game&gt;/peerova-client.key — the folder must exist
+    const FString KeyDir = FPaths::Combine(FPlatformProcess::UserSettingsDir(), FApp::GetProjectName());
+    IFileManager::Get().MakeDirectory(*KeyDir, /*Tree*/ true);
+    const FString Key = FPaths::Combine(KeyDir, TEXT(&quot;peerova-client.key&quot;));
+    const FString Args = FString::Printf(TEXT(&quot;client \&quot;%s\&quot; --forward %s --key \&quot;%s\&quot;&quot;), *Ticket, *Forward, *Key);
+
+    if (!FPlatformProcess::CreatePipe(ReadPipe, WritePipe))
+    {
+        Fail(TEXT(&quot;CreatePipe failed&quot;));
+        return false;
+    }
+    Proc = FPlatformProcess::CreateProc(*Exe, *Args, /*bLaunchDetached*/ false, /*bLaunchHidden*/ true,
+        /*bLaunchReallyHidden*/ true, /*OutProcessID*/ nullptr, /*PriorityModifier*/ 0,
+        /*OptionalWorkingDirectory*/ nullptr, /*PipeWriteChild*/ WritePipe);
+    if (!Proc.IsValid())
+    {
+        Fail(FString::Printf(TEXT(&quot;could not start %s&quot;), *Exe));
+        return false;
+    }
+    Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+    SetComponentTickEnabled(true);   // the pipe is polled in TickComponent (non-blocking)
+    return true;
+}
+
+void UPeerovaTunnelComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (!Proc.IsValid()) return;
+
+    const bool bRunning = FPlatformProcess::IsProcRunning(Proc);   // check first, then drain what it wrote
+
+    // Drain the pipe every tick (a full pipe stalls peerova) and split it into UTF-8 lines.
+    TArray&lt;uint8&gt; Chunk;
+    while (FPlatformProcess::ReadPipeToArray(ReadPipe, Chunk) &amp;&amp; Chunk.Num() &gt; 0)
+    {
+        Pending.Append(Chunk);
+        Chunk.Reset();
+    }
+    int32 Nl;
+    while (Pending.Find(uint8(&#39;\n&#39;), Nl))
+    {
+        FUTF8ToTCHAR Conv(reinterpret_cast&lt;const ANSICHAR*&gt;(Pending.GetData()), Nl);
+        FString Line(Conv.Length(), Conv.Get());
+        Pending.RemoveAt(0, Nl + 1);
+        Line.TrimEndInline();                                         // strips &quot;\r&quot;
+        if (Line.IsEmpty()) continue;
+        UE_LOG(LogTemp, Log, TEXT(&quot;[peerova] %s&quot;), *Line);
+        LastLine = Line;
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (!bReady &amp;&amp; Line.Contains(TEXT(&quot;server port&quot;)))
+        {
+            bReady = true;
+            OnReady.Broadcast();
+        }
+    }
+
+    if (!bRunning)
+    {
+        int32 Code = 0;
+        FPlatformProcess::GetProcReturnCode(Proc, &amp;Code);
+        Fail(bReady ? TEXT(&quot;connection lost&quot;)
+                    : FString::Printf(TEXT(&quot;peerova exited (code %d): %s&quot;), Code, *LastLine));
+    }
+    else if (!bReady &amp;&amp; FPlatformTime::Seconds() &gt; Deadline)
+    {
+        Fail(TEXT(&quot;timed out&quot;));
+    }
+}
+
+void UPeerovaTunnelComponent::Fail(const FString&amp; Reason)
+{
+    StopTunnel();
+    OnFailed.Broadcast(Reason);
+}
+
+void UPeerovaTunnelComponent::StopTunnel()
+{
+    if (Proc.IsValid())
+    {
+        if (FPlatformProcess::IsProcRunning(Proc)) FPlatformProcess::TerminateProc(Proc, /*KillTree*/ true);
+        FPlatformProcess::CloseProc(Proc);
+    }
+    if (ReadPipe || WritePipe) FPlatformProcess::ClosePipe(ReadPipe, WritePipe);
+    ReadPipe = WritePipe = nullptr;
+    Pending.Reset();
+    bReady = false;
+    SetComponentTickEnabled(false);
+}
+
+void UPeerovaTunnelComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    StopTunnel();   // kill peerova when the level / game ends
+    Super::EndPlay(EndPlayReason);
+}</code></pre>
+<p>Usage (e.g. in a <code>PlayerController</code> or a menu):</p>
+<pre><code class="language-cpp">Tunnel = CreateDefaultSubobject&lt;UPeerovaTunnelComponent&gt;(TEXT(&quot;PeerovaTunnel&quot;));   // in the constructor
+// ...
+Tunnel-&gt;OnReady.AddDynamic(this, &amp;AMyPlayerController::HandleTunnelReady);   // UFUNCTION void()
+Tunnel-&gt;OnFailed.AddDynamic(this, &amp;AMyPlayerController::HandleTunnelFailed); // UFUNCTION void(const FString&amp; Reason)
+Tunnel-&gt;StartTunnel(TEXT(&quot;pvt_...&quot;), TEXT(&quot;udp:7777&quot;));                        // ticket embedded in the game
+
+void AMyPlayerController::HandleTunnelReady()
+{
+    ClientTravel(TEXT(&quot;127.0.0.1:7777&quot;), TRAVEL_Absolute);   // existing netcode, nothing else changes
+}</code></pre>
+<p>Notes:</p>
+<ul><li>Package <code>peerova.exe</code> next to the game binary, e.g. in <code>&lt;YourGame&gt;.Build.cs</code>:
+<code>RuntimeDependencies.Add(&quot;$(TargetOutputDir)/peerova.exe&quot;, Path.Combine(ModuleDirectory, &quot;../../ThirdParty/Peerova/peerova.exe&quot;));</code>
+(<code>FPlatformProcess::BaseDir()</code> is that binary folder). Linux/macOS: the <code>peerova</code> file must be executable; macOS: codesign it with the app.</li><li>Windows: <code>CreateProc</code> sends both stdout and stderr to the pipe. If the <code>lỗi:</code> line does not show up on your platform/engine version, the
+exit code <code>1</code> still tells you it failed.</li><li>If <code>peerova</code> must stop even when the game crashes, use the plain C++ <code>PeerovaTunnel</code> class (<code>peerova_tunnel.hpp</code>) from the
+<a href="/developers/c#existing-game-run-peerova-hidden">C/C++ README</a> — on Windows it uses a <em>job object</em>. That header uses no UE types, so it
+works in Unreal builds too (Windows: wrap its <code>#include</code> in <code>&quot;Windows/AllowWindowsPlatformTypes.h&quot;</code> / <code>&quot;Windows/HideWindowsPlatformTypes.h&quot;</code>);
+it has not been tried inside Unreal either.</li><li>Mobile / consoles can&#39;t spawn child processes → use <code>UPeerovaSubsystem</code>. <code>peerova stdio</code> does <strong>not</strong> open local ports (it is the
+message SDK as JSON lines), so it does not fit this pattern.</li></ul>
+<h3 id="players-never-type-anything">Players never type anything</h3>
+<p>Players never type a ticket or a code: embed the ticket in the game, or fetch the latest ticket from your own URL at startup (falling back
+to the embedded one). 6-character codes (<strong>Get Room Code</strong>) are only for inviting friends to player-hosted rooms. Details and multi-server
+failover (<code>peerova ticket merge</code>): <a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<p><strong>Game servers:</strong> several ports in one process, a separate Remote Desktop for admins, one <code>127.a.b.c</code> address per player + banning,
+hiding the server IP, VPN mode — see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the host&#39;s identity: anyone who has it can impersonate the host. Keep it secret, never commit
+it, never package it as content (the default location <code>Saved/</code> is not packaged).</li><li>The ticket is meant to be shared with players. <code>token</code> and <code>license</code> are secrets — don&#39;t hard-code the
+license in builds you give to players unless they are the ones hosting.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (command-line tool) for a network diagnosis.</li><li><strong>Library not loaded</strong> (log <code>Peerova: could not load peerova.dll</code>, or link errors): check the files are in
+<code>ThirdParty/PeerovaLibrary/lib/&lt;Platform&gt;/</code>; Windows also needs <code>peerova.dll.lib</code>.</li><li><strong><code>OnConnectFailed</code> with a timeout</strong>: check the ticket/code is current and the host is running; run
+<code>peerova doctor</code> on both machines.</li><li><strong>The 4th client is refused</strong>: the host is in dev mode (max 3 clients) — add a <code>license</code>.</li><li><strong>Unreliable <code>Send</code> returns <code>false</code></strong>: payload &gt; 1180 bytes; send it reliable or split it.</li><li><strong>Can&#39;t send to a peer with a negative id</strong>: you are filtering on <code>Peer &gt;= 0</code> — negative ids are valid (see
+Peer ids).</li><li><strong>Host fails with <code>hide_ip</code></strong>: your plan does not include hiding the IP (Pro/Studio/Enterprise or the trial).</li><li><strong><code>UPeerovaTunnelComponent</code> fires <code>OnFailed</code></strong>: check the <code>[peerova]</code> log lines — wrong ticket, server unreachable, local port in use
+(use <code>--forward udp:17777=7777</code> and <code>ClientTravel(&quot;127.0.0.1:17777&quot;)</code>), or <code>peerova.exe</code> is not next to the binary.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Do I need port forwarding / a static IP?</strong> No; an open port only makes direct connections faster.</li><li><strong>Can I keep Unreal&#39;s own netcode/replication?</strong> Yes — <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>.</li><li>More: <a href="/developers#16-faq-1">guide FAQ</a>, <a href="/developers#15-troubleshooting">Troubleshooting</a>.</li></ul>
+<h3 id="checking-without-unreal">Checking without Unreal</h3>
+<p>Build and run <code>examples/core_demo.cpp</code> on Linux (from the SDK package&#39;s <code>bindings/unreal</code> folder):</p>
+<pre><code class="language-sh">g++ -std=c++17 -IPeerova/Source/ThirdParty/PeerovaLibrary/include -IPeerova/Source/Peerova/Public \
+    examples/core_demo.cpp -L../../lib/linux-x86_64 -lpeerova -Wl,-rpath,&#39;$ORIGIN&#39; -o core_demo
+cp ../../lib/linux-x86_64/libpeerova.so .
+./core_demo server 10                 # prints &quot;ticket: pvt_...&quot;
+./core_demo client pvt_... 5          # another terminal: positions at 20 Hz + one chat line per second</code></pre></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

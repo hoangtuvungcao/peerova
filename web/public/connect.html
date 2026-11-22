@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Connect codes &amp; public services — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mã kết nối &amp; dịch vụ công khai — Peerova</title>
+<meta name="description" content="Enter a 6-character Peerova connect code to reach a service or room directly, or browse an app’s public services.">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Connect codes &amp; public services — Peerova">
+<meta property="og:description" content="Enter a 6-character Peerova connect code to reach a service or room directly, or browse an app’s public services.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/rooms.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Mã kết nối</span><span lang="en">Connect code</span></div>
+      <h1><span lang="vi">Kết nối bằng mã 6 ký tự</span><span lang="en">Connect with a 6-character code</span></h1>
+      <p class="text-2"><span lang="vi">Nhập mã bạn được gửi (vd. <code>K7Q2XD</code>) để xem dịch vụ chia sẻ và lệnh kết nối chính xác. Dùng cho web app, API, SSH/RDP, database, game… Dữ liệu vẫn đi thẳng P2P.</span><span lang="en">Enter the code you were given (e.g. <code>K7Q2XD</code>) to see the service / room and the exact connect command. Works for web apps, APIs, SSH/RDP, databases, games… Data still flows directly peer-to-peer.</span></p>
+    </div>
+    <form id="code-form" class="code-form" novalidate>
+      <label for="code" class="sr-only"><span lang="vi">Mã kết nối</span><span lang="en">Connect code</span></label>
+      <input id="code" name="code" class="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="K7Q2XD" aria-describedby="code-msg">
+      <button class="btn btn-primary btn-lg" type="submit"><span lang="vi">Tìm</span><span lang="en">Look up</span></button>
+    </form>
+    <div class="form-msg center" id="code-msg" role="alert"></div>
+    <div id="room-result"></div>
+  </div>
+</section>
+<section id="directory">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Dịch vụ công khai</span><span lang="en">Public services</span></div>
+      <h2><span lang="vi">Danh sách dịch vụ chia sẻ công khai của một ứng dụng</span><span lang="en">Public shared services of an app</span></h2>
+      <p class="text-2"><span lang="vi">Chủ ứng dụng chia sẻ link <code>/connect?app=prj_…</code>. Chỉ hiện thông tin công khai; không hiện ticket.</span><span lang="en">App owners share a <code>/connect?app=prj_…</code> link. Only public metadata is shown; tickets never are.</span></p>
+    </div>
+    <div id="dir"></div>
+  </div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

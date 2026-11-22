@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Python — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Python: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Python — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Python: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/python">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Python — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Python</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</a><a href="#người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#ví-dụ">Ví dụ</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a></div><div lang="en"><h4>Python</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#where-to-put-the-native-library">Where to put the native library</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#config-options">Config options</a><a href="#players-never-type-anything">Players never type anything</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#example">Example</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Python</div>
+<h1>Peerova cho Python</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=python#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p>Binding Python cho Peerova: kết nối peer-to-peer trực tiếp, mã hoá đầu-cuối. Chỉ một file <code>peerova.py</code>,
+dùng <code>ctypes</code> của thư viện chuẩn, không cần cài gói nào.</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>SDK (module này)</strong> — game/app mới hoặc sẵn sàng thay lớp mạng, hoặc host trong game: cách 3/4 trong
+<a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>.</li><li><strong>Code socket có sẵn, không muốn sửa</strong> — chương trình Python tự chạy <code>peerova client --forward</code> ẩn rồi kết nối
+<code>127.0.0.1</code> (cách 2): xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>.</li></ul>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Python 3.8 trở lên (CPython hoặc PyPy có <code>ctypes</code>).</li><li>Thư viện native Peerova cho hệ điều hành của bạn.</li></ul>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<p>Trong gói SDK: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> và binary <code>peerova</code>),
+<code>lib/windows-x86_64/peerova.dll</code> (+ <code>peerova.exe</code>), <code>bindings/python/</code>.</p>
+<p><code>peerova.py</code> tìm thư viện theo thứ tự: biến môi trường <code>PEEROVA_LIB</code> (đường dẫn đầy đủ tới file) → cùng thư mục
+với <code>peerova.py</code> → thư mục <code>lib/&lt;nền tảng&gt;</code> của SDK → đường tìm kiếm mặc định của hệ thống.</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>File</th><th>Đặt ở đâu</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.dll</code></td><td>cạnh <code>peerova.py</code> (hoặc cạnh file <code>.exe</code> nếu bạn đóng gói bằng PyInstaller), hoặc <code>PEEROVA_LIB</code>. SDK <strong>không</strong> cần <code>wintun.dll</code> — file đó chỉ dùng cho chế độ VPN của công cụ dòng lệnh <code>peerova</code>.</td></tr><tr><td>Linux</td><td><code>libpeerova.so</code></td><td>cạnh <code>peerova.py</code>, hoặc thư mục trong <code>LD_LIBRARY_PATH</code>, hoặc <code>PEEROVA_LIB=/đường/dẫn/libpeerova.so</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td>liên hệ Peerova để nhận bản build này. Khi có file: đặt cạnh <code>peerova.py</code> hoặc dùng <code>PEEROVA_LIB</code>; trong app bundle đặt vào <code>Contents/Frameworks</code>.</td></tr></tbody></table></div>
+<h3 id="cài-đặt">Cài đặt</h3>
+<ol><li>Chép <code>bindings/python/peerova.py</code> vào project (hoặc thêm thư mục đó vào <code>sys.path</code>).</li><li>Chép thư viện native cạnh nó, hoặc đặt <code>PEEROVA_LIB</code>.</li><li>Kiểm tra: <code>python3 -c &quot;import peerova; print(peerova.version())&quot;</code>.</li></ol>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>Server:</p>
+<pre><code class="language-python">import peerova
+
+srv = peerova.Server(port=47000, key_file=&quot;server.key&quot;)   # chặn tới khi có ticket (≤ ~3 s)
+print(&quot;ticket:&quot;, srv.ticket)                               # gửi chuỗi này cho client
+
+while True:
+    ev = srv.poll(0.1)
+    if ev and ev.type == peerova.MESSAGE:
+        srv.send(ev.peer, b&quot;echo: &quot; + ev.data)             # trả lời</code></pre>
+<p>Mã kết nối 6 ký tự (thay cho ticket dài): khởi động server với <code>app</code> (mã project lấy trên website Peerova) và
+<code>share</code>, rồi đọc mã kết nối qua <code>srv.room_code</code>. Mã do website cấp ngay sau khi khởi động, nên giá trị
+có thể là <code>None</code> lúc đầu — đọc lại sau ít giây.</p>
+<pre><code class="language-python">srv = peerova.Server(app=&quot;prj_xxx&quot;, share={&quot;name&quot;: &quot;Phòng của Lan&quot;, &quot;public&quot;: True, &quot;max&quot;: 8})
+code = srv.room_code      # ví dụ &quot;K7Q2XD&quot;, hoặc None nếu chưa có</code></pre>
+<p>Client (truyền ticket <strong>hoặc</strong> mã 6 ký tự):</p>
+<pre><code class="language-python">import peerova
+
+cli = peerova.Client(&quot;pvt_...&quot;)            # hoặc peerova.Client(&quot;K7Q2XD&quot;)
+ev = cli.poll(20)                          # chờ CONNECTED hoặc CONNECT_FAILED
+if ev and ev.type == peerova.CONNECTED:
+    cli.send(ev.peer, b&quot;hello&quot;)
+elif ev and ev.type == peerova.CONNECT_FAILED:
+    print(&quot;lỗi:&quot;, ev.text)</code></pre>
+<p>Kết nối là tự động: thử kết nối trực tiếp trước; nếu mạng chặn, Peerova tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá
+đầu-cuối) rồi chuyển sang trực tiếp khi có thể. Bạn không cần cấu hình gì thêm.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<pre><code class="language-python">node.send(peer, data, channel=0, reliable=True)</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable=True</code> (mặc định)</th><th><code>reliable=False</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự trong cùng channel</td><td>có thể mất hoặc đến sai thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> (<code>peerova.MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, từng khúc file</td><td>input gameplay, vị trí, trạng thái realtime kiểu giọng nói</td></tr></tbody></table></div>
+<ul><li><code>channel</code> từ 0 đến 255. Các channel độc lập: một tin reliable bị chậm trên channel 0 không làm kẹt channel 1.
+Ví dụ: chat ở channel 0, vị trí ở channel 1, tải file ở channel 2.</li><li><code>data</code> là <code>bytes</code>/<code>bytearray</code>/<code>memoryview</code>; <code>str</code> được gửi dưới dạng UTF-8.</li><li>Với dữ liệu realtime, gửi trạng thái mới nhất thường xuyên (ví dụ 20 lần/giây) thay vì gửi lại tin bị mất.</li></ul>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>poll(timeout)</code> trả về một <code>peerova.Event</code> hoặc <code>None</code>:</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Ý nghĩa</th><th>Trường liên quan</th></tr></thead><tbody><tr><td><code>peerova.CONNECTED</code></td><td>có peer kết nối (server: một client mới; client: đã vào server)</td><td><code>peer</code></td></tr><tr><td><code>peerova.MESSAGE</code></td><td>có tin nhắn</td><td><code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code> (<code>bytes</code>), <code>text</code></td></tr><tr><td><code>peerova.DISCONNECTED</code></td><td>peer rời đi</td><td><code>peer</code>, <code>text</code> = lý do</td></tr><tr><td><code>peerova.CONNECT_FAILED</code></td><td>(client) kết nối thất bại</td><td><code>text</code> = lý do</td></tr></tbody></table></div>
+<p><code>timeout=0</code> trả về ngay; <code>timeout&gt;0</code> chặn luồng gọi tối đa chừng đó giây (GIL được nhả trong lúc chờ).
+<code>node.events(timeout=1.0)</code> là generator trả về sự kiện cho tới khi <code>timeout</code> giây trôi qua mà không có gì.</p>
+<p><strong>Quy tắc luồng:</strong> mỗi node an toàn đa luồng — <code>send</code>, <code>disconnect</code>, <code>peer_count</code> gọi được từ bất kỳ luồng nào,
+kể cả khi luồng khác đang chờ trong <code>poll</code>. Chỉ nên có <strong>một</strong> luồng <code>poll</code> cho mỗi node. <strong>Không bao giờ</strong> gọi
+<code>close()</code> khi một luồng khác còn đang ở trong <code>poll</code> của node đó: dừng luồng poll trước, rồi mới <code>close()</code>.</p>
+<p>Mẫu dùng luồng thường:</p>
+<pre><code class="language-python">import threading, peerova
+
+srv = peerova.Server(port=47000)
+stop = threading.Event()
+
+def poll_loop():
+    while not stop.is_set():
+        ev = srv.poll(0.1)          # timeout ngắn để thấy cờ stop nhanh
+        if ev and ev.type == peerova.MESSAGE:
+            handle(ev)
+
+t = threading.Thread(target=poll_loop, daemon=True)
+t.start()
+# ... luồng chính làm việc khác, gọi srv.send(...) thoải mái ...
+stop.set(); t.join(); srv.close()   # dừng poll trước, rồi mới close</code></pre>
+<p>Mẫu asyncio (chạy <code>poll</code> có timeout trong thread pool để không chặn event loop):</p>
+<pre><code class="language-python">import asyncio, peerova
+
+async def main():
+    loop = asyncio.get_running_loop()
+    cli = peerova.Client(&quot;pvt_...&quot;)
+    running = True
+
+    async def poll_loop():
+        while running:
+            ev = await loop.run_in_executor(None, cli.poll, 0.1)   # tối đa 1 lần poll đang chạy
+            if ev:
+                await on_event(ev)
+
+    task = asyncio.create_task(poll_loop())
+    try:
+        await do_work(cli)          # cli.send(...) gọi thẳng từ coroutine được
+    finally:
+        running = False
+        await task                  # chờ lần poll đang chạy trả về
+        cli.close()
+
+asyncio.run(main())</code></pre>
+<p>Vòng lặp game (một luồng): mỗi frame gọi <code>poll()</code> (timeout 0) lặp lại cho tới khi nhận <code>None</code>.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node.disconnect(peer)</code>: đóng kết nối tới một peer (server đá client, hoặc client rời server).</li><li><code>node.close()</code>: ngắt tất cả và giải phóng node; gọi hai lần cũng an toàn. Hoặc dùng <code>with</code>:
+<code>with peerova.Server(...) as srv: ...</code>.</li><li>Sau <code>close()</code>, mọi lời gọi khác ném <code>PeerovaError(&quot;node is closed&quot;)</code>.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<p>Mọi lỗi ném <code>peerova.PeerovaError</code>: <code>e.code</code> là mã lỗi ổn định (<code>peerova.E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CODE_NOT_FOUND</code>…, bảng: <a href="/developers#mã-lỗi">Mã lỗi</a>); <code>str(e)</code> là văn bản tiếng Anh <code>&quot;E_NAME: ...&quot;</code>. Lý do <code>CONNECT_FAILED</code>/<code>DISCONNECTED</code>: <code>ev.error_code</code>.</p>
+<pre><code class="language-python">try:
+    srv = peerova.Server(port=47000)
+except peerova.PeerovaError as e:
+    print(&quot;không khởi động được:&quot;, e)      # ví dụ: cổng đã bị dùng
+
+ev = cli.poll(20)
+if ev and ev.type == peerova.CONNECT_FAILED:
+    if ev.error_code == peerova.E_ACCESS_DENIED:
+        ask_for_new_token()
+    elif ev.error_code == peerova.E_TIMEOUT:
+        show_retry()                         # gợi ý người dùng chạy `peerova doctor`
+    log(peerova.error_code_name(ev.error_code), ev.text)   # &quot;E_TIMEOUT&quot;, &quot;E_TIMEOUT: could not connect: ...&quot;</code></pre>
+<p>Xử lý theo <code>e.code</code> / <code>ev.error_code</code>, đừng phân tích văn bản.</p>
+<ul><li><code>Server(...)</code>: không mở được cổng, config sai, license không hợp lệ.</li><li><code>Client(...)</code>: ticket/mã sai định dạng. Lỗi mạng <strong>không</strong> ném ngoại lệ — chúng đến dưới dạng sự kiện
+<code>CONNECT_FAILED</code> (ví dụ hết <code>timeout_ms</code>).</li><li><code>send(...)</code>: peer đã rời, tin unreliable quá 1180 byte, channel ngoài 0..255.</li><li>Không tìm thấy thư viện native khi <code>import peerova</code>: <code>OSError</code>.</li></ul>
+<h3 id="tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</h3>
+<p>Truyền dưới dạng keyword argument.</p>
+<p>Server (<code>peerova.Server(**config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng lắng nghe; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server. Cùng key ⇒ cùng ticket. Tự tạo nếu chưa có.</td></tr><tr><td><code>license</code></td><td>—</td><td>key <code>PVA-...</code>. Không có: chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>số client đồng thời tối đa (không vượt license)</td></tr><tr><td><code>token</code></td><td>—</td><td>bí mật chung mà client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>True</code></td><td>thử mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>False</code></td><td>ticket không chứa địa chỉ IP của server (khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật dùng <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td><code>False</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã project trên website Peerova (để có mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;, &quot;public&quot;, &quot;max&quot;, &quot;mode&quot;, &quot;region&quot;}</code>: công bố mã kết nối 6 ký tự</td></tr></tbody></table></div>
+<p>Client (<code>peerova.Client(ticket_or_code, **config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>phải trùng <code>token</code> của server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>quá thời gian này mà chưa kết nối được → <code>CONNECT_FAILED</code></td></tr><tr><td><code>key_file</code></td><td>— (mỗi lần chạy một khoá mới)</td><td>file danh tính client (tạo nếu chưa có, thư mục phải tồn tại), ví dụ <code>&lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code>: giữ file thì người chơi giữ cùng danh tính và cùng địa chỉ ổn định trên server; chặn theo địa chỉ chỉ có tác dụng khi họ còn giữ file — muốn chắc chắn dùng tài khoản/token</td></tr></tbody></table></div>
+<h3 id="người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</h3>
+<p>Người chơi không cần gõ ticket hay mã: nhúng ticket vào game, hoặc tải ticket mới nhất từ URL của bạn khi game khởi động
+(dùng ticket nhúng nếu tải lỗi). Mã 6 ký tự chỉ dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết:
+<a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<pre><code class="language-python">import urllib.request
+ticket = EMBEDDED_TICKET                                   # ticket nhúng trong bản build
+try:
+    with urllib.request.urlopen(&quot;https://mygame.example.com/peerova-ticket.txt&quot;, timeout=5) as r:
+        ticket = r.read().decode().strip()
+except OSError:
+    pass
+cli = peerova.Client(ticket, key_file=key_path)</code></pre>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Khi code socket đã có và bạn không muốn đổi sang message SDK: phát hành công cụ dòng lệnh <code>peerova</code> (<code>peerova.exe</code> trên
+Windows) kèm chương trình, chạy <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>ẩn</strong>
+(không cửa sổ console), chờ dòng chứa chuỗi ASCII <code>server port</code> (<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>), rồi code
+socket cũ kết nối <code>127.0.0.1:8888</code>. Process thoát trước (mã <code>1</code>, stderr bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây = thất bại.
+Máy chủ chạy <code>peerova server --expose tcp:8888</code>.</p>
+<pre><code class="language-python"># peerova_tunnel.py — Python 3.8+. Runs the bundled `peerova` CLI hidden and waits until the local port is open.
+import atexit, os, subprocess, sys, threading, time
+
+def start_tunnel(exe, ticket, forward, key_file, timeout=30.0, on_log=print):
+    &quot;&quot;&quot;Returns the running Popen once the forwarded port is open on 127.0.0.1, or None on failure/timeout.&quot;&quot;&quot;
+    os.makedirs(os.path.dirname(os.path.abspath(key_file)), exist_ok=True)
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == &quot;win32&quot; else 0   # no console window
+    p = subprocess.Popen(
+        [exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, key_file],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=flags)
+    atexit.register(stop_tunnel, p)
+    ready = threading.Event()
+
+    def reader():
+        for line in p.stdout:
+            on_log(line.rstrip())
+            # &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if &quot;server port&quot; in line:
+                ready.set()
+    threading.Thread(target=reader, daemon=True).start()
+
+    deadline = time.monotonic() + timeout
+    while not ready.wait(0.1):
+        if p.poll() is not None or time.monotonic() &gt; deadline:
+            stop_tunnel(p)
+            return None
+    return p
+
+def stop_tunnel(p):
+    if p.poll() is None:
+        p.kill()
+        p.wait()</code></pre>
+<pre><code class="language-python">import os, sys
+from peerova_tunnel import start_tunnel
+
+here = os.path.dirname(os.path.abspath(sys.argv[0]))
+exe = os.path.join(here, &quot;peerova.exe&quot; if sys.platform == &quot;win32&quot; else &quot;peerova&quot;)
+appdata = os.environ.get(&quot;APPDATA&quot;) or os.path.expanduser(&quot;~/.local/share&quot;)
+key = os.path.join(appdata, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+tunnel = start_tunnel(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)
+if tunnel:
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888)    # your existing socket code, unchanged
+else:
+    show_error(&quot;Could not reach the server&quot;)</code></pre>
+<ul><li>Thư mục của <code>--key</code> được tạo sẵn; giữ file này thì người chơi giữ cùng danh tính (cấm người chơi theo địa chỉ hoạt động đúng).</li><li><code>peerova client</code> thoát khi mất kết nối (trừ khi thêm <code>--reconnect</code>) — kiểm tra <code>tunnel.poll() is not None</code> để báo &quot;mất kết nối&quot;.
+<code>--token SECRET</code> nếu máy chủ yêu cầu token.</li><li>Linux/macOS: <code>chmod +x peerova</code>. Chỉ dùng được ở nơi chạy được process con (desktop, server); không dùng được trên điện thoại.</li><li><code>peerova stdio</code> <strong>không</strong> mở cổng local — nó là SDK message qua JSON lines, không thay được cách này.</li><li>Mẫu cho các ngôn ngữ khác: <a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>.</li></ul>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Nhiều cổng trong một process, tách Remote Desktop cho admin, mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>,
+<code>hide_ip</code>, chế độ VPN: xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, <strong>không</strong> commit vào git.</li><li>Ticket không phải bí mật (giống địa chỉ máy chủ): cứ nhúng vào game hoặc chia sẻ cho client.</li><li><code>token</code> và <code>license</code> là bí mật: không đưa vào mã nguồn công khai hay bản build phía client (trừ <code>token</code> nếu
+bạn chủ ý cho client biết).</li><li>Toàn bộ lưu lượng được mã hoá đầu-cuối.</li></ul>
+<h3 id="ví-dụ">Ví dụ</h3>
+<p><span class="mdoc-ref"><code>examples/chat.py</code></span>: chat + đồng bộ vị trí. Server dùng mẫu luồng thường, client dùng asyncio.
+Vị trí gửi unreliable ~20 Hz, dòng chat gửi reliable, server chuyển tiếp cho các client khác.</p>
+<pre><code class="language-sh">python3 examples/chat.py server --key server.key          # in ra: TICKET pvt_...
+python3 examples/chat.py client pvt_...                   # gõ một dòng rồi Enter để chat
+python3 examples/chat.py client pvt_... --seconds 10      # tự thoát sau 10 giây</code></pre>
+<p>Test: <code>python3 test_peerova.py</code>.</p>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh <code>peerova</code> trong SDK) để chẩn đoán mạng.</li><li><code>OSError: cannot find libpeerova.so</code>: đặt thư viện cạnh <code>peerova.py</code> hoặc đặt <code>PEEROVA_LIB</code> tới đường dẫn đầy đủ.
+Trên Windows, kiểm tra đúng kiến trúc (Python 64-bit cần <code>peerova.dll</code> 64-bit).</li><li><code>CONNECT_FAILED</code> sau khoảng 20 giây (timeout): kiểm tra ticket/mã, server còn chạy không, <code>token</code> có khớp không,
+rồi chạy <code>peerova doctor</code> ở cả hai phía.</li><li>Client thứ 4 không vào được: server đang chạy chế độ dev (không có <code>license</code>) — tối đa 3 client.</li><li><code>send(..., reliable=False)</code> ném lỗi: payload quá 1180 byte (<code>E_TOO_LARGE</code>). Chia nhỏ hoặc gửi reliable.</li><li><code>E_IO</code> khi khởi động: thư mục của <code>key_file</code> không tồn tại / không ghi được.</li><li>Code socket cũ không kết nối được <code>127.0.0.1:8888</code>: process <code>peerova client --forward</code> chưa sẵn sàng hoặc đã thoát — xem log của nó.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không. Kết nối là tự động; mở port chỉ giúp nhanh hơn.</li><li><strong>Game có sẵn không sửa code được không?</strong> Được — xem <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>.</li><li><strong>Ticket có phải bí mật không?</strong> Không; <code>server.key</code>, <code>license</code> và <code>token</code> mới là bí mật.</li></ul>
+<p>Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+<div lang="en"><p>Python binding for Peerova: direct peer-to-peer connections, end-to-end encrypted. A single file, <code>peerova.py</code>,
+built on the standard library&#39;s <code>ctypes</code> — nothing to install.</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>SDK (this module)</strong> — a new game/app, or one ready to replace its networking, or host-in-game: options 3/4 in
+<a href="/developers#1-choosing-an-integration">guide §1</a>.</li><li><strong>Existing socket code you don&#39;t want to change</strong> — your Python program starts <code>peerova client --forward</code> hidden and
+connects to <code>127.0.0.1</code> (option 2): see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>.</li></ul>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Python 3.8 or newer (CPython, or PyPy with <code>ctypes</code>).</li><li>The Peerova native library for your operating system.</li></ul>
+<h3 id="where-to-put-the-native-library">Where to put the native library</h3>
+<p>SDK package layout: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> and the <code>peerova</code>
+binary), <code>lib/windows-x86_64/peerova.dll</code> (+ <code>peerova.exe</code>), <code>bindings/python/</code>.</p>
+<p><code>peerova.py</code> looks for the library in this order: the <code>PEEROVA_LIB</code> environment variable (full path to the file) →
+the folder containing <code>peerova.py</code> → the SDK&#39;s <code>lib/&lt;platform&gt;</code> folder → the system&#39;s default search path.</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>File</th><th>Where</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.dll</code></td><td>next to <code>peerova.py</code> (or next to the <code>.exe</code> if you bundle with PyInstaller), or <code>PEEROVA_LIB</code>. The SDK does <strong>not</strong> need <code>wintun.dll</code> — that file is only used by the VPN mode of the <code>peerova</code> command-line tool.</td></tr><tr><td>Linux</td><td><code>libpeerova.so</code></td><td>next to <code>peerova.py</code>, or a folder on <code>LD_LIBRARY_PATH</code>, or <code>PEEROVA_LIB=/path/to/libpeerova.so</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td>contact Peerova for this build. Once you have it: next to <code>peerova.py</code> or via <code>PEEROVA_LIB</code>; inside an app bundle put it in <code>Contents/Frameworks</code>.</td></tr></tbody></table></div>
+<h3 id="install">Install</h3>
+<ol><li>Copy <code>bindings/python/peerova.py</code> into your project (or add that folder to <code>sys.path</code>).</li><li>Copy the native library next to it, or set <code>PEEROVA_LIB</code>.</li><li>Check: <code>python3 -c &quot;import peerova; print(peerova.version())&quot;</code>.</li></ol>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-python">import peerova
+
+srv = peerova.Server(port=47000, key_file=&quot;server.key&quot;)   # blocks until the ticket is ready (&lt;= ~3 s)
+print(&quot;ticket:&quot;, srv.ticket)                               # give this string to clients
+
+while True:
+    ev = srv.poll(0.1)
+    if ev and ev.type == peerova.MESSAGE:
+        srv.send(ev.peer, b&quot;echo: &quot; + ev.data)             # reply</code></pre>
+<p>6-character connect code (instead of the long ticket): start the server with <code>app</code> (your project id from the
+Peerova website) and <code>share</code>, then read the connect code from <code>srv.room_code</code>. The website assigns the code
+shortly after start, so it can be <code>None</code> at first — read it again a few seconds later.</p>
+<pre><code class="language-python">srv = peerova.Server(app=&quot;prj_xxx&quot;, share={&quot;name&quot;: &quot;Lan&#39;s room&quot;, &quot;public&quot;: True, &quot;max&quot;: 8})
+code = srv.room_code      # e.g. &quot;K7Q2XD&quot;, or None if not assigned yet</code></pre>
+<p>Client (pass the ticket <strong>or</strong> the 6-character code):</p>
+<pre><code class="language-python">import peerova
+
+cli = peerova.Client(&quot;pvt_...&quot;)            # or peerova.Client(&quot;K7Q2XD&quot;)
+ev = cli.poll(20)                          # wait for CONNECTED or CONNECT_FAILED
+if ev and ev.type == peerova.CONNECTED:
+    cli.send(ev.peer, b&quot;hello&quot;)
+elif ev and ev.type == peerova.CONNECT_FAILED:
+    print(&quot;failed:&quot;, ev.text)</code></pre>
+<p>Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted
+route</strong> (still end-to-end encrypted) and upgrades to direct when it can. There is nothing extra to configure.</p>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<pre><code class="language-python">node.send(peer, data, channel=0, reliable=True)</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable=True</code> (default)</th><th><code>reliable=False</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order within the channel</td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> (<code>peerova.MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Use for</td><td>chat, inventory, RPC, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state</td></tr></tbody></table></div>
+<ul><li><code>channel</code> is 0..255. Channels are independent: a delayed reliable message on channel 0 does not block channel 1.
+For example: chat on channel 0, positions on channel 1, file transfer on channel 2.</li><li><code>data</code> is <code>bytes</code>/<code>bytearray</code>/<code>memoryview</code>; a <code>str</code> is sent as UTF-8.</li><li>For realtime data, send the latest state often (e.g. 20 times per second) instead of resending lost messages.</li></ul>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>poll(timeout)</code> returns a <code>peerova.Event</code> or <code>None</code>:</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Meaning</th><th>Relevant fields</th></tr></thead><tbody><tr><td><code>peerova.CONNECTED</code></td><td>a peer connected (server: a new client; client: joined the server)</td><td><code>peer</code></td></tr><tr><td><code>peerova.MESSAGE</code></td><td>a message arrived</td><td><code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code> (<code>bytes</code>), <code>text</code></td></tr><tr><td><code>peerova.DISCONNECTED</code></td><td>a peer left</td><td><code>peer</code>, <code>text</code> = reason</td></tr><tr><td><code>peerova.CONNECT_FAILED</code></td><td>(client) the connection attempt failed</td><td><code>text</code> = reason</td></tr></tbody></table></div>
+<p><code>timeout=0</code> returns immediately; <code>timeout&gt;0</code> blocks the calling thread for up to that many seconds (the GIL is
+released while waiting). <code>node.events(timeout=1.0)</code> is a generator that yields events until <code>timeout</code> seconds pass
+with none.</p>
+<p><strong>Threading rules:</strong> each node is thread-safe — <code>send</code>, <code>disconnect</code> and <code>peer_count</code> may be called from any thread,
+even while another thread waits in <code>poll</code>. Use <strong>one</strong> polling thread per node. <strong>Never</strong> call <code>close()</code> while
+another thread is still inside <code>poll</code> on that node: stop the polling thread first, then <code>close()</code>.</p>
+<p>Plain thread pattern:</p>
+<pre><code class="language-python">import threading, peerova
+
+srv = peerova.Server(port=47000)
+stop = threading.Event()
+
+def poll_loop():
+    while not stop.is_set():
+        ev = srv.poll(0.1)          # short timeout so the stop flag is noticed quickly
+        if ev and ev.type == peerova.MESSAGE:
+            handle(ev)
+
+t = threading.Thread(target=poll_loop, daemon=True)
+t.start()
+# ... the main thread does other work and may call srv.send(...) freely ...
+stop.set(); t.join(); srv.close()   # stop polling first, then close</code></pre>
+<p>asyncio pattern (run the timed <code>poll</code> in the thread pool so the event loop is never blocked):</p>
+<pre><code class="language-python">import asyncio, peerova
+
+async def main():
+    loop = asyncio.get_running_loop()
+    cli = peerova.Client(&quot;pvt_...&quot;)
+    running = True
+
+    async def poll_loop():
+        while running:
+            ev = await loop.run_in_executor(None, cli.poll, 0.1)   # at most one poll in flight
+            if ev:
+                await on_event(ev)
+
+    task = asyncio.create_task(poll_loop())
+    try:
+        await do_work(cli)          # cli.send(...) can be called directly from coroutines
+    finally:
+        running = False
+        await task                  # wait for the in-flight poll to return
+        cli.close()
+
+asyncio.run(main())</code></pre>
+<p>Game loop (single thread): every frame call <code>poll()</code> (timeout 0) repeatedly until it returns <code>None</code>.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node.disconnect(peer)</code>: close the connection to one peer (server kicks a client, or client leaves the server).</li><li><code>node.close()</code>: disconnect everyone and free the node; calling it twice is safe. Or use <code>with</code>:
+<code>with peerova.Server(...) as srv: ...</code>.</li><li>After <code>close()</code>, every other call raises <code>PeerovaError(&quot;node is closed&quot;)</code>.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<p>All errors raise <code>peerova.PeerovaError</code>: <code>e.code</code> is a stable error code (<code>peerova.E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CODE_NOT_FOUND</code>, ...; table: <a href="/developers#error-codes">Error codes</a>); <code>str(e)</code> is English text <code>&quot;E_NAME: ...&quot;</code>. <code>CONNECT_FAILED</code>/<code>DISCONNECTED</code> reasons: <code>ev.error_code</code>.</p>
+<pre><code class="language-python">try:
+    srv = peerova.Server(port=47000)
+except peerova.PeerovaError as e:
+    print(&quot;cannot start:&quot;, e)       # e.g. port already in use
+
+ev = cli.poll(20)
+if ev and ev.type == peerova.CONNECT_FAILED:
+    if ev.error_code == peerova.E_ACCESS_DENIED:
+        ask_for_new_token()
+    elif ev.error_code == peerova.E_TIMEOUT:
+        show_retry()                         # suggest running `peerova doctor`
+    log(peerova.error_code_name(ev.error_code), ev.text)   # &quot;E_TIMEOUT&quot;, &quot;E_TIMEOUT: could not connect: ...&quot;</code></pre>
+<p>Branch on <code>e.code</code> / <code>ev.error_code</code>; don&#39;t parse the text.</p>
+<ul><li><code>Server(...)</code>: port cannot be opened, invalid config, invalid license.</li><li><code>Client(...)</code>: malformed ticket/code. Network failures do <strong>not</strong> raise — they arrive as a <code>CONNECT_FAILED</code> event
+(e.g. <code>timeout_ms</code> elapsed).</li><li><code>send(...)</code>: peer is gone, unreliable payload over 1180 bytes, channel outside 0..255.</li><li>Native library not found at <code>import peerova</code>: <code>OSError</code>.</li></ul>
+<h3 id="config-options">Config options</h3>
+<p>Pass them as keyword arguments.</p>
+<p>Server (<code>peerova.Server(**config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>listening port; <code>0</code> = random port</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file. Same key ⇒ same ticket. Created if missing.</td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key. Without it: dev mode, at most 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>maximum concurrent clients (never above the license)</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>True</code></td><td>try to open the port on the router</td></tr><tr><td><code>private</code></td><td><code>False</code></td><td>the ticket does not contain the server&#39;s IP addresses (on a direct connection players still learn the IP — to really hide it use <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td><code>False</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{&quot;name&quot;, &quot;public&quot;, &quot;max&quot;, &quot;mode&quot;, &quot;region&quot;}</code>: publish a 6-character connect code</td></tr></tbody></table></div>
+<p>Client (<code>peerova.Client(ticket_or_code, **config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>must match the server&#39;s <code>token</code></td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>not connected within this time → <code>CONNECT_FAILED</code></td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>client identity file (created if missing; the folder must exist), e.g. <code>&lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code>: keeping it keeps the player&#39;s identity and stable address on the server; banning by address works per player only while they keep it — accounts/tokens are the robust way</td></tr></tbody></table></div>
+<h3 id="players-never-type-anything">Players never type anything</h3>
+<p>Players never type a ticket or a code: embed the ticket in the game, or fetch the latest ticket from your own URL at startup
+(falling back to the embedded one). 6-character codes are only for inviting friends to player-hosted rooms. Details:
+<a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<pre><code class="language-python">import urllib.request
+ticket = EMBEDDED_TICKET                                   # ticket embedded in the build
+try:
+    with urllib.request.urlopen(&quot;https://mygame.example.com/peerova-ticket.txt&quot;, timeout=5) as r:
+        ticket = r.read().decode().strip()
+except OSError:
+    pass
+cli = peerova.Client(ticket, key_file=key_path)</code></pre>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>When the socket code already exists and you don&#39;t want to switch to the message SDK: ship the <code>peerova</code> command-line tool
+(<code>peerova.exe</code> on Windows) with your program, start <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code>
+<strong>hidden</strong> (no console window), wait for a line containing the ASCII text <code>server port</code> (<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>),
+then let the existing socket code connect to <code>127.0.0.1:8888</code>. The process exiting first (status <code>1</code>, stderr line starting with
+<code>lỗi:</code> = &quot;error:&quot;) or 30 s passing = failure. The server runs <code>peerova server --expose tcp:8888</code>.</p>
+<pre><code class="language-python"># peerova_tunnel.py — Python 3.8+. Runs the bundled `peerova` CLI hidden and waits until the local port is open.
+import atexit, os, subprocess, sys, threading, time
+
+def start_tunnel(exe, ticket, forward, key_file, timeout=30.0, on_log=print):
+    &quot;&quot;&quot;Returns the running Popen once the forwarded port is open on 127.0.0.1, or None on failure/timeout.&quot;&quot;&quot;
+    os.makedirs(os.path.dirname(os.path.abspath(key_file)), exist_ok=True)
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == &quot;win32&quot; else 0   # no console window
+    p = subprocess.Popen(
+        [exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, key_file],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=flags)
+    atexit.register(stop_tunnel, p)
+    ready = threading.Event()
+
+    def reader():
+        for line in p.stdout:
+            on_log(line.rstrip())
+            # &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if &quot;server port&quot; in line:
+                ready.set()
+    threading.Thread(target=reader, daemon=True).start()
+
+    deadline = time.monotonic() + timeout
+    while not ready.wait(0.1):
+        if p.poll() is not None or time.monotonic() &gt; deadline:
+            stop_tunnel(p)
+            return None
+    return p
+
+def stop_tunnel(p):
+    if p.poll() is None:
+        p.kill()
+        p.wait()</code></pre>
+<pre><code class="language-python">import os, sys
+from peerova_tunnel import start_tunnel
+
+here = os.path.dirname(os.path.abspath(sys.argv[0]))
+exe = os.path.join(here, &quot;peerova.exe&quot; if sys.platform == &quot;win32&quot; else &quot;peerova&quot;)
+appdata = os.environ.get(&quot;APPDATA&quot;) or os.path.expanduser(&quot;~/.local/share&quot;)
+key = os.path.join(appdata, &quot;MyGame&quot;, &quot;peerova-client.key&quot;)
+
+tunnel = start_tunnel(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)
+if tunnel:
+    connect_to_game_server(&quot;127.0.0.1&quot;, 8888)    # your existing socket code, unchanged
+else:
+    show_error(&quot;Could not reach the server&quot;)</code></pre>
+<ul><li>The <code>--key</code> folder is created for you; keeping that file keeps the player&#39;s identity (address bans work).</li><li><code>peerova client</code> exits when the connection is lost (unless you add <code>--reconnect</code>) — check <code>tunnel.poll() is not None</code> to show
+&quot;disconnected&quot;. Add <code>--token SECRET</code> when the server requires one.</li><li>Linux/macOS: <code>chmod +x peerova</code>. Only works where child processes can run (desktop, servers); not on phones.</li><li><code>peerova stdio</code> does <strong>not</strong> open a local port — it is the message SDK over JSON lines and can&#39;t replace this pattern.</li><li>Snippets for other languages: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>.</li></ul>
+<h3 id="game-servers">Game servers</h3>
+<p>Several ports from one process, a separate Remote Desktop process for admins, a <code>127.a.b.c</code> address per player + <code>--banned</code>,
+<code>hide_ip</code>, VPN mode: see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate your server. Keep it secret and do
+<strong>not</strong> commit it.</li><li>The ticket is not a secret (like a server address): embed it in the game or share it with clients.</li><li><code>token</code> and <code>license</code> are secrets: keep them out of public source code and client builds (except <code>token</code> when you
+intentionally give it to clients).</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="example">Example</h3>
+<p><span class="mdoc-ref"><code>examples/chat.py</code></span>: chat + position sync. The server uses the plain-thread pattern, the client
+uses asyncio. Positions are sent unreliable at ~20 Hz, chat lines reliable; the server forwards both to the other
+clients.</p>
+<pre><code class="language-sh">python3 examples/chat.py server --key server.key          # prints: TICKET pvt_...
+python3 examples/chat.py client pvt_...                   # type a line and press Enter to chat
+python3 examples/chat.py client pvt_... --seconds 10      # quit automatically after 10 s</code></pre>
+<p>Test: <code>python3 test_peerova.py</code>.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the <code>peerova</code> command-line tool in the SDK) to diagnose the network.</li><li><code>OSError: cannot find libpeerova.so</code>: put the library next to <code>peerova.py</code> or set <code>PEEROVA_LIB</code> to its full path.
+On Windows, check the architecture (64-bit Python needs a 64-bit <code>peerova.dll</code>).</li><li><code>CONNECT_FAILED</code> after about 20 seconds (timeout): check the ticket/code, that the server is still running, and
+that <code>token</code> matches; then run <code>peerova doctor</code> on both sides.</li><li>The 4th client cannot join: the server runs in dev mode (no <code>license</code>) — at most 3 clients.</li><li><code>send(..., reliable=False)</code> raises: the payload is over 1180 bytes (<code>E_TOO_LARGE</code>). Split it or send it reliably.</li><li><code>E_IO</code> at startup: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li>Existing socket code can&#39;t connect to <code>127.0.0.1:8888</code>: the <code>peerova client --forward</code> process isn&#39;t ready yet or has exited — check its log.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Do I need port forwarding / a static IP?</strong> No. Connections are automatic; an open port only makes them faster.</li><li><strong>Does it work with an existing game without code changes?</strong> Yes — see <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>.</li><li><strong>Is the ticket a secret?</strong> No; <code>server.key</code>, <code>license</code> and <code>token</code> are.</li></ul>
+<p>Concepts and the full C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

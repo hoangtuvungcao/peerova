@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Sign up — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký — Peerova</title>
+<meta name="description" content="Peerova account">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sign up — Peerova">
+<meta property="og:description" content="Peerova account">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand-slot"></div>
+    <h1><span lang="vi">Tạo tài khoản</span><span lang="en">Create your account</span></h1>
+    <p class="text-2 small"><span lang="vi">Nhận ngay license dùng thử <span data-plan="trial.days">14</span> ngày (<span data-plan="trial.srv">1</span> server · <span data-plan="trial.ccu">50</span> CCU).</span><span lang="en">Get a <span data-plan="trial.days">14</span>-day trial license instantly (<span data-plan="trial.srv">1</span> server · <span data-plan="trial.ccu">50</span> CCU).</span></p>
+    <form id="auth-form" data-mode="signup" novalidate>
+      <div class="field"><label for="name"><span lang="vi">Tên (không bắt buộc)</span><span lang="en">Name (optional)</span></label><input id="name" name="name" autocomplete="name" maxlength="80"></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="field"><label for="password"><span lang="vi">Mật khẩu</span><span lang="en">Password</span></label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="256" data-ph-vi="Tối thiểu 8 ký tự" data-ph-en="At least 8 characters"></div>
+      <div class="form-msg" id="form-msg" role="alert"></div>
+      <button class="btn btn-primary btn-lg" type="submit" id="submit"><span lang="vi">Đăng ký & nhận key</span><span lang="en">Sign up & get key</span></button>
+    </form>
+    <p class="small muted"><span lang="vi">Đã có tài khoản? <a href="/login">Đăng nhập</a></span><span lang="en">Have an account? <a href="/login">Log in</a></span></p>
+    
+    <p class="small muted"><span lang="vi">Đăng ký là bạn đồng ý với <a href="/legal/terms">Điều khoản</a> và <a href="/legal/privacy">Chính sách quyền riêng tư</a>.</span><span lang="en">By signing up you agree to the <a href="/legal/terms">Terms</a> and <a href="/legal/privacy">Privacy policy</a>.</span></p>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

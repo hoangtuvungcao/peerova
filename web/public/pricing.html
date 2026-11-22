@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Pricing — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng giá — Peerova</title>
+<meta name="description" content="Peerova plans: free dev mode, 14-day trial, Indie, Studio, Enterprise. Pay in VND or USD.">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pricing — Peerova">
+<meta property="og:description" content="Peerova plans: free dev mode, 14-day trial, Indie, Studio, Enterprise. Pay in VND or USD.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/pricing.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Bảng giá</span><span lang="en">Pricing</span></div>
+      <h1><span lang="vi">Thuê license theo server.<br><span class="grad-text">Không tính tiền băng thông.</span></span><span lang="en">License per server.<br><span class="grad-text">Never pay for bandwidth.</span></span></h1>
+      <p class="text-2"><span lang="vi">Kết nối thẳng là mặc định nên giá không tính theo lưu lượng. Trả theo năm được tặng 2 tháng.</span><span lang="en">Connections are direct by default, so pricing does not depend on traffic. Yearly billing gets 2 months free.</span></p>
+    </div>
+    <div class="toggles">
+      <div class="toggle" role="group" aria-label="currency"><button type="button" data-cur="VND" aria-pressed="true">VND</button><button type="button" data-cur="USD" aria-pressed="false">USD</button></div>
+      <div class="toggle" role="group" aria-label="billing"><button type="button" data-period="1" aria-pressed="true"><span lang="vi">Theo tháng</span><span lang="en">Monthly</span></button><button type="button" data-period="12" aria-pressed="false"><span lang="vi">Theo năm (−2 tháng)</span><span lang="en">Yearly (2 months free)</span></button></div>
+    </div>
+    <div class="grid grid-4" id="plans"></div>
+    <p class="center muted small" id="price-note"><span lang="vi">Giá chưa gồm thuế (nếu có). Gói dev: không cần key, giới hạn <span data-plan="dev.srv">1</span> server · <span data-plan="dev.ccu">3</span> kết nối đồng thời, do core tự áp dụng.</span><span lang="en">Prices exclude applicable taxes. Dev mode: no key needed, limited to 1 server · 3 concurrent connections, enforced by the core.</span></p>
+  </div>
+</section>
+
+<section id="compare-plans">
+  <div class="wrap">
+    <div class="section-head"><h2><span lang="vi">So sánh tính năng theo gói</span><span lang="en">Feature comparison</span></h2><p class="small muted"><span lang="vi">Gói dùng thử có đầy đủ tính năng để bạn đánh giá.</span><span lang="en">The trial includes every feature so you can evaluate.</span></p></div>
+    <div class="table-wrap"><table class="feat-table">
+      <thead><tr><th></th><th>Dev</th><th><span lang="vi">Dùng thử</span><span lang="en">Trial</span></th><th>Indie</th><th>Pro</th><th>Studio</th><th>Enterprise</th></tr></thead>
+      <tbody><tr><td><span lang="vi">Server / license</span><span lang="en">Servers / license</span></td><td class="mono"><span data-plan="dev.srv">1</span></td><td class="mono"><span data-plan="trial.srv">1</span></td><td class="mono"><span data-plan="indie.srv">2</span></td><td class="mono"><span data-plan="pro.srv">5</span></td><td class="mono"><span data-plan="studio.srv">15</span></td><td class="small"><span lang="vi">Tuỳ chỉnh</span><span lang="en">Custom</span></td></tr><tr><td><span lang="vi">Người chơi đồng thời tối đa mỗi server</span><span lang="en">Max concurrent players per server</span></td><td class="mono"><span data-plan="dev.ccu">3</span></td><td class="mono"><span data-plan="trial.ccu">50</span></td><td class="mono"><span data-plan="indie.ccu">200</span></td><td class="mono"><span data-plan="pro.ccu">1.000</span></td><td class="mono"><span data-plan="studio.ccu">5.000</span></td><td class="small"><span lang="vi"><span data-plan="enterprise.ccu">10.000</span>+ — cấu hình riêng khi cần nhiều hơn</span><span lang="en"><span data-plan="enterprise.ccu">10,000</span>+ — custom setup for more</span></td></tr><tr><td><span lang="vi">Mọi giao thức TCP/UDP, dải port</span><span lang="en">All TCP/UDP protocols, port ranges</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Mạng riêng ảo cho game (Windows, Linux)</span><span lang="en">Private network for games (Windows, Linux)</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Cấm người chơi theo địa chỉ</span><span lang="en">Ban players by address</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Ẩn IP máy chủ (chống DDoS)</span><span lang="en">Hide server IP (anti-DDoS)</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Mã hoá đầu-cuối, server ẩn trước máy quét</span><span lang="en">End-to-end encryption, server hidden from scanners</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Website làm điểm hẹn (không cần VPS)</span><span lang="en">Website rendezvous (no VPS)</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Dịch vụ chia sẻ & mã kết nối 6 ký tự</span><span lang="en">Services / rooms & 6-char connect codes</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Danh sách dịch vụ công khai</span><span lang="en">Public service directory</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Metrics Prometheus</span><span lang="en">Prometheus metrics</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Access token theo port / SSO</span><span lang="en">Per-port access tokens / SSO</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Audit log JSON</span><span lang="en">JSON audit log</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Tự host máy chủ license</span><span lang="en">Self-hosted license authority</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="muted" aria-label="no">—</span></td><td><span class="badge ok" aria-label="yes">✓</span></td></tr><tr><td><span lang="vi">Hỗ trợ</span><span lang="en">Support</span></td><td class="small"><span lang="vi">Cộng đồng</span><span lang="en">Community</span></td><td class="small"><span lang="vi">Email</span><span lang="en">Email</span></td><td class="small"><span lang="vi">Email</span><span lang="en">Email</span></td><td class="small"><span lang="vi">Email</span><span lang="en">Email</span></td><td class="small"><span lang="vi">Ưu tiên</span><span lang="en">Priority</span></td><td class="small"><span lang="vi">Riêng + SLA 99,9%</span><span lang="en">Dedicated + 99.9% SLA</span></td></tr></tbody>
+    </table></div>
+  </div>
+</section>
+<section id="enterprise">
+  <div class="wrap">
+    <div class="enterprise card">
+      <div>
+        <div class="eyebrow">Enterprise</div>
+        <h2><span lang="vi">Cần nhiều hơn? Nói chuyện với chúng tôi.</span><span lang="en">Need more? Talk to us.</span></h2>
+        <p class="text-2"><span lang="vi">Từ <span data-plan="enterprise.vnd">1.490.000</span>đ / $<span data-plan="enterprise.usd">59</span> mỗi tháng: <span data-plan="enterprise.ccu">10.000</span>+ người chơi mỗi server — cấu hình riêng khi cần nhiều hơn; tự host máy chủ license trên hạ tầng của bạn, hỗ trợ tích hợp SSO/IdP để phát token truy cập, audit log cho SIEM, hợp đồng + hoá đơn VAT, SLA.</span><span lang="en">From $<span data-plan="enterprise.usd">59</span> / month: <span data-plan="enterprise.ccu">10,000</span>+ players per server — custom setup for more; self-hosted license authority on your infrastructure, SSO/IdP integration for access tokens, SIEM-ready audit logs, contract + VAT invoicing, SLA.</span></p>
+        <div class="hero-cta"><a class="btn btn-primary" id="ent-contact" href="/signup"><span lang="vi">Liên hệ</span><span lang="en">Contact us</span></a><a class="btn" href="/docs#enterprise-security"><span lang="vi">Tài liệu bảo mật</span><span lang="en">Security docs</span></a></div>
+      </div>
+      <ul class="ent-list">
+        <li><b><span lang="vi">Mã hoá đầu-cuối trên mọi đường</span><span lang="en">End-to-end encrypted on every path</span></b><span><span lang="vi">Phù hợp yêu cầu tuân thủ, lưu trú dữ liệu.</span><span lang="en">Fits compliance and data residency.</span></span></li>
+        <li><b><span lang="vi">Token theo port + SSO</span><span lang="en">Per-port tokens + SSO</span></b><span><span lang="vi">Phát token ngắn hạn từ IdP của bạn.</span><span lang="en">Mint short-lived tokens from your IdP.</span></span></li>
+        <li><b><span lang="vi">Audit log JSON</span><span lang="en">JSON audit log</span></b><span><span lang="vi">Ai, khi nào, dịch vụ nào, bao nhiêu byte.</span><span lang="en">Who, when, which service, how many bytes.</span></span></li>
+        <li><b><span lang="vi">Tự host authority</span><span lang="en">Self-hosted authority</span></b><span><span lang="vi">Chạy trên máy chủ của bạn.</span><span lang="en">Runs on your own servers.</span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="section-head"><h2><span lang="vi">Câu hỏi về thanh toán</span><span lang="en">Billing questions</span></h2></div>
+    <details><summary><span lang="vi">“Server” và “CCU” tính thế nào?</span><span lang="en">How are “servers” and “CCU” counted?</span></summary><div><div lang="vi">“Server” = số máy (machine id) khác nhau dùng key trong 8 ngày gần nhất. CCU = số người chơi (client) kết nối đồng thời vào mỗi server, do core giới hạn — tối đa <span data-plan="pro.ccu">1.000</span> người chơi đồng thời mỗi server ở gói Pro, tối đa <span data-plan="studio.ccu">5.000</span> ở gói Studio; Enterprise <span data-plan="enterprise.ccu">10.000</span>+ người chơi mỗi server — cấu hình riêng khi cần nhiều hơn. Bạn có thể thu hồi máy cũ trong dashboard để đổi máy.</div><div lang="en">A “server” is a distinct machine id that used the key in the last 8 days. CCU is concurrent players (clients) per server, enforced by the core — up to <span data-plan="pro.ccu">1,000</span> concurrent players per server on Pro and up to <span data-plan="studio.ccu">5,000</span> on Studio; Enterprise <span data-plan="enterprise.ccu">10,000</span>+ players per server — custom setup for more. You can revoke old machines in the dashboard to switch hardware.</div></div></details>
+    <details><summary><span lang="vi">Hết hạn thì sao?</span><span lang="en">What happens when it expires?</span></summary><div><div lang="vi">Server còn chạy tối đa 7 ngày sau khi hết hạn, sau đó server về chế độ dev (<span data-plan="dev.srv">1</span> server, 3<span data-plan="dev.ccu">3</span> kết nối). Gia hạn bất kỳ lúc nào, thời gian được cộng dồn.</div><div lang="en">Servers keep running for up to 7 days after expiry, then the server falls back to dev mode (<span data-plan="dev.srv">1</span> server, <span data-plan="dev.ccu">3</span> connections). Renew any time; time stacks.</div></div></details>
+    <details><summary><span lang="vi">Có hoàn tiền không?</span><span lang="en">Refunds?</span></summary><div><div lang="vi">Dùng thử <span data-plan="trial.days">14</span> ngày miễn phí trước khi trả tiền. Nếu có vấn đề kỹ thuật không giải quyết được trong 7 ngày đầu sau khi thanh toán, liên hệ để được hoàn tiền.</div><div lang="en">Try free for <span data-plan="trial.days">14</span> days first. If a technical problem we cannot fix comes up within 7 days of payment, contact us for a refund.</div></div></details>
+  </div>
+</section>
+
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

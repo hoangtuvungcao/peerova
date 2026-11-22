@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Bun — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bun — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Bun: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bun — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Bun: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/bun">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Bun — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Bun</h4><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</a><a href="#bảo-mật">Bảo mật</a><a href="#ví-dụ">Ví dụ</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a></div><div lang="en"><h4>Bun</h4><a href="#requirements">Requirements</a><a href="#where-to-put-the-native-library">Where to put the native library</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#config-options">Config options</a><a href="#security">Security</a><a href="#example">Example</a><a href="#troubleshooting">Troubleshooting</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Bun</div>
+<h1>Peerova cho Bun</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=deno-bun#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<blockquote><p><strong>Trạng thái / Status:</strong> <strong>TESTED</strong> với Bun 1.4.4 trên Linux x86_64: <code>bun test</code> chạy round-trip thật
+(200 reliable đúng thứ tự, unreliable hai chiều, trả lời nhị phân, disconnect) và <code>examples/chat.ts</code> chạy với 1 server + 2 client. Gói sidecar <a href="/developers/nodejs">Node.js / Electron</a> cũng chạy PASS dưới Bun (<code>bun ../nodejs/test/test.mjs</code>).
+Windows / macOS chưa được kiểm tra.
+<strong>TESTED</strong> with Bun 1.4.4 on Linux x86_64: the test runs a real round-trip (200 reliable in order, unreliable both ways,
+binary reply, disconnect) and <code>examples/chat.ts</code> runs with 1 server + 2 clients. The sidecar package <a href="/developers/nodejs">Node.js / Electron</a> also passes under Bun (<code>bun ../nodejs/test/test.mjs</code>). Windows / macOS are not tested yet.</p></blockquote>
+<div lang="vi"><p>Binding Bun cho Peerova: kết nối peer-to-peer trực tiếp, mã hoá đầu-cuối. Gọi thư viện native trực tiếp trong
+tiến trình qua <code>bun:ffi</code>; một file <code>peerova.ts</code>, không phụ thuộc gói nào.</p>
+<p>Không muốn dùng thư viện native? Gói Node (<a href="/developers/nodejs">Node.js / Electron</a>, dùng sidecar) cũng chạy trên Bun, với API
+dạng <code>EventEmitter</code>.</p>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Bun 1.0 trở lên (cần 1.1+ cho cú pháp <code>using</code>).</li><li>Thư viện native Peerova cho hệ điều hành của bạn.</li></ul>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<p>Trong gói SDK: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> và binary <code>peerova</code>),
+<code>lib/windows-x86_64/peerova.dll</code> (+ <code>peerova.exe</code>), <code>bindings/bun/</code>.</p>
+<p>Thứ tự tìm: biến môi trường <code>PEEROVA_LIB</code> (đường dẫn đầy đủ) → cạnh <code>peerova.ts</code> → thư mục <code>lib/&lt;nền tảng&gt;</code> của
+SDK → đường tìm kiếm mặc định của hệ thống.</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>File</th><th>Đặt ở đâu</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.dll</code></td><td>cạnh <code>peerova.ts</code>, hoặc <code>PEEROVA_LIB</code>. Không cần <code>wintun.dll</code> (chỉ dùng cho chế độ VPN của công cụ dòng lệnh <code>peerova</code>). Với <code>bun build --compile</code>: đặt <code>peerova.dll</code> cạnh file <code>.exe</code> và đặt <code>PEEROVA_LIB</code>.</td></tr><tr><td>Linux</td><td><code>libpeerova.so</code></td><td>cạnh <code>peerova.ts</code>, thư mục trong <code>LD_LIBRARY_PATH</code>, hoặc <code>PEEROVA_LIB</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td>liên hệ Peerova để nhận bản build này; khi có, đặt cạnh <code>peerova.ts</code> hoặc dùng <code>PEEROVA_LIB</code></td></tr></tbody></table></div>
+<h3 id="cài-đặt">Cài đặt</h3>
+<ol><li>Chép <code>bindings/bun/peerova.ts</code> vào project.</li><li>Chép thư viện native cạnh nó, hoặc đặt <code>PEEROVA_LIB</code>.</li><li>Kiểm tra: <code>bun -e &#39;import { version } from &quot;./peerova.ts&quot;; console.log(version())&#39;</code>.</li></ol>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>Mọi lời gọi <code>bun:ffi</code> là đồng bộ. Cách dùng khuyên dùng: gọi <code>poll()</code> (timeout 0, không chặn) trong <code>setInterval</code>
+cho tới khi nhận <code>null</code>.</p>
+<p>Server:</p>
+<pre><code class="language-ts">import { EventType, PeerovaServer } from &quot;./peerova.ts&quot;;
+
+const srv = PeerovaServer.start({ port: 47000, key_file: &quot;server.key&quot; }); // chặn tới khi có ticket (≤ ~3 s)
+console.log(&quot;ticket:&quot;, srv.ticket);                                      // gửi cho client
+setInterval(() =&gt; {
+  for (let ev; (ev = srv.poll()); ) {
+    if (ev.type === EventType.Message) srv.send(ev.peer, `echo: ${ev.text}`);
+  }
+}, 10);</code></pre>
+<p>Mã kết nối 6 ký tự: khởi động server với <code>app</code> (mã project trên website Peerova) và <code>share</code>, rồi đọc
+<code>srv.roomCode</code>. Website cấp mã ngay sau khi khởi động, nên lúc đầu có thể là <code>null</code> — đọc lại sau ít giây.</p>
+<pre><code class="language-ts">const srv = PeerovaServer.start({ app: &quot;prj_xxx&quot;, share: { name: &quot;Phòng của Lan&quot;, public: true, max: 8 } });
+console.log(srv.roomCode); // ví dụ &quot;K7Q2XD&quot;, hoặc null nếu chưa có</code></pre>
+<p>Client (truyền ticket <strong>hoặc</strong> mã 6 ký tự):</p>
+<pre><code class="language-ts">import { EventType, PeerovaClient } from &quot;./peerova.ts&quot;;
+
+const cli = PeerovaClient.connect(&quot;pvt_...&quot;);   // hoặc PeerovaClient.connect(&quot;K7Q2XD&quot;)
+setInterval(() =&gt; {
+  for (let ev; (ev = cli.poll()); ) {
+    if (ev.type === EventType.Connected) cli.send(ev.peer, &quot;hello&quot;);
+    else if (ev.type === EventType.ConnectFailed) console.error(&quot;lỗi:&quot;, ev.text);
+  }
+}, 10);</code></pre>
+<p>Kết nối là tự động: thử kết nối trực tiếp trước, và tự chuyển sang một đường dự phòng đã mã hoá khi mạng chặn
+kết nối trực tiếp.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<pre><code class="language-ts">node.send(peer, data, { channel: 0, reliable: true });</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (mặc định)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự trong cùng channel</td><td>có thể mất hoặc đến sai thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, từng khúc file</td><td>input gameplay, vị trí, trạng thái realtime kiểu giọng nói</td></tr></tbody></table></div>
+<p><code>channel</code> từ 0 đến 255; các channel độc lập, channel này chậm không làm kẹt channel khác. <code>data</code> là <code>string</code>
+(gửi UTF-8) hoặc <code>Uint8Array</code>.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>poll(timeoutMs)</code> trả về <code>PeerovaEvent</code> (hoặc <code>null</code>): <code>type</code>, <code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code>
+(<code>Uint8Array</code>, đã chép ra, giữ lại được), <code>text</code>.</p>
+<div class="table-wrap"><table><thead><tr><th><code>type</code></th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>EventType.Connected</code></td><td>có peer kết nối (server: client mới; client: đã vào server)</td></tr><tr><td><code>EventType.Message</code></td><td>có tin nhắn</td></tr><tr><td><code>EventType.Disconnected</code></td><td>peer rời đi; <code>text</code> = lý do</td></tr><tr><td><code>EventType.ConnectFailed</code></td><td>(client) kết nối thất bại; <code>text</code> = lý do</td></tr></tbody></table></div>
+<ul><li><code>poll()</code> / <code>poll(0)</code>: không chặn — dùng trong <code>setInterval</code> (khoảng 10–16 ms) như game loop.</li><li><code>poll(ms &gt; 0)</code> và <code>events(idleMs)</code>: <strong>chặn luồng JS</strong> trong lúc chờ. Chỉ dùng trong script không làm gì khác, hoặc
+trong một <code>Worker</code>: tạo node và chạy vòng <code>poll(100)</code> bên trong Worker, trao đổi với luồng chính bằng
+<code>postMessage</code>.</li><li>Mỗi node chỉ dùng trong một luồng JS (luồng chính hoặc một Worker); không chia sẻ node giữa các Worker.</li></ul>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node.disconnect(peer)</code>: đóng kết nối tới một peer.</li><li><code>node.close()</code>: ngắt tất cả và giải phóng node; gọi hai lần vẫn an toàn. Hoặc dùng <code>using node = ...</code>.</li><li>Dừng timer <code>poll</code> (<code>clearInterval</code>) trước khi <code>close()</code>; sau <code>close()</code> mọi lời gọi ném <code>PeerovaError(&quot;node is closed&quot;)</code>.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<p>Mọi lỗi ném <code>PeerovaError</code>; thông báo lấy từ thư viện native.</p>
+<ul><li><code>PeerovaServer.start()</code>: không mở được cổng, config sai, license không hợp lệ.</li><li><code>PeerovaClient.connect()</code>: ticket/mã sai định dạng. Lỗi mạng đến dưới dạng sự kiện <code>ConnectFailed</code>.</li><li><code>send()</code>: channel ngoài 0..255, tin unreliable quá 1180 byte, peer đã rời, node đã đóng.</li><li>Không tìm thấy thư viện khi import: lỗi của <code>dlopen</code>.</li></ul>
+<h3 id="tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</h3>
+<p>Server (<code>PeerovaServer.start(config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng lắng nghe; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server. Cùng key ⇒ cùng ticket</td></tr><tr><td><code>license</code></td><td>—</td><td>key <code>PVA-...</code>. Không có: chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>—</td><td>số client đồng thời tối đa</td></tr><tr><td><code>token</code></td><td>—</td><td>bí mật chung mà client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>thử mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>app</code></td><td>—</td><td>mã project trên website Peerova (để có mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name, public, max, mode, region }</code>: công bố mã kết nối 6 ký tự</td></tr></tbody></table></div>
+<p>Client (<code>PeerovaClient.connect(ticketOrCode, config)</code>): <code>token</code> (phải trùng server), <code>timeout_ms</code> (mặc định 20000).</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, <strong>không</strong> commit.</li><li>Ticket là thông tin bán công khai: cứ chia sẻ cho client.</li><li><code>token</code> và <code>license</code> là bí mật.</li><li>Toàn bộ lưu lượng được mã hoá đầu-cuối.</li></ul>
+<h3 id="ví-dụ">Ví dụ</h3>
+<p><span class="mdoc-ref"><code>examples/chat.ts</code></span>: chat + đồng bộ vị trí (vị trí unreliable ~20 Hz, chat
+reliable; server chuyển tiếp cho các client khác).</p>
+<pre><code class="language-sh">bun examples/chat.ts server --key server.key           # in ra: TICKET pvt_...
+bun examples/chat.ts client pvt_... --seconds 10       # gõ một dòng rồi Enter để chat</code></pre>
+<p>Test: <code>bun test</code> (trong thư mục này).</p>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh trong SDK) để chẩn đoán mạng.</li><li>Lỗi <code>dlopen</code> / không tìm thấy thư viện: đặt thư viện cạnh <code>peerova.ts</code> hoặc đặt <code>PEEROVA_LIB</code>.</li><li><code>ConnectFailed</code> sau khoảng 20 giây: kiểm tra ticket/mã, server còn chạy, <code>token</code> khớp; chạy <code>peerova doctor</code>.</li><li>Client thứ 4 không vào được: server ở chế độ dev (không có <code>license</code>), tối đa 3 client.</li><li><code>send(..., { reliable: false })</code> ném lỗi: payload quá 1180 byte.</li><li>Ứng dụng bị &quot;đơ&quot;: có chỗ gọi <code>poll(ms &gt; 0)</code> trên luồng chính — đổi sang <code>poll()</code> trong timer hoặc chuyển vào Worker.</li></ul>
+<p>Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+<div lang="en"><p>Bun binding for Peerova: direct peer-to-peer connections, end-to-end encrypted. Calls the native library in-process
+through <code>bun:ffi</code>; a single file, <code>peerova.ts</code>, with no dependencies.</p>
+<p>Don&#39;t want a native library? The Node package (<a href="/developers/nodejs">Node.js / Electron</a>, sidecar-based) also runs on Bun, with an
+<code>EventEmitter</code> API.</p>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Bun 1.0 or newer (1.1+ for the <code>using</code> syntax).</li><li>The Peerova native library for your operating system.</li></ul>
+<h3 id="where-to-put-the-native-library">Where to put the native library</h3>
+<p>SDK package layout: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> and the <code>peerova</code>
+binary), <code>lib/windows-x86_64/peerova.dll</code> (+ <code>peerova.exe</code>), <code>bindings/bun/</code>.</p>
+<p>Lookup order: the <code>PEEROVA_LIB</code> environment variable (full path) → next to <code>peerova.ts</code> → the SDK&#39;s <code>lib/&lt;platform&gt;</code>
+folder → the system&#39;s default search path.</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>File</th><th>Where</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.dll</code></td><td>next to <code>peerova.ts</code>, or <code>PEEROVA_LIB</code>. <code>wintun.dll</code> is not needed (it is only used by the <code>peerova</code> command-line tool&#39;s VPN mode). With <code>bun build --compile</code>: put <code>peerova.dll</code> next to the <code>.exe</code> and set <code>PEEROVA_LIB</code>.</td></tr><tr><td>Linux</td><td><code>libpeerova.so</code></td><td>next to <code>peerova.ts</code>, a folder on <code>LD_LIBRARY_PATH</code>, or <code>PEEROVA_LIB</code></td></tr><tr><td>macOS</td><td><code>libpeerova.dylib</code></td><td>contact Peerova for this build; once you have it, put it next to <code>peerova.ts</code> or use <code>PEEROVA_LIB</code></td></tr></tbody></table></div>
+<h3 id="install">Install</h3>
+<ol><li>Copy <code>bindings/bun/peerova.ts</code> into your project.</li><li>Copy the native library next to it, or set <code>PEEROVA_LIB</code>.</li><li>Check: <code>bun -e &#39;import { version } from &quot;./peerova.ts&quot;; console.log(version())&#39;</code>.</li></ol>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>All <code>bun:ffi</code> calls are synchronous. Recommended pattern: call <code>poll()</code> (timeout 0, non-blocking) from a <code>setInterval</code>
+until it returns <code>null</code>.</p>
+<p>Server:</p>
+<pre><code class="language-ts">import { EventType, PeerovaServer } from &quot;./peerova.ts&quot;;
+
+const srv = PeerovaServer.start({ port: 47000, key_file: &quot;server.key&quot; }); // blocks until the ticket is ready (&lt;= ~3 s)
+console.log(&quot;ticket:&quot;, srv.ticket);                                      // give it to clients
+setInterval(() =&gt; {
+  for (let ev; (ev = srv.poll()); ) {
+    if (ev.type === EventType.Message) srv.send(ev.peer, `echo: ${ev.text}`);
+  }
+}, 10);</code></pre>
+<p>6-character connect code: start the server with <code>app</code> (your project id from the Peerova website) and <code>share</code>, then
+read <code>srv.roomCode</code>. The website assigns the code shortly after start, so it can be <code>null</code> at first — read it again a
+few seconds later.</p>
+<pre><code class="language-ts">const srv = PeerovaServer.start({ app: &quot;prj_xxx&quot;, share: { name: &quot;Lan&#39;s room&quot;, public: true, max: 8 } });
+console.log(srv.roomCode); // e.g. &quot;K7Q2XD&quot;, or null if not assigned yet</code></pre>
+<p>Client (pass the ticket <strong>or</strong> the 6-character code):</p>
+<pre><code class="language-ts">import { EventType, PeerovaClient } from &quot;./peerova.ts&quot;;
+
+const cli = PeerovaClient.connect(&quot;pvt_...&quot;);   // or PeerovaClient.connect(&quot;K7Q2XD&quot;)
+setInterval(() =&gt; {
+  for (let ev; (ev = cli.poll()); ) {
+    if (ev.type === EventType.Connected) cli.send(ev.peer, &quot;hello&quot;);
+    else if (ev.type === EventType.ConnectFailed) console.error(&quot;failed:&quot;, ev.text);
+  }
+}, 10);</code></pre>
+<p>Connections are automatic: direct first, with an automatic encrypted fallback route when networks block direct
+connections.</p>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<pre><code class="language-ts">node.send(peer, data, { channel: 0, reliable: true });</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (default)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order within the channel</td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Use for</td><td>chat, inventory, RPC, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state</td></tr></tbody></table></div>
+<p><code>channel</code> is 0..255; channels are independent, a slow channel never blocks another. <code>data</code> is a <code>string</code> (sent as
+UTF-8) or a <code>Uint8Array</code>.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>poll(timeoutMs)</code> returns a <code>PeerovaEvent</code> (or <code>null</code>): <code>type</code>, <code>peer</code>, <code>channel</code>, <code>reliable</code>, <code>data</code>
+(<code>Uint8Array</code>, already copied, safe to keep), <code>text</code>.</p>
+<div class="table-wrap"><table><thead><tr><th><code>type</code></th><th>Meaning</th></tr></thead><tbody><tr><td><code>EventType.Connected</code></td><td>a peer connected (server: a new client; client: joined the server)</td></tr><tr><td><code>EventType.Message</code></td><td>a message arrived</td></tr><tr><td><code>EventType.Disconnected</code></td><td>a peer left; <code>text</code> = reason</td></tr><tr><td><code>EventType.ConnectFailed</code></td><td>(client) the connection attempt failed; <code>text</code> = reason</td></tr></tbody></table></div>
+<ul><li><code>poll()</code> / <code>poll(0)</code>: non-blocking — use it from a <code>setInterval</code> (about 10–16 ms) like a game loop.</li><li><code>poll(ms &gt; 0)</code> and <code>events(idleMs)</code>: <strong>block the JS thread</strong> while waiting. Use them only in a script that has
+nothing else to do, or inside a <code>Worker</code>: create the node and run a <code>poll(100)</code> loop in the Worker, and talk to the
+main thread with <code>postMessage</code>.</li><li>Use each node from one JS thread only (the main thread or one Worker); nodes cannot be shared between Workers.</li></ul>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node.disconnect(peer)</code>: close the connection to one peer.</li><li><code>node.close()</code>: disconnect everyone and free the node; calling it twice is safe. Or use <code>using node = ...</code>.</li><li>Stop the <code>poll</code> timer (<code>clearInterval</code>) before <code>close()</code>; after <code>close()</code> every call throws
+<code>PeerovaError(&quot;node is closed&quot;)</code>.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<p>All errors throw <code>PeerovaError</code>; the message comes from the native library.</p>
+<ul><li><code>PeerovaServer.start()</code>: port cannot be opened, invalid config, invalid license.</li><li><code>PeerovaClient.connect()</code>: malformed ticket/code. Network failures arrive as a <code>ConnectFailed</code> event.</li><li><code>send()</code>: channel outside 0..255, unreliable payload over 1180 bytes, peer gone, node closed.</li><li>Library not found at import time: the error from <code>dlopen</code>.</li></ul>
+<h3 id="config-options">Config options</h3>
+<p>Server (<code>PeerovaServer.start(config)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>listening port; <code>0</code> = random port</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file. Same key ⇒ same ticket</td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key. Without it: dev mode, at most 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>—</td><td>maximum concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>try to open the port on the router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name, public, max, mode, region }</code>: publish a 6-character connect code</td></tr></tbody></table></div>
+<p>Client (<code>PeerovaClient.connect(ticketOrCode, config)</code>): <code>token</code> (must match the server), <code>timeout_ms</code> (default 20000).</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate your server. Keep it secret and do <strong>not</strong>
+commit it.</li><li>The ticket is public-ish: share it with clients.</li><li><code>token</code> and <code>license</code> are secrets.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="example">Example</h3>
+<p><span class="mdoc-ref"><code>examples/chat.ts</code></span>: chat + position sync (positions unreliable at ~20 Hz, chat
+reliable; the server forwards to the other clients).</p>
+<pre><code class="language-sh">bun examples/chat.ts server --key server.key           # prints: TICKET pvt_...
+bun examples/chat.ts client pvt_... --seconds 10       # type a line and press Enter to chat</code></pre>
+<p>Test: <code>bun test</code> (in this folder).</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the command-line tool in the SDK) to diagnose the network.</li><li><code>dlopen</code> error / library not found: put the library next to <code>peerova.ts</code> or set <code>PEEROVA_LIB</code>.</li><li><code>ConnectFailed</code> after about 20 seconds: check the ticket/code, that the server is running, and that <code>token</code>
+matches; run <code>peerova doctor</code>.</li><li>The 4th client cannot join: the server runs in dev mode (no <code>license</code>), at most 3 clients.</li><li><code>send(..., { reliable: false })</code> throws: the payload is over 1180 bytes.</li><li>The app &quot;freezes&quot;: something calls <code>poll(ms &gt; 0)</code> on the main thread — switch to <code>poll()</code> in a timer or move it into
+a Worker.</li></ul>
+<p>Concepts and the full C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

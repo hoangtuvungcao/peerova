@@ -1,0 +1,5 @@
+{
+  "name": "Peerova.Samples.PositionSync",
+  "references": ["Peerova.Runtime"],
+  "autoReferenced": false
+}

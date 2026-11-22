@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Log in — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập — Peerova</title>
+<meta name="description" content="Peerova account">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Log in — Peerova">
+<meta property="og:description" content="Peerova account">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="brand-slot"></div>
+    <h1><span lang="vi">Đăng nhập</span><span lang="en">Log in</span></h1>
+    <p class="text-2 small"><span lang="vi">Quản lý license, server và thanh toán.</span><span lang="en">Manage licenses, servers and billing.</span></p>
+    <form id="auth-form" data-mode="login" novalidate>
+      
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="field"><label for="password"><span lang="vi">Mật khẩu</span><span lang="en">Password</span></label><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="256" data-ph-vi="" data-ph-en=""></div>
+      <div class="form-msg" id="form-msg" role="alert"></div>
+      <button class="btn btn-primary btn-lg" type="submit" id="submit"><span lang="vi">Đăng nhập</span><span lang="en">Log in</span></button>
+    </form>
+    <p class="small muted"><span lang="vi">Chưa có tài khoản? <a href="/signup">Dùng thử <span data-plan="trial.days">14</span> ngày</a></span><span lang="en">No account yet? <a href="/signup">Start a <span data-plan="trial.days">14</span>-day trial</a></span></p>
+    <p class="small muted"><a href="/forgot"><span lang="vi">Quên mật khẩu?</span><span lang="en">Forgot password?</span></a></p>
+    
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

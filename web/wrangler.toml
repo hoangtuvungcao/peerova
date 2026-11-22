@@ -1,0 +1,35 @@
+# Cloudflare Pages project config (example). Deploy: npx wrangler pages deploy public
+name = "peerova"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "peerova"
+database_id = "d15e262a-cadf-449f-a069-20225374e110"
+
+# Non-secret config (secrets: `npx wrangler pages secret put NAME`)
+[vars]
+RELAY_URL = ""   # optional: base URL of the fallback relay (e.g. https://relay.example.com); empty = same site
+LICENSE_PUBLIC_KEY = "IIS5xs9LJBdu7yLGh4qS0qVPygEOJfx7BCE7oydEm3A"
+SMTP_USER = "trong20843@gmail.com"
+SITE_URL = "https://peerova.pages.dev"   # links inside emails
+SMTP_HOST = "smtp.gmail.com"                # e.g. smtp.gmail.com (SMTP_PASS is a secret: wrangler pages secret put SMTP_PASS)
+SMTP_PORT = "465"
+MAIL_FROM = "Peerova <trong20843@gmail.com>"                 # e.g. Peerova <you@gmail.com>
+ADMIN_EMAILS = "trong20843@gmail.com"
+CONTACT_EMAIL = "trong20843@gmail.com"
+PEEROVA_VERSION = "0.2.0"
+DOWNLOAD_BASE_URL = ""          # e.g. https://github.com/<you>/peerova/releases/latest/download
+BANK_ID = ""                    # optional VietQR bank code, e.g. VCB, MB, TCB, ACB
+BANK_ACCOUNT = ""               # optional bank account number
+BANK_ACCOUNT_NAME = ""          # optional, shown on the QR
+LEMONSQUEEZY_CHECKOUT_URL = ""  # optional, https://<store>.lemonsqueezy.com/buy/<variant>
+# LEMONSQUEEZY_CHECKOUTS = '{"indie:1":"https://...","indie:12":"https://...","studio:1":"https://..."}'
+# PLANS_JSON = '{"indie":{"vnd":290000,"usd":12}}'
+
+# Last-resort relay (Durable Object in the separate "peerova-relay" Worker, web/relay/).
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayRoom"
+script_name = "peerova-relay"

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Unity — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Unity: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unity — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Unity: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/unity">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Unity — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Unity</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#file-khoá-keyfile">File khoá (keyfile)</a><a href="#dùng-sdk-peerovabehaviour">Dùng SDK (PeerovaBehaviour)</a><a href="#mã-lỗi">Mã lỗi</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#faq">FAQ</a></div><div lang="en"><h4>Unity</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#key-files-keyfile">Key files (keyfile)</a><a href="#using-the-sdk-peerovabehaviour">Using the SDK (PeerovaBehaviour)</a><a href="#error-codes">Error codes</a><a href="#game-servers">Game servers</a><a href="#faq-1">FAQ</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Unity</div>
+<h1>Peerova — Unity</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=unity#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<p>Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a> · Khái niệm và C API đầy đủ / Concepts and the full C API: <a href="/developers">Developer Guide</a></p>
+<div lang="vi"><p>Gói Unity nằm trong <span class="mdoc-ref"><code>com.peerova.sdk/</code></span>. Hướng dẫn đầy đủ (cài đặt, đặt thư viện native,
+bắt đầu nhanh, reliable/unreliable, sự kiện, cấu hình, bảo mật, khắc phục sự cố) ở
+<span class="mdoc-ref"><code>com.peerova.sdk/README.md</code></span>. Ví dụ nằm trong <code>com.peerova.sdk/Samples~/</code> theo quy ước của Unity
+(<strong>Chat</strong> và <strong>Position Sync</strong>), import qua <em>Package Manager → Peerova SDK → Samples</em>.
+Thư viện native: <span class="mdoc-ref"><code>com.peerova.sdk/Plugins/README.md</code></span>.
+<code>com.peerova.sdk/Runtime/Peerova.cs</code> là bản sao của <span class="mdoc-ref"><code>../csharp/Peerova.cs</code></span> (tham chiếu API: <a href="/developers/csharp">C# / .NET</a>).</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Game Unity có sẵn, giữ nguyên networking hiện tại</strong> (Netcode, Mirror, Fish-Net, socket riêng… — tình huống 2): game tự chạy
+<code>peerova client</code> ẩn rồi transport kết nối <code>127.0.0.1</code>. <strong>Chỉ bản standalone Windows/Linux/macOS</strong> — xem
+<a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a>.</li><li><strong>Game mới hoặc host trong game</strong> (tình huống 3/4): dùng SDK — component <code>PeerovaBehaviour</code>, chạy trên mọi nền tảng có thư viện
+native (gồm Android/iOS) — xem <a href="#dùng-sdk-peerovabehaviour">Dùng SDK</a>.</li><li>Bảng đầy đủ 4 tình huống: <a href="/developers#1-chọn-cách-tích-hợp">Chọn cách tích hợp</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> nhúng ticket vào game (hằng số hoặc file trong <code>StreamingAssets</code>), hoặc tải ticket mới nhất từ URL
+của bạn khi game khởi động (dùng ticket nhúng nếu không tải được); mã 6 ký tự chỉ dùng để mời bạn bè vào phòng do người chơi mở.
+Chi tiết: <a href="/developers#2-người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a>.</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Game chạy <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;persistentDataPath&gt;/peerova-client.key</code> ẩn (không cửa sổ console),
+đọc stdout/stderr (UTF-8) từng dòng, coi là <strong>sẵn sàng</strong> khi một dòng chứa chuỗi ASCII <code>server port</code> (công cụ in <code>✔ ĐÃ KẾT NỐI …</code>
+rồi <code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, mỗi <code>--forward</code> một dòng), rồi networking hiện có kết nối <code>127.0.0.1:8888</code>.
+Thất bại khi process thoát trước (mã thoát <code>1</code>, dòng stderr bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây (process bị dừng). Process bị dừng
+khi game thoát (<code>OnApplicationQuit</code>).</p>
+<ol><li>Chép công cụ dòng lệnh từ gói SDK vào <code>Assets/StreamingAssets/Peerova/</code>: <code>lib/windows-x86_64/peerova.exe</code> (Windows),
+<code>lib/linux-x86_64/peerova</code> (Linux; file phải có quyền chạy, <code>chmod +x</code>). macOS: liên hệ Peerova để nhận bản build, và ký (codesign) cùng app.</li><li>Đặt <code>PeerovaTunnel.cs</code> (class bên dưới, giống hệt bản C#) vào <code>Assets/Scripts/</code>.</li><li>Thêm <code>GameConnection.cs</code> vào một GameObject trong scene đầu tiên.</li></ol>
+<p><code>PeerovaTunnel.cs</code>:</p>
+<pre><code class="language-csharp">// PeerovaTunnel.cs — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// Works in .NET Framework 4.7+, .NET 6+, Unity (Mono/IL2CPP standalone Windows/Linux/macOS).
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+
+public sealed class PeerovaTunnel : IDisposable
+{
+    Process _proc;
+    /// Every output line (Vietnamese human-readable log). Called on a background thread.
+    public event Action&lt;string&gt; Log;
+    /// The tunnel closed (connection lost, server gone, or Stop()). Called on a background thread.
+    public event Action Exited;
+
+    /// exe: path to the bundled peerova(.exe); forward: e.g. &quot;tcp:8888&quot;;
+    /// keyFile: e.g. &lt;appdata&gt;/MyGame/peerova-client.key (keeps the player&#39;s identity).
+    /// Returns true once the forwarded port accepts connections on 127.0.0.1.
+    public Task&lt;bool&gt; StartAsync(string exe, string ticket, string forward, string keyFile, int timeoutMs = 30000)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(keyFile));
+        var psi = new ProcessStartInfo(exe)
+        {
+            Arguments = $&quot;client {ticket} --forward {forward} --key \&quot;{keyFile}\&quot;&quot;,
+            UseShellExecute = false,
+            CreateNoWindow = true,                    // no console window
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,   // output is UTF-8
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        var ready = new TaskCompletionSource&lt;bool&gt;();
+        _proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _proc.OutputDataReceived += (_, e) =&gt;
+        {
+            if (e.Data == null) return;
+            Log?.Invoke(e.Data);
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if (e.Data.Contains(&quot;server port&quot;)) ready.TrySetResult(true);
+        };
+        _proc.ErrorDataReceived += (_, e) =&gt; { if (e.Data != null) Log?.Invoke(e.Data); };
+        _proc.Exited += (_, __) =&gt; { ready.TrySetResult(false); Exited?.Invoke(); };
+        _proc.Start();
+        _proc.BeginOutputReadLine();
+        _proc.BeginErrorReadLine();
+        Task.Delay(timeoutMs).ContinueWith(_ =&gt; { if (ready.TrySetResult(false)) Stop(); });
+        return ready.Task;
+    }
+
+    public bool IsRunning =&gt; _proc != null &amp;&amp; !_proc.HasExited;
+
+    public void Stop()
+    {
+        try { if (_proc != null &amp;&amp; !_proc.HasExited) _proc.Kill(); } catch { /* already gone */ }
+    }
+
+    public void Dispose() { Stop(); _proc?.Dispose(); _proc = null; }
+}</code></pre>
+<p><code>GameConnection.cs</code>:</p>
+<pre><code class="language-csharp">// GameConnection.cs — Unity standalone (Windows/Linux/macOS). Put the CLI in
+// Assets/StreamingAssets/Peerova/peerova.exe (Windows) or .../peerova (Linux/macOS, chmod +x).
+using System.IO;
+using UnityEngine;
+
+public class GameConnection : MonoBehaviour
+{
+    const string Ticket = &quot;pvt_...&quot;;        // or fetch it from your URL at startup
+    readonly PeerovaTunnel tunnel = new PeerovaTunnel();
+
+    async void Start()
+    {
+        bool win = Application.platform == RuntimePlatform.WindowsPlayer
+                || Application.platform == RuntimePlatform.WindowsEditor;
+        string exe = Path.Combine(Application.streamingAssetsPath, &quot;Peerova&quot;, win ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+        string key = Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;);
+        tunnel.Log += line =&gt; Debug.Log(&quot;[peerova] &quot; + line);     // Debug.Log is thread-safe
+
+        bool ok = await tunnel.StartAsync(exe, Ticket, &quot;tcp:8888&quot;, key);
+        // `await` resumes on the Unity main thread here.
+        if (ok) ConnectMyNetworking(&quot;127.0.0.1&quot;, 8888);   // e.g. transport.SetConnectionData(&quot;127.0.0.1&quot;, 8888)
+        else Debug.LogError(&quot;Peerova: could not reach the server&quot;);
+    }
+
+    void OnApplicationQuit() =&gt; tunnel.Dispose();
+
+    void ConnectMyNetworking(string host, ushort port) { /* your existing client code */ }
+}</code></pre>
+<ul><li><strong>Mobile/console không chạy được process con</strong> — trên Android, iOS, console hãy dùng SDK (<code>PeerovaBehaviour</code>).</li><li>Nếu cổng 8888 có thể đang bận trên máy người chơi, chọn cổng local khác: <code>tcp:38888=8888</code> (rồi transport kết nối 38888).</li><li>Tuỳ chọn khác của <code>peerova client</code>: <code>--reconnect</code>, <code>--token SECRET</code>. <code>peerova stdio</code> <strong>không</strong> mở cổng local (nó là SDK message
+dạng JSON lines), nên không dùng cho cách này.</li><li>Chi tiết: <a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">Game tự chạy peerova ẩn</a>.</li></ul>
+<h3 id="file-khoá-keyfile">File khoá (<code>key_file</code>)</h3>
+<p>Lưu mọi file khoá trong <code>Application.persistentDataPath</code> (thư mục ghi được trên mọi nền tảng, giữ nguyên qua các lần chạy và cập nhật game):</p>
+<ul><li><strong>Người chơi (client):</strong> <code>Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;)</code> — dùng cho <code>--key</code> (như trên) hoặc
+<code>ClientConfig.KeyFile</code> khi gọi thẳng <code>Peerova.Client.Connect(ticket, new ClientConfig { KeyFile = … })</code>. Giữ file này thì người chơi
+giữ cùng danh tính và cùng địa chỉ ổn định <code>127.a.b.c</code> trên máy chủ; cấm theo địa chỉ chỉ có tác dụng khi họ còn giữ file (muốn chắc chắn:
+tài khoản/token). <code>PeerovaBehaviour.Join()</code> không đặt file khoá client — cần danh tính ổn định thì dùng <code>Client.Connect</code> như trên.</li><li><strong>Host (server):</strong> trường <code>keyFile</code> của <code>PeerovaBehaviour</code> (mặc định <code>peerova-server.key</code>) là đường dẫn <strong>tương đối với</strong>
+<code>Application.persistentDataPath</code>. Cùng file ⇒ cùng ticket. Đây là bí mật — đừng đưa vào <code>StreamingAssets</code> hay build.</li></ul>
+<h3 id="dùng-sdk-peerovabehaviour">Dùng SDK (<code>PeerovaBehaviour</code>)</h3>
+<p>Component <code>Peerova.Unity.PeerovaBehaviour</code> poll trong <code>Update()</code> và bắn UnityEvent trên main thread: <code>OnHostStarted(ticket)</code>,
+<code>OnRoomCode(code)</code>, <code>OnConnected(peer)</code>, <code>OnMessage(peer, channel, data, reliable)</code>, <code>OnDisconnected(peer)</code>, <code>OnConnectFailed(reason)</code>,
+và event C# <code>EventReceived</code> (struct <code>Peerova.Event</code> đầy đủ). Phương thức: <code>Host()</code> (khởi động server trên luồng phụ), <code>Join(ticketOrCode, token)</code>,
+<code>Send(peer, data, channel, reliable)</code>, <code>Broadcast(data, channel, reliable)</code>, <code>Disconnect(peer)</code>, <code>Shutdown()</code>; thuộc tính <code>Ticket</code>, <code>RoomCode</code>,
+<code>Peers</code>, <code>IsRunning</code>, <code>CurrentRole</code>. Cấu hình trong Inspector (<code>port</code>, <code>license</code>, <code>token</code>, <code>maxCcu</code>, <code>keyFile</code>, <code>app</code>, <code>shareName</code>…).</p>
+<pre><code class="language-csharp">using Peerova.Unity;
+using UnityEngine;
+
+public class Net : MonoBehaviour
+{
+    PeerovaBehaviour net;
+
+    void Start()
+    {
+        net = gameObject.AddComponent&lt;PeerovaBehaviour&gt;();
+        net.OnHostStarted.AddListener(ticket =&gt; Debug.Log(&quot;TICKET &quot; + ticket));
+        net.OnConnected.AddListener(peer =&gt; net.Send(peer, System.Text.Encoding.UTF8.GetBytes(&quot;hello&quot;)));
+        net.OnMessage.AddListener((peer, channel, data, reliable) =&gt; Debug.Log($&quot;{peer}: {data.Length} B&quot;));
+        net.OnConnectFailed.AddListener(reason =&gt;
+            Debug.LogError($&quot;{Peerova.ErrorCodes.FromText(reason)}: {reason}&quot;));   // e.g. Timeout, CodeNotFound
+    }
+
+    public void HostGame() =&gt; net.Host();                                   // server, started off the main thread
+    public void JoinGame(string ticketOrCode) =&gt; net.Join(ticketOrCode);    // ticket or 6-character code
+}</code></pre>
+<p>Hướng dẫn đầy đủ: <span class="mdoc-ref"><code>com.peerova.sdk/README.md</code></span>. Host trong game (mã 6 ký tự, danh sách phòng công khai):
+<a href="/developers#6-host-trong-game-một-người-chơi-mở-phòng">Host trong game</a>.</p>
+<h3 id="mã-lỗi">Mã lỗi</h3>
+<p>Lý do của <code>OnConnectFailed</code> là văn bản tiếng Anh <code>&quot;E_NAME: ...&quot;</code>; đổi sang mã ổn định bằng
+<code>Peerova.ErrorCodes.FromText(reason)</code> (enum <code>Peerova.ErrorCode</code>: <code>Timeout</code>, <code>CodeNotFound</code>, <code>CcuLimit</code>…). Lý do ngắt kết nối
+(<code>Disconnected</code>) và thất bại: từ event C# <code>EventReceived</code>, <code>ev.ErrorCode</code>. Sau <code>Send</code> trả <code>false</code>: <code>Peerova.Endpoint.LastErrorCode</code>. Bảng mã: <a href="/developers#mã-lỗi">Mã lỗi</a>.</p>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Máy chủ riêng (dedicated) cho game Unity: chạy <code>peerova server --expose …</code> cạnh bản server build, hoặc dùng SDK trong bản server.
+Nhiều cổng, mỗi người chơi một địa chỉ riêng + cấm người chơi, ẩn IP máy chủ, chế độ VPN:
+<a href="/developers#7-tính-năng-máy-chủ-game">Tính năng máy chủ game</a>.</p>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Chạy <code>peerova</code> ẩn trên Android/iOS được không?</strong> Không — mobile không chạy được process con; dùng <code>PeerovaBehaviour</code>.</li><li><strong>Có cần <code>wintun.dll</code>?</strong> Không, cả SDK lẫn <code>peerova client --forward</code> đều không cần.</li><li><strong>Kết nối không được?</strong> Chạy <code>peerova doctor</code> trên cả hai máy. Thêm: <a href="/developers#15-khắc-phục-sự-cố">Khắc phục sự cố</a> · <a href="/developers#16-faq">FAQ</a>.</li></ul></div>
+<div lang="en"><p>The Unity package lives in <span class="mdoc-ref"><code>com.peerova.sdk/</code></span>. The full guide (install, native library
+placement, quick start, reliable/unreliable, events, configuration, security, troubleshooting) is
+<span class="mdoc-ref"><code>com.peerova.sdk/README.md</code></span>. Examples live in <code>com.peerova.sdk/Samples~/</code> following the Unity
+convention (<strong>Chat</strong> and <strong>Position Sync</strong>); import them via <em>Package Manager → Peerova SDK → Samples</em>.
+Native libraries: <span class="mdoc-ref"><code>com.peerova.sdk/Plugins/README.md</code></span>.
+<code>com.peerova.sdk/Runtime/Peerova.cs</code> is a copy of <span class="mdoc-ref"><code>../csharp/Peerova.cs</code></span> (API reference: <a href="/developers/csharp">C# / .NET</a>).</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>Existing Unity game, keep its current networking</strong> (Netcode, Mirror, Fish-Net, your own sockets… — scenario 2): the game starts
+<code>peerova client</code> hidden and the transport connects to <code>127.0.0.1</code>. <strong>Standalone Windows/Linux/macOS builds only</strong> — see
+<a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a>.</li><li><strong>New game or host-in-game</strong> (scenarios 3/4): use the SDK — the <code>PeerovaBehaviour</code> component, on every platform with a native library
+(Android/iOS included) — see <a href="#using-the-sdk-peerovabehaviour">Using the SDK</a>.</li><li>All 4 scenarios: <a href="/developers#1-choosing-an-integration">Choosing an integration</a>.</li></ul>
+<p><strong>Players never type anything:</strong> embed the ticket in the game (a constant or a file in <code>StreamingAssets</code>), or fetch the latest ticket
+from your own URL at startup (falling back to the embedded one); 6-character codes are only for inviting friends to player-hosted rooms.
+Details: <a href="/developers#2-players-never-type-anything">Players never type anything</a>.</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>The game starts <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;persistentDataPath&gt;/peerova-client.key</code> hidden (no console window),
+reads stdout/stderr (UTF-8) line by line, treats it as <strong>ready</strong> when a line contains the ASCII text <code>server port</code> (the tool prints
+<code>✔ ĐÃ KẾT NỐI …</code> (&quot;connected&quot;) then <code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, once per <code>--forward</code>), then the existing networking
+connects to <code>127.0.0.1:8888</code>. It fails if the process exits first (exit code <code>1</code>, stderr line starting with <code>lỗi:</code> = &quot;error:&quot;) or after
+30 seconds (the process is killed). The process is killed when the game exits (<code>OnApplicationQuit</code>).</p>
+<ol><li>Copy the command-line tool from the SDK package into <code>Assets/StreamingAssets/Peerova/</code>: <code>lib/windows-x86_64/peerova.exe</code> (Windows),
+<code>lib/linux-x86_64/peerova</code> (Linux; the file must be executable, <code>chmod +x</code>). macOS: contact Peerova for the build, and codesign it with the app.</li><li>Put <code>PeerovaTunnel.cs</code> (the class below, identical to the C# version) in <code>Assets/Scripts/</code>.</li><li>Add <code>GameConnection.cs</code> to a GameObject in your first scene.</li></ol>
+<p><code>PeerovaTunnel.cs</code>:</p>
+<pre><code class="language-csharp">// PeerovaTunnel.cs — runs the bundled `peerova` CLI hidden and waits until the local port is open.
+// Works in .NET Framework 4.7+, .NET 6+, Unity (Mono/IL2CPP standalone Windows/Linux/macOS).
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+
+public sealed class PeerovaTunnel : IDisposable
+{
+    Process _proc;
+    /// Every output line (Vietnamese human-readable log). Called on a background thread.
+    public event Action&lt;string&gt; Log;
+    /// The tunnel closed (connection lost, server gone, or Stop()). Called on a background thread.
+    public event Action Exited;
+
+    /// exe: path to the bundled peerova(.exe); forward: e.g. &quot;tcp:8888&quot;;
+    /// keyFile: e.g. &lt;appdata&gt;/MyGame/peerova-client.key (keeps the player&#39;s identity).
+    /// Returns true once the forwarded port accepts connections on 127.0.0.1.
+    public Task&lt;bool&gt; StartAsync(string exe, string ticket, string forward, string keyFile, int timeoutMs = 30000)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(keyFile));
+        var psi = new ProcessStartInfo(exe)
+        {
+            Arguments = $&quot;client {ticket} --forward {forward} --key \&quot;{keyFile}\&quot;&quot;,
+            UseShellExecute = false,
+            CreateNoWindow = true,                    // no console window
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,   // output is UTF-8
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        var ready = new TaskCompletionSource&lt;bool&gt;();
+        _proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _proc.OutputDataReceived += (_, e) =&gt;
+        {
+            if (e.Data == null) return;
+            Log?.Invoke(e.Data);
+            // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+            if (e.Data.Contains(&quot;server port&quot;)) ready.TrySetResult(true);
+        };
+        _proc.ErrorDataReceived += (_, e) =&gt; { if (e.Data != null) Log?.Invoke(e.Data); };
+        _proc.Exited += (_, __) =&gt; { ready.TrySetResult(false); Exited?.Invoke(); };
+        _proc.Start();
+        _proc.BeginOutputReadLine();
+        _proc.BeginErrorReadLine();
+        Task.Delay(timeoutMs).ContinueWith(_ =&gt; { if (ready.TrySetResult(false)) Stop(); });
+        return ready.Task;
+    }
+
+    public bool IsRunning =&gt; _proc != null &amp;&amp; !_proc.HasExited;
+
+    public void Stop()
+    {
+        try { if (_proc != null &amp;&amp; !_proc.HasExited) _proc.Kill(); } catch { /* already gone */ }
+    }
+
+    public void Dispose() { Stop(); _proc?.Dispose(); _proc = null; }
+}</code></pre>
+<p><code>GameConnection.cs</code>:</p>
+<pre><code class="language-csharp">// GameConnection.cs — Unity standalone (Windows/Linux/macOS). Put the CLI in
+// Assets/StreamingAssets/Peerova/peerova.exe (Windows) or .../peerova (Linux/macOS, chmod +x).
+using System.IO;
+using UnityEngine;
+
+public class GameConnection : MonoBehaviour
+{
+    const string Ticket = &quot;pvt_...&quot;;        // or fetch it from your URL at startup
+    readonly PeerovaTunnel tunnel = new PeerovaTunnel();
+
+    async void Start()
+    {
+        bool win = Application.platform == RuntimePlatform.WindowsPlayer
+                || Application.platform == RuntimePlatform.WindowsEditor;
+        string exe = Path.Combine(Application.streamingAssetsPath, &quot;Peerova&quot;, win ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+        string key = Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;);
+        tunnel.Log += line =&gt; Debug.Log(&quot;[peerova] &quot; + line);     // Debug.Log is thread-safe
+
+        bool ok = await tunnel.StartAsync(exe, Ticket, &quot;tcp:8888&quot;, key);
+        // `await` resumes on the Unity main thread here.
+        if (ok) ConnectMyNetworking(&quot;127.0.0.1&quot;, 8888);   // e.g. transport.SetConnectionData(&quot;127.0.0.1&quot;, 8888)
+        else Debug.LogError(&quot;Peerova: could not reach the server&quot;);
+    }
+
+    void OnApplicationQuit() =&gt; tunnel.Dispose();
+
+    void ConnectMyNetworking(string host, ushort port) { /* your existing client code */ }
+}</code></pre>
+<ul><li><strong>Mobile/consoles can&#39;t run child processes</strong> — on Android, iOS and consoles use the SDK (<code>PeerovaBehaviour</code>).</li><li>If port 8888 may be in use on the player&#39;s machine, pick another local port: <code>tcp:38888=8888</code> (and point the transport at 38888).</li><li>Other <code>peerova client</code> options: <code>--reconnect</code>, <code>--token SECRET</code>. <code>peerova stdio</code> does <strong>not</strong> open local ports (it is the message SDK
+as JSON lines), so it doesn&#39;t fit this pattern.</li><li>Details: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">The game runs peerova hidden</a>.</li></ul>
+<h3 id="key-files-keyfile">Key files (<code>key_file</code>)</h3>
+<p>Keep every key file in <code>Application.persistentDataPath</code> (writable on every platform, kept across runs and game updates):</p>
+<ul><li><strong>Player (client):</strong> <code>Path.Combine(Application.persistentDataPath, &quot;peerova-client.key&quot;)</code> — use it for <code>--key</code> (as above) or for
+<code>ClientConfig.KeyFile</code> when calling <code>Peerova.Client.Connect(ticket, new ClientConfig { KeyFile = … })</code> directly. Keeping the file keeps the
+player&#39;s identity and stable <code>127.a.b.c</code> address on the server; banning by address works per player only while they keep it (robust:
+accounts/tokens). <code>PeerovaBehaviour.Join()</code> does not set a client key file — use <code>Client.Connect</code> as above when you need a stable identity.</li><li><strong>Host (server):</strong> the <code>keyFile</code> field of <code>PeerovaBehaviour</code> (default <code>peerova-server.key</code>) is a path <strong>relative to</strong>
+<code>Application.persistentDataPath</code>. Same file ⇒ same ticket. It is a secret — never put it in <code>StreamingAssets</code> or the build.</li></ul>
+<h3 id="using-the-sdk-peerovabehaviour">Using the SDK (<code>PeerovaBehaviour</code>)</h3>
+<p>The <code>Peerova.Unity.PeerovaBehaviour</code> component polls in <code>Update()</code> and raises UnityEvents on the main thread: <code>OnHostStarted(ticket)</code>,
+<code>OnRoomCode(code)</code>, <code>OnConnected(peer)</code>, <code>OnMessage(peer, channel, data, reliable)</code>, <code>OnDisconnected(peer)</code>, <code>OnConnectFailed(reason)</code>,
+plus the C# event <code>EventReceived</code> (the full <code>Peerova.Event</code> struct). Methods: <code>Host()</code> (starts the server on a worker thread), <code>Join(ticketOrCode, token)</code>,
+<code>Send(peer, data, channel, reliable)</code>, <code>Broadcast(data, channel, reliable)</code>, <code>Disconnect(peer)</code>, <code>Shutdown()</code>; properties <code>Ticket</code>, <code>RoomCode</code>,
+<code>Peers</code>, <code>IsRunning</code>, <code>CurrentRole</code>. Configure it in the Inspector (<code>port</code>, <code>license</code>, <code>token</code>, <code>maxCcu</code>, <code>keyFile</code>, <code>app</code>, <code>shareName</code>…).</p>
+<pre><code class="language-csharp">using Peerova.Unity;
+using UnityEngine;
+
+public class Net : MonoBehaviour
+{
+    PeerovaBehaviour net;
+
+    void Start()
+    {
+        net = gameObject.AddComponent&lt;PeerovaBehaviour&gt;();
+        net.OnHostStarted.AddListener(ticket =&gt; Debug.Log(&quot;TICKET &quot; + ticket));
+        net.OnConnected.AddListener(peer =&gt; net.Send(peer, System.Text.Encoding.UTF8.GetBytes(&quot;hello&quot;)));
+        net.OnMessage.AddListener((peer, channel, data, reliable) =&gt; Debug.Log($&quot;{peer}: {data.Length} B&quot;));
+        net.OnConnectFailed.AddListener(reason =&gt;
+            Debug.LogError($&quot;{Peerova.ErrorCodes.FromText(reason)}: {reason}&quot;));   // e.g. Timeout, CodeNotFound
+    }
+
+    public void HostGame() =&gt; net.Host();                                   // server, started off the main thread
+    public void JoinGame(string ticketOrCode) =&gt; net.Join(ticketOrCode);    // ticket or 6-character code
+}</code></pre>
+<p>Full guide: <span class="mdoc-ref"><code>com.peerova.sdk/README.md</code></span>. Host-in-game (6-character codes, public room list):
+<a href="/developers#6-host-in-game-one-player-hosts">Host-in-game</a>.</p>
+<h3 id="error-codes">Error codes</h3>
+<p>The <code>OnConnectFailed</code> reason is English text <code>&quot;E_NAME: ...&quot;</code>; turn it into a stable code with
+<code>Peerova.ErrorCodes.FromText(reason)</code> (enum <code>Peerova.ErrorCode</code>: <code>Timeout</code>, <code>CodeNotFound</code>, <code>CcuLimit</code>…). Disconnect (<code>Disconnected</code>)
+and failure reasons: from the C# event <code>EventReceived</code>, <code>ev.ErrorCode</code>. After <code>Send</code> returns <code>false</code>: <code>Peerova.Endpoint.LastErrorCode</code>. Code table: <a href="/developers#error-codes">Error codes</a>.</p>
+<h3 id="game-servers">Game servers</h3>
+<p>A dedicated server for a Unity game: run <code>peerova server --expose …</code> next to your server build, or use the SDK inside the server build.
+Several ports, a separate address per player + bans, hiding the server IP, VPN mode:
+<a href="/developers#7-game-server-features">Game-server features</a>.</p>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Can I run <code>peerova</code> hidden on Android/iOS?</strong> No — mobile can&#39;t run child processes; use <code>PeerovaBehaviour</code>.</li><li><strong>Do I need <code>wintun.dll</code>?</strong> No, neither the SDK nor <code>peerova client --forward</code> needs it.</li><li><strong>Can&#39;t connect?</strong> Run <code>peerova doctor</code> on both machines. More: <a href="/developers#15-troubleshooting">Troubleshooting</a> · <a href="/developers#16-faq-1">FAQ</a>.</li></ul></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="PHP — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHP — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for PHP: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PHP — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for PHP: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/php">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="PHP — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>PHP</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#php-fpm-và-tiến-trình-chạy-lâu">PHP-FPM và tiến trình chạy lâu</a><a href="#bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</a><a href="#đặt-thư-viện-native--chương-trình-sidecar-ở-đâu">Đặt thư viện native / chương trình sidecar ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#chương-trình-có-sẵn-chạy-peerova-ẩn">Chương trình có sẵn: chạy peerova ẩn</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#kiểm-thử">Kiểm thử</a></div><div lang="en"><h4>PHP</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#php-fpm-and-long-running-processes">PHP-FPM and long-running processes</a><a href="#sdk-contents">SDK contents</a><a href="#where-to-put-the-native-library--sidecar-program">Where to put the native library / sidecar program</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#existing-program-run-peerova-hidden">Existing program: run peerova hidden</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#tests">Tests</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / PHP</div>
+<h1>Peerova cho PHP</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=php#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<p>Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a> · Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a></p>
+<div lang="vi"><p>Hai backend, <strong>cùng một API</strong> (interface <code>Peerova\Node</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Backend</th><th>Lớp</th><th>Cần gì</th><th>Khi nào dùng</th></tr></thead><tbody><tr><td>FFI (trong tiến trình)</td><td><code>Peerova\Peerova</code> → <code>FfiNode</code></td><td>extension <code>ffi</code> + thư viện <code>libpeerova.so</code> / <code>peerova.dll</code></td><td>máy chủ riêng / VPS, hiệu năng cao nhất, đọc được mã kết nối</td></tr><tr><td>Sidecar</td><td><code>Peerova\PeerovaStdio</code> → <code>StdioNode</code></td><td>chỉ <code>proc_open</code> + chương trình <code>peerova</code></td><td>hosting không có ext/ffi</td></tr></tbody></table></div>
+<p>Kết nối hoàn toàn tự động: thử kết nối trực tiếp trước, nếu mạng chặn thì tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Máy chủ / worker PHP nói chuyện với game hoặc app dùng SDK Peerova</strong> (tình huống 3/4 của hướng dẫn): dùng binding này (FFI hoặc sidecar).</li><li><strong>Chương trình có sẵn dùng socket TCP/UDP</strong> (tình huống 1/2): không cần SDK — chạy <code>peerova client --forward</code> ở cạnh nó;
+từ một script PHP CLI chạy lâu có thể tự chạy nó, xem <a href="#chương-trình-có-sẵn-chạy-peerova-ẩn">Chương trình có sẵn: chạy peerova ẩn</a>.
+Không làm việc này trong request PHP-FPM.</li><li>Bảng so sánh đầy đủ: <a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> game nhúng ticket <code>pvt_...</code>, hoặc tải ticket mới nhất từ URL của bạn khi khởi động. Một worker PHP
+có thể ghi ticket của server ra file mà web của bạn phục vụ (<code>file_put_contents(&#39;/var/www/peerova-ticket.txt&#39;, $srv-&gt;ticket())</code>).
+Mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở. Chi tiết: <a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>PHP 7.4 trở lên (đã kiểm thử: PHP 8.3 với FFI và sidecar, PHP 8.2 với sidecar), extension <code>json</code>.</li><li>FFI: extension <code>ffi</code> (<code>extension=ffi</code>) <strong>và</strong> <code>ffi.enable</code>:
+<ul><li>Chạy bằng CLI (<code>php script.php</code>): giá trị mặc định <code>ffi.enable=preload</code> đã đủ.</li><li>PHP-FPM / Apache: cần <code>ffi.enable=1</code> trong <code>php.ini</code> (hoặc dùng <code>opcache.preload</code>).</li></ul></li><li>Sidecar: hàm <code>proc_open</code> không bị tắt (<code>disable_functions</code>) và chương trình <code>peerova</code> / <code>peerova.exe</code> của SDK.</li></ul>
+<h3 id="php-fpm-và-tiến-trình-chạy-lâu">PHP-FPM và tiến trình chạy lâu</h3>
+<p>Một request PHP-FPM chỉ sống vài giây rồi kết thúc — mọi kết nối Peerova sẽ đóng theo. Hãy chạy server/client
+Peerova như một <strong>CLI worker</strong> chạy liên tục (systemd, supervisor, <code>nohup php worker.php</code>), và cho trang web
+nói chuyện với worker qua cơ sở dữ liệu, Redis, hàng đợi hoặc socket nội bộ.</p>
+<h3 id="bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</h3>
+<pre><code>include/peerova.h                    C header (tham chiếu)
+lib/linux-x86_64/libpeerova.so       thư viện Linux (+ libpeerova.a, và chương trình sidecar peerova)
+lib/windows-x86_64/peerova.dll       thư viện Windows (+ peerova.exe)
+bindings/php/                        gói PHP này (src/, examples/, tests/)</code></pre>
+<h3 id="đặt-thư-viện-native--chương-trình-sidecar-ở-đâu">Đặt thư viện native / chương trình sidecar ở đâu</h3>
+<p>FFI tìm theo thứ tự: <code>getenv(&#39;PEEROVA_LIB&#39;)</code> → cạnh các file trong <code>src/</code> → bộ nạp hệ thống.</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>FFI</th><th>Sidecar</th></tr></thead><tbody><tr><td>Linux</td><td><code>libpeerova.so</code>: đặt <code>PEEROVA_LIB=/opt/peerova/libpeerova.so</code>, hoặc chép vào <code>src/</code>, hoặc <code>LD_LIBRARY_PATH</code></td><td><code>peerova</code>: đặt <code>PEEROVA_BIN=/opt/peerova/peerova</code>, hoặc đưa vào <code>PATH</code>, hoặc truyền <code>$binary</code></td></tr><tr><td>Windows</td><td><code>peerova.dll</code>: <code>PEEROVA_LIB</code>, hoặc chép vào <code>src/</code>, hoặc thư mục trong <code>PATH</code>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ chế độ VPN của công cụ dòng lệnh <code>peerova</code> mới cần)</td><td><code>peerova.exe</code>: <code>PEEROVA_BIN</code> hoặc <code>PATH</code></td></tr><tr><td>macOS</td><td>liên hệ Peerova để nhận bản macOS (<code>libpeerova.dylib</code>), đặt như Linux</td><td>liên hệ Peerova</td></tr></tbody></table></div>
+<p>Trên Linux nhớ <code>chmod +x peerova</code>.</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<p>Composer (repository dạng path):</p>
+<pre><code class="language-json">{
+  &quot;repositories&quot;: [{ &quot;type&quot;: &quot;path&quot;, &quot;url&quot;: &quot;../peerova-sdk/bindings/php&quot; }],
+  &quot;require&quot;: { &quot;peerova/peerova&quot;: &quot;*&quot; }
+}</code></pre>
+<p>Hoặc không cần Composer:</p>
+<pre><code class="language-php">require &#39;/path/to/bindings/php/src/Common.php&#39;;
+require &#39;/path/to/bindings/php/src/Peerova.php&#39;;       // FFI
+require &#39;/path/to/bindings/php/src/PeerovaStdio.php&#39;;  // sidecar</code></pre>
+<h3 id="bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</h3>
+<p>Server (CLI worker):</p>
+<pre><code class="language-php">use Peerova\{Peerova, EventType};
+
+$srv = Peerova::server([&#39;port&#39; =&gt; 47000, &#39;key_file&#39; =&gt; &#39;/var/lib/myapp/server.key&#39;]); // chặn tối đa ~3 s
+echo $srv-&gt;ticket(), &quot;\n&quot;;          // pvt_... — gửi cho client
+echo $srv-&gt;roomCode() ?? &#39;-&#39;, &quot;\n&quot;; // mã kết nối 6 ký tự (chỉ FFI, chỉ khi có &#39;app&#39; + &#39;share&#39;); có thể null lúc đầu
+
+while (true) {
+    $ev = $srv-&gt;poll(0.05);            // chờ tối đa 50 ms
+    if ($ev &amp;&amp; $ev-&gt;isMessage()) {
+        $srv-&gt;send($ev-&gt;peer, &quot;echo: {$ev-&gt;data}&quot;);
+    }
+}</code></pre>
+<p>Client:</p>
+<pre><code class="language-php">// ticket &quot;pvt_...&quot; hoặc mã 6 ký tự; key_file giữ danh tính client giữa các lần chạy (thư mục phải tồn tại)
+$cli = Peerova::client($ticketOrCode, [&#39;key_file&#39; =&gt; &#39;/var/lib/myapp/peerova-client.key&#39;]);
+$ev = $cli-&gt;poll(20);                    // chờ CONNECTED / CONNECT_FAILED
+if ($ev &amp;&amp; $ev-&gt;type === EventType::CONNECTED) {
+    $cli-&gt;send($ev-&gt;peer, &#39;xin chào&#39;);   // reliable, kênh 0
+}</code></pre>
+<p>Không có FFI? Đổi <code>Peerova::</code> thành <code>PeerovaStdio::</code> — phần còn lại giữ nguyên.</p>
+<p>Với ticket, <code>client()</code> trả về ngay. Với mã kết nối, nó tra mã trên website trước (chặn chốc lát) và ném
+<code>PeerovaException</code> nếu mã không tồn tại. Backend sidecar không đọc được mã kết nối của server
+(<code>roomCode()</code> chỉ có ở FFI), nhưng client sidecar vẫn kết nối bằng mã được.</p>
+<p>Ví dụ chạy được (chat + đồng bộ vị trí):</p>
+<pre><code class="language-sh">cd bindings/php
+php examples/chat.php server                    # in ra ticket
+php examples/chat.php client &lt;ticket|mã&gt;        # gõ để chat, /quit để thoát; thêm --stdio để ép dùng sidecar</code></pre>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<p><code>$node-&gt;send(int $peer, string $data, int $channel = 0, bool $reliable = true)</code> — <code>$data</code> là chuỗi nhị phân.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>$reliable = true</code> (mặc định)</th><th><code>$reliable = false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự <strong>trong cùng kênh</strong></td><td>có thể mất hoặc đảo thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> mỗi tin; lớn hơn sẽ bị từ chối</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, khối dữ liệu file</td><td>input gameplay, vị trí, trạng thái thời gian thực kiểu voice — tin sau thay thế tin trước</td></tr></tbody></table></div>
+<p>Kênh 0..255. Các kênh khác nhau không chặn nhau.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>$node-&gt;poll(float $timeout = 0)</code> trả về <code>Peerova\Event</code> hoặc <code>null</code> (<code>0</code> = không chờ). <code>$node-&gt;events($timeout)</code>
+là generator, dừng khi <code>$timeout</code> giây không có sự kiện.</p>
+<div class="table-wrap"><table><thead><tr><th><code>$ev-&gt;type</code></th><th>Ý nghĩa</th><th><code>$ev-&gt;data</code></th></tr></thead><tbody><tr><td><code>EventType::CONNECTED</code></td><td>server: một client vào; client: đã kết nối tới server</td><td><code>&#39;&#39;</code></td></tr><tr><td><code>EventType::MESSAGE</code></td><td>có tin nhắn (<code>$ev-&gt;channel</code>, <code>$ev-&gt;reliable</code>)</td><td>nội dung</td></tr><tr><td><code>EventType::DISCONNECTED</code></td><td>kết nối đã đóng</td><td>lý do</td></tr><tr><td><code>EventType::CONNECT_FAILED</code></td><td>chỉ client: không kết nối được (hết giờ, sai token, server đầy…)</td><td>lý do</td></tr></tbody></table></div>
+<p>PHP không có event loop sẵn: hãy viết một vòng lặp <code>while</code> gọi <code>poll()</code> với timeout nhỏ (10–50 ms) và làm các việc
+định kỳ khác (gửi vị trí, đọc hàng đợi) giữa các lần poll — xem <code>examples/chat.php</code>.</p>
+<h3 id="chương-trình-có-sẵn-chạy-peerova-ẩn">Chương trình có sẵn: chạy peerova ẩn</h3>
+<p>Khi một chương trình có sẵn (game client, bot, công cụ quản trị…) đã dùng socket TCP/UDP và bạn muốn một <strong>script PHP CLI chạy lâu</strong>
+mở nó tới máy chủ Peerova mà không sửa code: script chạy <code>peerova client</code>, chờ cổng local mở, rồi chương trình kết nối <code>127.0.0.1:8888</code>.
+Máy chủ chạy <code>peerova server --expose tcp:8888</code> (<a href="/developers#3-game-có-sẵn-không-sửa-code">hướng dẫn §3</a>). Chi tiết các dòng log:
+<a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>. Launcher game hiếm khi viết bằng PHP — nếu launcher của bạn
+dùng ngôn ngữ khác, lấy đoạn code tương ứng trong hướng dẫn §4.</p>
+<pre><code class="language-php">&lt;?php
+// peerova_tunnel.php — PHP 7.4+ CLI / worker chạy lâu. Chạy chương trình `peerova` và chờ tới khi cổng local mở.
+// Output của CLI (UTF-8) ghi vào file log, nên PHP không phải liên tục đọc pipe.
+
+/** @return resource|null process đang chạy khi cổng forward đã mở trên 127.0.0.1, hoặc null nếu lỗi / hết giờ */
+function peerova_tunnel_start(string $exe, string $ticket, string $forward, string $keyFile, string $logFile, float $timeout = 30.0)
+{
+    if (!is_dir(dirname($keyFile))) {
+        mkdir(dirname($keyFile), 0700, true);                       // thư mục chứa key phải tồn tại
+    }
+    $proc = proc_open(
+        [$exe, &#39;client&#39;, $ticket, &#39;--forward&#39;, $forward, &#39;--key&#39;, $keyFile],   // mảng = không qua shell
+        [0 =&gt; [&#39;file&#39;, PHP_OS_FAMILY === &#39;Windows&#39; ? &#39;NUL&#39; : &#39;/dev/null&#39;, &#39;r&#39;],
+         1 =&gt; [&#39;file&#39;, $logFile, &#39;w&#39;],
+         2 =&gt; [&#39;redirect&#39;, 1]],                                    // stderr (&quot;lỗi: ...&quot;) vào cùng file log
+        $pipes);
+    if (!is_resource($proc)) {
+        return null;
+    }
+    register_shutdown_function(&#39;peerova_tunnel_stop&#39;, $proc);     // kill khi script thoát
+    $deadline = microtime(true) + $timeout;
+    while (microtime(true) &lt; $deadline) {
+        clearstatcache();
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = đã kết nối và cổng local đã mở
+        if (strpos((string)@file_get_contents($logFile), &#39;server port&#39;) !== false) {
+            return $proc;
+        }
+        if (!proc_get_status($proc)[&#39;running&#39;]) {                 // thoát trước = thất bại (xem log)
+            break;
+        }
+        usleep(100000);
+    }
+    peerova_tunnel_stop($proc);
+    return null;
+}
+
+/** @param resource $proc */
+function peerova_tunnel_stop($proc): void
+{
+    if (is_resource($proc)) {
+        if (proc_get_status($proc)[&#39;running&#39;]) {
+            proc_terminate($proc);
+        }
+        proc_close($proc);
+    }
+}</code></pre>
+<pre><code class="language-php">require __DIR__ . &#39;/peerova_tunnel.php&#39;;
+
+$exe = __DIR__ . (PHP_OS_FAMILY === &#39;Windows&#39; ? &#39;/peerova.exe&#39; : &#39;/peerova&#39;);
+$appData = getenv(&#39;APPDATA&#39;) ?: getenv(&#39;HOME&#39;) . &#39;/.local/share&#39;;
+$tunnel = peerova_tunnel_start($exe, $ticket, &#39;tcp:8888&#39;, &quot;$appData/MyApp/peerova-client.key&quot;, &quot;$appData/MyApp/peerova.log&quot;);
+if ($tunnel) {
+    $sock = stream_socket_client(&#39;tcp://127.0.0.1:8888&#39;);   // code socket có sẵn, không đổi
+    // ... proc_get_status($tunnel)[&#39;running&#39;] === false ⇒ mất kết nối
+} else {
+    fwrite(STDERR, &quot;Không kết nối được máy chủ (xem peerova.log)\n&quot;);
+}</code></pre>
+<ul><li>Đã kiểm thử trên Linux (PHP 8.2 CLI): đúng ticket → sẵn sàng rồi HTTP qua <code>127.0.0.1</code> chạy được; ticket sai → process thoát ngay,
+log chứa dòng <code>lỗi: ...</code> và hàm trả về <code>null</code>.</li><li>Cần PHP 7.4+ (lệnh dạng mảng và <code>[&#39;redirect&#39;, 1]</code>). Lệnh dạng mảng không qua shell, nên <code>proc_terminate</code> dừng đúng process <code>peerova</code>.</li><li>Ghi ra file log thay vì pipe vì PHP chạy một luồng: nếu để pipe mà không đọc tiếp, pipe đầy có thể làm <code>peerova</code> dừng.</li><li>PHP CLI chạy trong console nên <code>peerova.exe</code> dùng chung console đó, không mở cửa sổ mới.</li><li><strong>PHP-FPM / Apache: không chạy tunnel cho từng request</strong> — process sẽ bị kill (hoặc bị bỏ lại) khi request kết thúc. Chạy nó trong một
+worker CLI cố định (systemd, supervisor) như mục PHP-FPM ở trên.</li><li><code>peerova stdio</code> (backend <code>PeerovaStdio</code>) <strong>không</strong> mở cổng local: nó trao đổi message SDK dạng JSON lines — dùng cho cách này là sai.</li></ul>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>$node-&gt;disconnect($peer)</code> đóng một kết nối (sau đó có sự kiện <code>DISCONNECTED</code>).</li><li><code>$node-&gt;close()</code> ngắt mọi kết nối và giải phóng node (FFI) / dừng tiến trình sidecar. Gọi nhiều lần không sao;
+destructor cũng tự gọi.</li><li>Một node chỉ dùng trong một luồng; không <code>close()</code> khi luồng khác đang <code>poll()</code> trên node đó.</li><li>Worker nên bắt <code>SIGINT</code>/<code>SIGTERM</code> (<code>pcntl_signal</code>) để thoát vòng lặp rồi <code>close()</code>.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li><code>Peerova\PeerovaException</code>: FFI — thông báo lấy từ thư viện native (<code>peerova_last_error</code>): cấu hình sai, cổng đang
+dùng, ticket hỏng, mã không tồn tại, peer không tồn tại, gói unreliable &gt; 1180 byte…</li><li>Thông báo lỗi của thư viện, và lý do trong sự kiện <code>CONNECT_FAILED</code> / <code>DISCONNECTED</code> (<code>$ev-&gt;data</code>), bắt đầu bằng tên mã lỗi ổn định,
+ví dụ <code>&quot;E_INVALID_TICKET: ...&quot;</code>, <code>&quot;E_TIMEOUT: ...&quot;</code>. Xử lý theo tiền tố, không phân tích phần còn lại:</li></ul>
+<pre><code class="language-php">try {
+    $cli = Peerova::client($code);
+} catch (\Peerova\PeerovaException $e) {
+    if (strpos($e-&gt;getMessage(), &#39;E_CODE_NOT_FOUND&#39;) === 0) { /* phòng không tồn tại hoặc đã đóng */ }
+}
+if ($ev &amp;&amp; $ev-&gt;type === EventType::CONNECT_FAILED &amp;&amp; strpos($ev-&gt;data, &#39;E_CCU_LIMIT&#39;) === 0) { /* máy chủ đầy */ }</code></pre>
+<p>Danh sách mã (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>, <code>E_LICENSE</code>,
+<code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#mã-lỗi">hướng dẫn — Mã lỗi</a>.</p>
+<ul><li>Sidecar: lỗi khởi động → <code>PeerovaException(&#39;sidecar did not become ready ...&#39;)</code>, lý do chi tiết in ra stderr. Lỗi
+khi gửi (ví dụ peer không tồn tại) đến không đồng bộ: đọc bằng <code>$node-&gt;lastErrors()</code>.</li><li><code>ext/ffi is not loaded</code> → bật extension hoặc dùng <code>PeerovaStdio</code>. <code>FFI\Exception: Failed loading ...</code> → không tìm
+thấy thư viện, xem <code>PEEROVA_LIB</code>.</li><li>Lỗi mạng của client đến dưới dạng sự kiện <code>CONNECT_FAILED</code>, không phải exception.</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Server — <code>Peerova::server([...])</code> / <code>PeerovaStdio::server([...])</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng UDP; <code>0</code> = ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server; cùng key ⇒ cùng ticket. <strong>Bí mật</strong></td></tr><tr><td><code>license</code></td><td>—</td><td>khoá <code>PVA-...</code>; không có ⇒ chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>giới hạn số client đồng thời</td></tr><tr><td><code>token</code></td><td>—</td><td>mật khẩu chung client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>tự mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã dự án trên website Peerova (cần cho mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>[&#39;name&#39; =&gt; &#39;...&#39;, &#39;public&#39; =&gt; true, &#39;max&#39; =&gt; 16, &#39;mode&#39; =&gt; &#39;...&#39;, &#39;region&#39; =&gt; &#39;VN&#39;]</code> — đăng phòng và nhận mã 6 ký tự; <code>public</code> = hiện trong danh sách phòng công khai</td></tr></tbody></table></div>
+<p>Client — <code>Peerova::client($ticketOrCode, [...])</code> / <code>PeerovaStdio::client(...)</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>phải khớp server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>thời gian tối đa trước <code>CONNECT_FAILED</code></td></tr><tr><td><code>key_file</code></td><td>— (key ngẫu nhiên mỗi lần chạy)</td><td>file danh tính client; tạo mới nếu chưa có (<strong>thư mục phải tồn tại</strong>). Lưu trong thư mục dữ liệu của ứng dụng / người dùng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Giữ file này thì máy chủ thấy client ở cùng một địa chỉ ổn định; cấm theo địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này</td></tr></tbody></table></div>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Máy chủ game dedicated thường chạy công cụ dòng lệnh <code>peerova server</code> (nhiều <code>--expose</code>, tách process cho Remote Desktop và game,
+mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>, <code>--hide-ip</code>, chế độ VPN): xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, đặt ngoài thư mục web
+(không để trong <code>public_html</code>), không commit vào git.</li><li>Ticket không phải bí mật: cứ gửi cho client hoặc nhúng vào game. <code>token</code> và <code>license</code> là bí mật — lấy từ biến môi trường, đừng ghi cứng.</li><li>Mọi dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh trong SDK) để chẩn đoán mạng.</li><li>Không tìm thấy thư viện / chương trình: kiểm tra <code>PEEROVA_LIB</code> / <code>PEEROVA_BIN</code>, quyền thực thi, <code>open_basedir</code>.</li><li><code>CONNECT_FAILED</code> do hết giờ: server chưa chạy, sai ticket/mã, hoặc tường lửa; tăng <code>timeout_ms</code>, chạy <code>peerova doctor</code> ở cả hai đầu.</li><li>Client thứ 4 bị từ chối: server đang ở chế độ dev (tối đa 3 client) — thêm <code>license</code>.</li><li>Gửi unreliable &gt; 1180 byte bị từ chối — chia nhỏ hoặc dùng reliable.</li><li>Kết nối mất ngay sau khi request web kết thúc: xem mục PHP-FPM ở trên.</li><li><code>E_IO</code>: thư mục chứa <code>key_file</code> không tồn tại hoặc không ghi được.</li><li>Server không khởi động khi bật <code>hide_ip</code>: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).</li><li>Thêm: <a href="/developers#15-khắc-phục-sự-cố">hướng dẫn §15</a>.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở.</li><li><strong>Chạy Peerova trong request PHP-FPM được không?</strong> Không nên — kết nối và process đóng khi request kết thúc. Dùng worker CLI chạy lâu.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không; mở port chỉ giúp kết nối trực tiếp nhanh hơn.</li><li>Thêm: <a href="/developers#16-faq">hướng dẫn §16</a>.</li></ul>
+<h3 id="kiểm-thử">Kiểm thử</h3>
+<pre><code class="language-sh">cd bindings/php &amp;&amp; php -d ffi.enable=1 tests/test.php    # chạy cả sidecar và FFI (FFI bị bỏ qua nếu không có ext/ffi)</code></pre></div>
+<div lang="en"><p>Two backends, <strong>one API</strong> (interface <code>Peerova\Node</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Backend</th><th>Class</th><th>Needs</th><th>Use when</th></tr></thead><tbody><tr><td>FFI (in-process)</td><td><code>Peerova\Peerova</code> → <code>FfiNode</code></td><td>the <code>ffi</code> extension + <code>libpeerova.so</code> / <code>peerova.dll</code></td><td>your own server / VPS; fastest; can read the connect code</td></tr><tr><td>Sidecar</td><td><code>Peerova\PeerovaStdio</code> → <code>StdioNode</code></td><td>only <code>proc_open</code> + the <code>peerova</code> program</td><td>hosting without ext/ffi</td></tr></tbody></table></div>
+<p>Connections are automatic: direct first, with the <strong>automatic encrypted route</strong> (still end-to-end encrypted) when networks
+block direct connections.</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>A PHP server / worker talking to a game or app that uses the Peerova SDK</strong> (scenarios 3/4 of the guide): use this binding (FFI or sidecar).</li><li><strong>An existing program with TCP/UDP socket code</strong> (scenarios 1/2): no SDK needed — run <code>peerova client --forward</code> next to it;
+a long-running PHP CLI script can start it itself, see <a href="#existing-program-run-peerova-hidden">Existing program: run peerova hidden</a>.
+Don&#39;t do this inside a PHP-FPM request.</li><li>Full comparison: <a href="/developers#1-choosing-an-integration">guide §1</a>.</li></ul>
+<p><strong>Players never type anything:</strong> the game embeds the <code>pvt_...</code> ticket, or fetches the latest ticket from your own URL at startup. A PHP
+worker can write the server&#39;s ticket to a file your website serves (<code>file_put_contents(&#39;/var/www/peerova-ticket.txt&#39;, $srv-&gt;ticket())</code>).
+6-character codes are only for inviting friends to player-hosted rooms. Details: <a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<h3 id="requirements">Requirements</h3>
+<ul><li>PHP 7.4 or newer (tested: PHP 8.3 with FFI and sidecar, PHP 8.2 with the sidecar), extension <code>json</code>.</li><li>FFI: the <code>ffi</code> extension (<code>extension=ffi</code>) <strong>and</strong> <code>ffi.enable</code>:
+<ul><li>CLI (<code>php script.php</code>): the default <code>ffi.enable=preload</code> is enough.</li><li>PHP-FPM / Apache: needs <code>ffi.enable=1</code> in <code>php.ini</code> (or <code>opcache.preload</code>).</li></ul></li><li>Sidecar: <code>proc_open</code> must not be disabled (<code>disable_functions</code>), plus the SDK&#39;s <code>peerova</code> / <code>peerova.exe</code> program.</li></ul>
+<h3 id="php-fpm-and-long-running-processes">PHP-FPM and long-running processes</h3>
+<p>A PHP-FPM request lives a few seconds and then ends — and every Peerova connection closes with it. Run the Peerova
+server/client as a long-running <strong>CLI worker</strong> (systemd, supervisor, <code>nohup php worker.php</code>) and let your web pages
+talk to the worker through a database, Redis, a queue or a local socket.</p>
+<h3 id="sdk-contents">SDK contents</h3>
+<pre><code>include/peerova.h                    C header (reference)
+lib/linux-x86_64/libpeerova.so       Linux library (+ libpeerova.a, and the peerova sidecar program)
+lib/windows-x86_64/peerova.dll       Windows library (+ peerova.exe)
+bindings/php/                        this PHP package (src/, examples/, tests/)</code></pre>
+<h3 id="where-to-put-the-native-library--sidecar-program">Where to put the native library / sidecar program</h3>
+<p>FFI lookup order: <code>getenv(&#39;PEEROVA_LIB&#39;)</code> → next to the files in <code>src/</code> → the system loader.</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>FFI</th><th>Sidecar</th></tr></thead><tbody><tr><td>Linux</td><td><code>libpeerova.so</code>: set <code>PEEROVA_LIB=/opt/peerova/libpeerova.so</code>, or copy it into <code>src/</code>, or <code>LD_LIBRARY_PATH</code></td><td><code>peerova</code>: set <code>PEEROVA_BIN=/opt/peerova/peerova</code>, or put it on <code>PATH</code>, or pass <code>$binary</code></td></tr><tr><td>Windows</td><td><code>peerova.dll</code>: <code>PEEROVA_LIB</code>, or copy it into <code>src/</code>, or a directory on <code>PATH</code>. <code>wintun.dll</code> is <strong>not</strong> needed (only the VPN mode of the <code>peerova</code> command-line tool uses it)</td><td><code>peerova.exe</code>: <code>PEEROVA_BIN</code> or <code>PATH</code></td></tr><tr><td>macOS</td><td>contact Peerova for macOS builds (<code>libpeerova.dylib</code>); place it as on Linux</td><td>contact Peerova</td></tr></tbody></table></div>
+<p>On Linux remember <code>chmod +x peerova</code>.</p>
+<h3 id="install">Install</h3>
+<p>Composer (path repository):</p>
+<pre><code class="language-json">{
+  &quot;repositories&quot;: [{ &quot;type&quot;: &quot;path&quot;, &quot;url&quot;: &quot;../peerova-sdk/bindings/php&quot; }],
+  &quot;require&quot;: { &quot;peerova/peerova&quot;: &quot;*&quot; }
+}</code></pre>
+<p>Or without Composer:</p>
+<pre><code class="language-php">require &#39;/path/to/bindings/php/src/Common.php&#39;;
+require &#39;/path/to/bindings/php/src/Peerova.php&#39;;       // FFI
+require &#39;/path/to/bindings/php/src/PeerovaStdio.php&#39;;  // sidecar</code></pre>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server (CLI worker):</p>
+<pre><code class="language-php">use Peerova\{Peerova, EventType};
+
+$srv = Peerova::server([&#39;port&#39; =&gt; 47000, &#39;key_file&#39; =&gt; &#39;/var/lib/myapp/server.key&#39;]); // blocks up to ~3 s
+echo $srv-&gt;ticket(), &quot;\n&quot;;          // pvt_... — give it to clients
+echo $srv-&gt;roomCode() ?? &#39;-&#39;, &quot;\n&quot;; // 6-char connect code (FFI only, only with &#39;app&#39; + &#39;share&#39;); may be null at first
+
+while (true) {
+    $ev = $srv-&gt;poll(0.05);            // wait up to 50 ms
+    if ($ev &amp;&amp; $ev-&gt;isMessage()) {
+        $srv-&gt;send($ev-&gt;peer, &quot;echo: {$ev-&gt;data}&quot;);
+    }
+}</code></pre>
+<p>Client:</p>
+<pre><code class="language-php">// &quot;pvt_...&quot; ticket or 6-char code; key_file keeps the client&#39;s identity across runs (the folder must exist)
+$cli = Peerova::client($ticketOrCode, [&#39;key_file&#39; =&gt; &#39;/var/lib/myapp/peerova-client.key&#39;]);
+$ev = $cli-&gt;poll(20);                    // wait for CONNECTED / CONNECT_FAILED
+if ($ev &amp;&amp; $ev-&gt;type === EventType::CONNECTED) {
+    $cli-&gt;send($ev-&gt;peer, &#39;hello&#39;);      // reliable, channel 0
+}</code></pre>
+<p>No FFI? Replace <code>Peerova::</code> with <code>PeerovaStdio::</code> — everything else stays the same.</p>
+<p>With a ticket, <code>client()</code> returns immediately. With a connect code it first looks the code up on the website
+(blocks briefly) and throws <code>PeerovaException</code> if the code is unknown. The sidecar backend cannot read the server&#39;s
+connect code (<code>roomCode()</code> is FFI only), but a sidecar client can still connect with a code.</p>
+<p>Runnable example (chat + position sync):</p>
+<pre><code class="language-sh">cd bindings/php
+php examples/chat.php server                     # prints the ticket
+php examples/chat.php client &lt;ticket|code&gt;       # type to chat, /quit to leave; add --stdio to force the sidecar</code></pre>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<p><code>$node-&gt;send(int $peer, string $data, int $channel = 0, bool $reliable = true)</code> — <code>$data</code> is a binary string.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>$reliable = true</code> (default)</th><th><code>$reliable = false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order <strong>within the channel</strong></td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> per message; larger sends are rejected</td></tr><tr><td>Use for</td><td>chat, inventory, RPCs, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state — each update supersedes the previous one</td></tr></tbody></table></div>
+<p>Channels are 0..255. Different channels don&#39;t block each other.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>$node-&gt;poll(float $timeout = 0)</code> returns a <code>Peerova\Event</code> or <code>null</code> (<code>0</code> = don&#39;t wait). <code>$node-&gt;events($timeout)</code>
+is a generator that stops after <code>$timeout</code> seconds without an event.</p>
+<div class="table-wrap"><table><thead><tr><th><code>$ev-&gt;type</code></th><th>Meaning</th><th><code>$ev-&gt;data</code></th></tr></thead><tbody><tr><td><code>EventType::CONNECTED</code></td><td>server: a client joined; client: connected to the server</td><td><code>&#39;&#39;</code></td></tr><tr><td><code>EventType::MESSAGE</code></td><td>a message (<code>$ev-&gt;channel</code>, <code>$ev-&gt;reliable</code>)</td><td>payload</td></tr><tr><td><code>EventType::DISCONNECTED</code></td><td>the connection closed</td><td>reason</td></tr><tr><td><code>EventType::CONNECT_FAILED</code></td><td>client only: could not connect (timeout, wrong token, server full, ...)</td><td>reason</td></tr></tbody></table></div>
+<p>PHP has no built-in event loop: write a <code>while</code> loop that calls <code>poll()</code> with a small timeout (10–50 ms) and does
+other periodic work (send positions, read a queue) between polls — see <code>examples/chat.php</code>.</p>
+<h3 id="existing-program-run-peerova-hidden">Existing program: run peerova hidden</h3>
+<p>When an existing program (game client, bot, admin tool…) already uses TCP/UDP sockets and you want a <strong>long-running PHP CLI script</strong>
+to open it to a Peerova server without code changes: the script starts <code>peerova client</code>, waits for the local port to open, then the
+program connects to <code>127.0.0.1:8888</code>. The server runs <code>peerova server --expose tcp:8888</code> (<a href="/developers#3-existing-game-no-code-change">guide §3</a>).
+Log lines in detail: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>. Game launchers are rarely written in PHP — if
+yours uses another language, take the matching snippet from guide §4.</p>
+<pre><code class="language-php">&lt;?php
+// peerova_tunnel.php — PHP 7.4+ CLI / long-running worker. Runs the bundled `peerova` CLI and waits until the local port is open.
+// The CLI&#39;s output (UTF-8) goes to a log file, so PHP never has to keep draining a pipe.
+
+/** @return resource|null the running process once the forwarded port is open on 127.0.0.1, or null on failure/timeout */
+function peerova_tunnel_start(string $exe, string $ticket, string $forward, string $keyFile, string $logFile, float $timeout = 30.0)
+{
+    if (!is_dir(dirname($keyFile))) {
+        mkdir(dirname($keyFile), 0700, true);                       // the key folder must exist
+    }
+    $proc = proc_open(
+        [$exe, &#39;client&#39;, $ticket, &#39;--forward&#39;, $forward, &#39;--key&#39;, $keyFile],   // array = no shell
+        [0 =&gt; [&#39;file&#39;, PHP_OS_FAMILY === &#39;Windows&#39; ? &#39;NUL&#39; : &#39;/dev/null&#39;, &#39;r&#39;],
+         1 =&gt; [&#39;file&#39;, $logFile, &#39;w&#39;],
+         2 =&gt; [&#39;redirect&#39;, 1]],                                    // stderr (&quot;lỗi: ...&quot;) into the same log
+        $pipes);
+    if (!is_resource($proc)) {
+        return null;
+    }
+    register_shutdown_function(&#39;peerova_tunnel_stop&#39;, $proc);     // kill it when the script exits
+    $deadline = microtime(true) + $timeout;
+    while (microtime(true) &lt; $deadline) {
+        clearstatcache();
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (strpos((string)@file_get_contents($logFile), &#39;server port&#39;) !== false) {
+            return $proc;
+        }
+        if (!proc_get_status($proc)[&#39;running&#39;]) {                 // exited first = failure (see the log)
+            break;
+        }
+        usleep(100000);
+    }
+    peerova_tunnel_stop($proc);
+    return null;
+}
+
+/** @param resource $proc */
+function peerova_tunnel_stop($proc): void
+{
+    if (is_resource($proc)) {
+        if (proc_get_status($proc)[&#39;running&#39;]) {
+            proc_terminate($proc);
+        }
+        proc_close($proc);
+    }
+}</code></pre>
+<pre><code class="language-php">require __DIR__ . &#39;/peerova_tunnel.php&#39;;
+
+$exe = __DIR__ . (PHP_OS_FAMILY === &#39;Windows&#39; ? &#39;/peerova.exe&#39; : &#39;/peerova&#39;);
+$appData = getenv(&#39;APPDATA&#39;) ?: getenv(&#39;HOME&#39;) . &#39;/.local/share&#39;;
+$tunnel = peerova_tunnel_start($exe, $ticket, &#39;tcp:8888&#39;, &quot;$appData/MyApp/peerova-client.key&quot;, &quot;$appData/MyApp/peerova.log&quot;);
+if ($tunnel) {
+    $sock = stream_socket_client(&#39;tcp://127.0.0.1:8888&#39;);   // your existing socket code, unchanged
+    // ... proc_get_status($tunnel)[&#39;running&#39;] === false ⇒ disconnected
+} else {
+    fwrite(STDERR, &quot;Could not reach the server (see peerova.log)\n&quot;);
+}</code></pre>
+<ul><li>Tested on Linux (PHP 8.2 CLI): with a valid ticket it becomes ready and HTTP through <code>127.0.0.1</code> works; with a bad ticket the process
+exits at once, the log contains a <code>lỗi: ...</code> line and the function returns <code>null</code>.</li><li>Needs PHP 7.4+ (array commands and <code>[&#39;redirect&#39;, 1]</code>). An array command bypasses the shell, so <code>proc_terminate</code> stops the <code>peerova</code> process itself.</li><li>Output goes to a log file instead of a pipe because PHP is single-threaded: a pipe nobody keeps reading can fill up and stall <code>peerova</code>.</li><li>PHP CLI runs in a console, so <code>peerova.exe</code> shares that console and opens no new window.</li><li><strong>PHP-FPM / Apache: don&#39;t start a tunnel per request</strong> — the process is killed (or left behind) when the request ends. Run it in a
+fixed CLI worker (systemd, supervisor) as in the PHP-FPM section above.</li><li><code>peerova stdio</code> (the <code>PeerovaStdio</code> backend) does <strong>not</strong> open a local port: it exchanges SDK messages as JSON lines — it is the wrong tool here.</li></ul>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>$node-&gt;disconnect($peer)</code> closes one connection (a <code>DISCONNECTED</code> event follows).</li><li><code>$node-&gt;close()</code> drops all connections and frees the node (FFI) / stops the sidecar process. Calling it twice is
+fine; the destructor calls it too.</li><li>Use a node from one thread only; never <code>close()</code> while another thread is inside <code>poll()</code> on it.</li><li>Workers should catch <code>SIGINT</code>/<code>SIGTERM</code> (<code>pcntl_signal</code>) to leave the loop, then <code>close()</code>.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li><code>Peerova\PeerovaException</code>: FFI — the message comes from the native library (<code>peerova_last_error</code>): bad config,
+port in use, malformed ticket, unknown code, unknown peer, unreliable payload &gt; 1180 bytes, ...</li><li>Library error messages, and the reason in <code>CONNECT_FAILED</code> / <code>DISCONNECTED</code> events (<code>$ev-&gt;data</code>), start with a stable error-code name,
+e.g. <code>&quot;E_INVALID_TICKET: ...&quot;</code>, <code>&quot;E_TIMEOUT: ...&quot;</code>. Branch on the prefix; don&#39;t parse the rest:</li></ul>
+<pre><code class="language-php">try {
+    $cli = Peerova::client($code);
+} catch (\Peerova\PeerovaException $e) {
+    if (strpos($e-&gt;getMessage(), &#39;E_CODE_NOT_FOUND&#39;) === 0) { /* room does not exist or has closed */ }
+}
+if ($ev &amp;&amp; $ev-&gt;type === EventType::CONNECT_FAILED &amp;&amp; strpos($ev-&gt;data, &#39;E_CCU_LIMIT&#39;) === 0) { /* server is full */ }</code></pre>
+<p>Code list (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>, <code>E_LICENSE</code>,
+<code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#error-codes">guide — Error codes</a>.</p>
+<ul><li>Sidecar: a startup failure throws <code>PeerovaException(&#39;sidecar did not become ready ...&#39;)</code>; the exact reason is
+printed on stderr. Send errors (e.g. unknown peer) arrive asynchronously: read them with <code>$node-&gt;lastErrors()</code>.</li><li><code>ext/ffi is not loaded</code> → enable the extension or use <code>PeerovaStdio</code>. <code>FFI\Exception: Failed loading ...</code> → the
+library was not found, check <code>PEEROVA_LIB</code>.</li><li>Client network failures arrive as a <code>CONNECT_FAILED</code> event, not as exceptions.</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p>Server — <code>Peerova::server([...])</code> / <code>PeerovaStdio::server([...])</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>UDP port; <code>0</code> = random</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file; same key ⇒ same ticket. <strong>Secret</strong></td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key; without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>cap on concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>open the port on the router automatically</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>[&#39;name&#39; =&gt; &#39;...&#39;, &#39;public&#39; =&gt; true, &#39;max&#39; =&gt; 16, &#39;mode&#39; =&gt; &#39;...&#39;, &#39;region&#39; =&gt; &#39;VN&#39;]</code> — list the room and get a 6-char code; <code>public</code> = shown in the public room list</td></tr></tbody></table></div>
+<p>Client — <code>Peerova::client($ticketOrCode, [...])</code> / <code>PeerovaStdio::client(...)</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>must match the server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>max time before <code>CONNECT_FAILED</code></td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>the client&#39;s identity file; created if missing (<strong>the folder must exist</strong>). Store it in the app&#39;s / user&#39;s data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Keeping it lets the server see the client at the same stable address; banning by address works per player only while they keep that file</td></tr></tbody></table></div>
+<h3 id="game-servers">Game servers</h3>
+<p>Dedicated game servers usually run the <code>peerova server</code> command-line tool (several <code>--expose</code>, separate processes for Remote Desktop
+and the game, a <code>127.a.b.c</code> address per player + <code>--banned</code>, <code>--hide-ip</code>, VPN mode): see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate the server. Keep it secret, outside the
+web root (not in <code>public_html</code>), and don&#39;t commit it.</li><li>The ticket is not a secret: share it with clients or embed it in the game. <code>token</code> and <code>license</code> are secrets — read them
+from environment variables, don&#39;t hard-code them.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the SDK&#39;s command-line tool) for a network diagnosis.</li><li>Library / program not found: check <code>PEEROVA_LIB</code> / <code>PEEROVA_BIN</code>, the execute permission, <code>open_basedir</code>.</li><li><code>CONNECT_FAILED</code> with a timeout: server not running, wrong ticket/code, or a firewall; raise <code>timeout_ms</code>, run
+<code>peerova doctor</code> on both ends.</li><li>A 4th client is refused: the server runs in dev mode (max 3 clients) — add a <code>license</code>.</li><li>Unreliable sends over 1180 bytes are rejected — split them or send reliably.</li><li>Connections drop as soon as the web request ends: see the PHP-FPM section above.</li><li><code>E_IO</code>: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li>The server won&#39;t start with <code>hide_ip</code>: your plan doesn&#39;t include hiding the IP (needs Pro/Studio/Enterprise or the trial).</li><li>More: <a href="/developers#15-troubleshooting">guide §15</a>.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends to player-hosted rooms.</li><li><strong>Can I run Peerova inside a PHP-FPM request?</strong> Not usefully — connections and processes end with the request. Use a long-running CLI worker.</li><li><strong>Do I need port forwarding / a static IP?</strong> No; an open port only makes direct connections faster.</li><li>More: <a href="/developers#16-faq-1">guide §16</a>.</li></ul>
+<h3 id="tests">Tests</h3>
+<pre><code class="language-sh">cd bindings/php &amp;&amp; php -d ffi.enable=1 tests/test.php    # runs the sidecar and FFI variants (FFI skipped without ext/ffi)</code></pre></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

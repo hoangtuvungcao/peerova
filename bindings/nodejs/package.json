@@ -1,0 +1,22 @@
+{
+  "name": "peerova",
+  "version": "0.1.0",
+  "description": "Direct P2P networking (end-to-end encrypted) for Node.js, Electron and Bun — zero native deps (stdio sidecar).",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts", "bin/"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/test.mjs"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Godot 4 — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godot 4 — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Godot 4: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Godot 4 — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Godot 4: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/godot">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Godot 4 — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Godot 4</h4><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình-inspector--thuộc-tính">Cấu hình (Inspector / thuộc tính)</a><a href="#ví-dụ">Ví dụ</a><a href="#gdextension--multiplayerpeer">GDExtension / MultiplayerPeer</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#tình-trạng-kiểm-thử">Tình trạng kiểm thử</a></div><div lang="en"><h4>Godot 4</h4><a href="#requirements">Requirements</a><a href="#where-to-put-the-native-library">Where to put the native library</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration-inspector--properties">Configuration (Inspector / properties)</a><a href="#example">Example</a><a href="#gdextension--multiplayerpeer-1">GDExtension / MultiplayerPeer</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#testing-status">Testing status</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Godot 4</div>
+<h1>Peerova — Godot 4</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=godot#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<p>Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a> · Khái niệm và C API đầy đủ / Concepts and the full C API: <a href="/developers">Developer Guide</a>
+API C# cấp thấp / low-level C# API: <a href="/developers/csharp">C# / .NET</a></p>
+<div lang="vi"><p><code>addons/peerova/</code> là một addon Godot 4 dựa trên binding C# (<code>addons/peerova/Peerova.cs</code> là bản copy của <code>bindings/csharp/Peerova.cs</code>).
+Nó cung cấp node <strong>PeerovaNode</strong>: tự poll trong <code>_process</code> và phát signal trên main thread, dùng được từ cả C# và GDScript.</p>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Godot <strong>4.2+ bản .NET</strong> (bản chuẩn không có C#). Project cần một C# solution
+(<em>Project → Tools → C# → Create C# solution</em>). Mã game có thể viết hoàn toàn bằng GDScript.</li><li>Thư viện native Peerova (xem bảng dưới).</li></ul>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>Trong editor</th><th>Khi export</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>addons/peerova/bin/windows/peerova.dll</code> (từ <code>lib/windows-x86_64/</code>)</td><td><code>peerova.dll</code> cạnh <code>game.exe</code>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ công cụ dòng lệnh <code>peerova</code> cần cho chế độ VPN).</td></tr><tr><td>Linux x64</td><td><code>addons/peerova/bin/linux/libpeerova.so</code> (từ <code>lib/linux-x86_64/</code>)</td><td><code>libpeerova.so</code> cạnh file chạy, hoặc trong <code>LD_LIBRARY_PATH</code>.</td></tr><tr><td>macOS</td><td><code>addons/peerova/bin/macos/libpeerova.dylib</code> — liên hệ Peerova để nhận bản build này</td><td><code>Contents/Frameworks/</code> (hoặc <code>Contents/MacOS/</code>) của app.</td></tr><tr><td>Android / iOS</td><td>Liên hệ Peerova để nhận bản build (<code>jniLibs/&lt;abi&gt;/libpeerova.so</code>, <code>libpeerova.a</code> tĩnh)</td><td>Export C# cho Android/iOS trên Godot 4 vẫn đang thử nghiệm; chưa được kiểm thử với Peerova.</td></tr></tbody></table></div>
+<p>Game đã export không thể nạp thư viện nằm trong file <code>.pck</code>, vì vậy phải chép thư viện cạnh file chạy.
+<code>PeerovaNode.ConfigureNativeLibrary()</code> tìm ở <code>res://addons/peerova/bin/&lt;os&gt;/</code> (editor), rồi thư mục chứa file chạy; nếu không có thì
+dùng cơ chế tìm mặc định (<code>PATH</code>, <code>LD_LIBRARY_PATH</code>), hoặc biến môi trường <code>PEEROVA_LIB</code>.</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<ol><li>Chép <code>addons/peerova</code> vào thư mục <code>addons/</code> của project.</li><li>Chép thư viện native vào <code>addons/peerova/bin/&lt;os&gt;/</code> như bảng trên.</li><li>Build project C# một lần (nút <em>Build</em>), rồi <em>Project Settings → Plugins → peerova → Enable</em>.</li><li>Thêm một <strong>PeerovaNode</strong> vào scene (nó là <code>[GlobalClass]</code>, nên có trong <em>Add Node</em>), hoặc tạo trong code.</li></ol>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>C#:</p>
+<pre><code class="language-csharp">var net = GetNode&lt;Peerova.GodotAddon.PeerovaNode&gt;(&quot;PeerovaNode&quot;);
+net.HostStarted += ticket =&gt; GD.Print(&quot;TICKET &quot;, ticket);        // đưa cho client
+net.RoomCodeReady += code =&gt; GD.Print(&quot;CODE &quot;, code);            // mã 6 ký tự (nếu đặt App)
+net.Connected += peer =&gt; net.SendText(peer, &quot;xin chào&quot;, 0, true);
+net.Message += (peer, channel, data, reliable) =&gt; GD.Print(System.Text.Encoding.UTF8.GetString(data));
+net.ConnectFailed += reason =&gt; GD.PushError(reason);
+net.Host();                  // server
+// net.Join(ticketOrCode);   // client: ticket hoặc mã 6 ký tự</code></pre>
+<p>GDScript (gọi qua node C#; tên signal/phương thức giữ nguyên như C#):</p>
+<pre><code class="language-gdscript">@onready var net = $PeerovaNode
+func _ready():
+    net.connect(&quot;HostStarted&quot;, func(ticket): print(&quot;TICKET &quot;, ticket))
+    net.connect(&quot;RoomCodeReady&quot;, func(code): print(&quot;CODE &quot;, code))
+    net.connect(&quot;Connected&quot;, func(peer): net.SendText(peer, &quot;xin chào&quot;, 0, true))
+    net.connect(&quot;Message&quot;, func(peer, channel, data: PackedByteArray, reliable): print(data.get_string_from_utf8()))
+    net.connect(&quot;Disconnected&quot;, func(peer): print(&quot;rời đi &quot;, peer))
+    net.connect(&quot;ConnectFailed&quot;, func(reason): push_error(reason))
+    net.Host()          # hoặc net.Join(ticket_or_code)</code></pre>
+<ul><li><code>Host()</code> khởi động server trên luồng phụ (mất tới ~3 giây) rồi phát <code>HostStarted(ticket)</code>.</li><li>Mã kết nối (connect code) chỉ có khi đặt <code>App</code> (project id trên website Peerova); nó đến sau vài giây qua <code>RoomCodeReady</code>, đọc lại bằng <code>GetRoomCode()</code>.</li><li><code>Join(ticketOrCode)</code> / <code>JoinWithToken(ticketOrCode, token)</code> nhận ticket <strong>hoặc</strong> mã 6 ký tự.</li></ul>
+<p>Kết nối là tự động: ưu tiên kết nối trực tiếp, và tự dùng một tuyến dự phòng được mã hoá khi mạng chặn kết nối trực tiếp.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<p><code>SendBytes(peer, bytes, channel, reliable)</code>, <code>SendText(peer, text, channel, reliable)</code>, <code>Broadcast(bytes, channel, reliable)</code> (host: tới mọi client; client: tới server),
+<code>SendSpan(...)</code> (chỉ C#, không cấp phát). Các hàm gửi trả <code>false</code> khi lỗi.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = false</code></th><th><code>reliable = true</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>Có thể mất hoặc đến sai thứ tự</td><td>Đến đủ, đúng thứ tự trong cùng một channel</td></tr><tr><td>Kích thước</td><td>Tối đa <strong>1180 byte</strong>; lớn hơn bị từ chối</td><td>Có thể lớn</td></tr><tr><td>Dùng cho</td><td>Input, vị trí, trạng thái realtime kiểu voice</td><td>Chat, inventory, RPC, các phần của file</td></tr></tbody></table></div>
+<p>Channel là số 0..255; các channel khác nhau không chặn nhau.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p>PeerovaNode poll trong <code>_Process</code> (tối đa <code>MaxEventsPerFrame</code> sự kiện/frame) và phát signal trên main thread:</p>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>Khi nào</th></tr></thead><tbody><tr><td><code>HostStarted(ticket: String)</code></td><td>Server đã chạy.</td></tr><tr><td><code>RoomCodeReady(code: String)</code></td><td>Đã có mã kết nối 6 ký tự.</td></tr><tr><td><code>Connected(peer: int)</code></td><td>Peer kết nối (host: client mới; client: server).</td></tr><tr><td><code>Message(peer: int, channel: int, data: PackedByteArray, reliable: bool)</code></td><td>Có message.</td></tr><tr><td><code>Disconnected(peer: int)</code></td><td>Peer ngắt kết nối.</td></tr><tr><td><code>ConnectFailed(reason: String)</code></td><td>Client không kết nối được, hoặc server không khởi động được.</td></tr></tbody></table></div>
+<p>Các phương thức khác gọi được từ GDScript: <code>DisconnectPeer(peer)</code>, <code>Shutdown()</code>, <code>GetTicket()</code>, <code>GetRoomCode()</code>, <code>GetPeerCount()</code>, <code>GetPeers()</code>.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>DisconnectPeer(peer)</code> đóng một kết nối; <code>Shutdown()</code> dừng server/client và giải phóng node native.</li><li>Node tự gọi <code>Shutdown()</code> trong <code>_ExitTree</code> (khi bị xoá khỏi scene hoặc khi thoát game).</li><li>Nếu dùng API cấp thấp (<code>Peerova.Server</code> / <code>Peerova.Client</code>): gọi <code>PeerovaNode.ConfigureNativeLibrary()</code> trước, <code>Dispose()</code> khi xong, và không dispose khi luồng khác vẫn đang poll.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<p>Lỗi khởi động server và lỗi kết nối được phát qua <code>ConnectFailed(reason)</code> (lý do là nội dung <code>peerova_last_error()</code>); lỗi khởi động server cũng được ghi bằng <code>GD.PushError</code>.
+Các hàm gửi trả <code>false</code> khi lỗi.</p>
+<h3 id="cấu-hình-inspector--thuộc-tính">Cấu hình (Inspector / thuộc tính)</h3>
+<div class="table-wrap"><table><thead><tr><th>Thuộc tính</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>Port</code></td><td>Cổng UDP (<code>0</code> = ngẫu nhiên; mặc định của server khi không cấu hình là 47000).</td></tr><tr><td><code>License</code></td><td>License <code>PVA-...</code>; trống = chế độ dev, tối đa 3 client.</td></tr><tr><td><code>Upnp</code></td><td>Thử mở cổng trên router qua UPnP (mặc định bật).</td></tr><tr><td><code>Token</code></td><td>Mật khẩu chung client phải gửi (<code>JoinWithToken</code>).</td></tr><tr><td><code>MaxCcu</code></td><td>Số client đồng thời tối đa (<code>0</code> = theo license).</td></tr><tr><td><code>KeyFile</code></td><td>Khoá định danh server (mặc định <code>user://peerova-server.key</code>). Cùng khoá ⇒ cùng ticket.</td></tr><tr><td><code>App</code>, <code>ShareName</code>, <code>SharePublic</code>, <code>ShareMax</code>, <code>ShareMode</code>, <code>ShareRegion</code></td><td>Mã kết nối: project id trên website và thông tin hiển thị.</td></tr><tr><td><code>ConnectTimeoutMs</code></td><td>Client bỏ cuộc sau bấy nhiêu ms (<code>0</code> = mặc định 20000).</td></tr><tr><td><code>MaxEventsPerFrame</code></td><td>Số sự kiện tối đa xử lý mỗi frame (<code>0</code> = không giới hạn).</td></tr></tbody></table></div>
+<h3 id="ví-dụ">Ví dụ</h3>
+<p><span class="mdoc-ref"><code>examples/net_demo/</code></span> — script scene (<code>NetDemo.cs</code> cho C#, <code>net_demo.gd</code> cho GDScript): mỗi người chơi là một hình tròn,
+vị trí gửi 20 lần/giây qua channel 1 (unreliable), chat qua channel 0 (reliable); host chuyển tiếp cho các client khác.
+Cách chạy: tạo scene có gốc là <code>Node2D</code>, gắn một trong hai script, rồi chạy hai lần:</p>
+<pre><code class="language-sh">godot --path &lt;project&gt; res://net_demo.tscn -- server
+godot --path &lt;project&gt; res://net_demo.tscn -- client &lt;ticket|mã&gt; --auto</code></pre>
+<p>Phím mũi tên di chuyển hình tròn của bạn; <code>--auto</code> cho nó tự chạy vòng tròn.</p>
+<h3 id="gdextension--multiplayerpeer">GDExtension / MultiplayerPeer</h3>
+<p>Hiện addon cần bản .NET của Godot. Một GDExtension (C/C++, bọc <code>peerova.h</code>) cho bản Godot chuẩn và một <code>MultiplayerPeerExtension</code>
+(để <code>@rpc</code> / <code>MultiplayerSynchronizer</code> chạy trên Peerova) chưa có sẵn.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li>File key của server là danh tính của server: ai có nó có thể giả mạo server. Giữ bí mật, không commit, không đưa vào bản build cho client.</li><li>Ticket là bán công khai: cứ đưa cho người chơi. <code>Token</code> và <code>License</code> là bí mật.</li><li>Toàn bộ dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh trong gói SDK) để chẩn đoán mạng.</li><li><strong><code>DllNotFoundException</code></strong>: thiếu thư viện ở <code>addons/peerova/bin/&lt;os&gt;/</code> (editor) hoặc cạnh file chạy (bản export); hoặc đặt <code>PEEROVA_LIB</code>.</li><li><strong>Kết nối thất bại do hết thời gian</strong>: host chưa chạy, ticket/mã sai, hoặc mạng chặn; chạy <code>peerova doctor</code> ở hai phía, tăng <code>ConnectTimeoutMs</code>.</li><li><strong>Client thứ 4 bị từ chối</strong>: chế độ dev chỉ nhận 3 client — nhập <code>License</code>.</li><li><strong>Gửi unreliable trả false</strong>: message &gt; 1180 byte.</li></ul>
+<h3 id="tình-trạng-kiểm-thử">Tình trạng kiểm thử</h3>
+<p><strong>TESTED trong Godot 4.7.2 .NET thật (Linux x86_64, headless):</strong> <code>test/test.sh</code> dựng một project tạm (thư mục <code>test/</code> +
+<code>addons/peerova</code> + <code>examples/net_demo</code> + <code>libpeerova.so</code> trong <code>addons/peerova/bin/linux/</code>), build bằng <code>dotnet</code>, rồi chạy engine với <code>--headless</code>:</p>
+<ol><li><code>roundtrip_cs.tscn</code> (C#): host + client <code>PeerovaNode</code> trong cùng scene — 100 tin reliable đúng thứ tự, unreliable hai chiều,
+trả lời nhị phân, client <code>Shutdown()</code> → host nhận <code>Disconnected</code>; thoát với mã 0/1.</li><li><code>roundtrip_gd.tscn</code>: cùng luồng đó viết bằng GDScript (gọi node C#).</li><li><code>examples/net_demo</code>: <code>NetDemo.cs</code> làm host, một client <code>NetDemo.cs</code> và một client <code>net_demo.gd</code> (3 process riêng) — chat được chuyển tiếp, host thấy cả hai rời đi.</li></ol>
+<pre><code class="language-sh">GODOT=/đường/dẫn/Godot_v4.x-stable_mono_linux.x86_64 test/test.sh    # cần .NET 8 SDK; PEEROVA_LIB nếu thư viện không ở target/release</code></pre>
+<p><code>compile-check/</code> (không cần Godot) biên dịch <code>addons/peerova/*.cs</code> và <code>examples/**/*.cs</code> với một stub của Godot API và chạy round-trip qua
+<code>_Process()</code>: <code>cd compile-check &amp;&amp; dotnet run -c Release</code>. Windows / macOS / Android / iOS và bản export chưa được kiểm thử.</p></div>
+<div lang="en"><p><code>addons/peerova/</code> is a Godot 4 addon built on the C# binding (<code>addons/peerova/Peerova.cs</code> is a copy of <code>bindings/csharp/Peerova.cs</code>).
+It provides the <strong>PeerovaNode</strong> node: it polls in <code>_process</code> and emits signals on the main thread, usable from both C# and GDScript.</p>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Godot <strong>4.2+ .NET edition</strong> (the standard build has no C#). The project needs a C# solution
+(<em>Project → Tools → C# → Create C# solution</em>). Your game code can be 100% GDScript.</li><li>The Peerova native library (see the table below).</li></ul>
+<h3 id="where-to-put-the-native-library">Where to put the native library</h3>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>In the editor</th><th>In exported games</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>addons/peerova/bin/windows/peerova.dll</code> (from <code>lib/windows-x86_64/</code>)</td><td><code>peerova.dll</code> next to <code>game.exe</code>. <code>wintun.dll</code> is <strong>not</strong> needed (only the <code>peerova</code> command-line tool needs it, for its VPN mode).</td></tr><tr><td>Linux x64</td><td><code>addons/peerova/bin/linux/libpeerova.so</code> (from <code>lib/linux-x86_64/</code>)</td><td><code>libpeerova.so</code> next to the executable, or on <code>LD_LIBRARY_PATH</code>.</td></tr><tr><td>macOS</td><td><code>addons/peerova/bin/macos/libpeerova.dylib</code> — contact Peerova for this build</td><td>The app&#39;s <code>Contents/Frameworks/</code> (or <code>Contents/MacOS/</code>).</td></tr><tr><td>Android / iOS</td><td>Contact Peerova for these builds (<code>jniLibs/&lt;abi&gt;/libpeerova.so</code>, static <code>libpeerova.a</code>)</td><td>C# export to Android/iOS is experimental in Godot 4 and is untested with Peerova.</td></tr></tbody></table></div>
+<p>Exported games can&#39;t load libraries from inside the <code>.pck</code>, so the library must sit next to the executable.
+<code>PeerovaNode.ConfigureNativeLibrary()</code> looks in <code>res://addons/peerova/bin/&lt;os&gt;/</code> (editor), then the executable&#39;s folder; otherwise the
+default search (<code>PATH</code>, <code>LD_LIBRARY_PATH</code>) applies, or set the <code>PEEROVA_LIB</code> environment variable.</p>
+<h3 id="install">Install</h3>
+<ol><li>Copy <code>addons/peerova</code> into your project&#39;s <code>addons/</code>.</li><li>Copy the native libraries into <code>addons/peerova/bin/&lt;os&gt;/</code> as above.</li><li>Build the C# project once (<em>Build</em> button), then <em>Project Settings → Plugins → peerova → Enable</em>.</li><li>Add a <strong>PeerovaNode</strong> to the scene (it is a <code>[GlobalClass]</code>, so it appears in <em>Add Node</em>), or create one in code.</li></ol>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>C#:</p>
+<pre><code class="language-csharp">var net = GetNode&lt;Peerova.GodotAddon.PeerovaNode&gt;(&quot;PeerovaNode&quot;);
+net.HostStarted += ticket =&gt; GD.Print(&quot;TICKET &quot;, ticket);        // give to clients
+net.RoomCodeReady += code =&gt; GD.Print(&quot;CODE &quot;, code);            // 6-char code (if App is set)
+net.Connected += peer =&gt; net.SendText(peer, &quot;hello&quot;, 0, true);
+net.Message += (peer, channel, data, reliable) =&gt; GD.Print(System.Text.Encoding.UTF8.GetString(data));
+net.ConnectFailed += reason =&gt; GD.PushError(reason);
+net.Host();                  // server
+// net.Join(ticketOrCode);   // client: ticket or 6-character code</code></pre>
+<p>GDScript (through the C# node; signal and method names are the C# names):</p>
+<pre><code class="language-gdscript">@onready var net = $PeerovaNode
+func _ready():
+    net.connect(&quot;HostStarted&quot;, func(ticket): print(&quot;TICKET &quot;, ticket))
+    net.connect(&quot;RoomCodeReady&quot;, func(code): print(&quot;CODE &quot;, code))
+    net.connect(&quot;Connected&quot;, func(peer): net.SendText(peer, &quot;hello&quot;, 0, true))
+    net.connect(&quot;Message&quot;, func(peer, channel, data: PackedByteArray, reliable): print(data.get_string_from_utf8()))
+    net.connect(&quot;Disconnected&quot;, func(peer): print(&quot;left &quot;, peer))
+    net.connect(&quot;ConnectFailed&quot;, func(reason): push_error(reason))
+    net.Host()          # or net.Join(ticket_or_code)</code></pre>
+<ul><li><code>Host()</code> starts the server on a worker thread (takes up to ~3 seconds), then emits <code>HostStarted(ticket)</code>.</li><li>A connect code is only assigned when <code>App</code> (the project id from the Peerova website) is set; it arrives a few seconds later through <code>RoomCodeReady</code> and can be read back with <code>GetRoomCode()</code>.</li><li><code>Join(ticketOrCode)</code> / <code>JoinWithToken(ticketOrCode, token)</code> take a ticket <strong>or</strong> a 6-character code.</li></ul>
+<p>Connections are automatic: direct first, with an automatic encrypted fallback route when networks block direct connections.</p>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<p><code>SendBytes(peer, bytes, channel, reliable)</code>, <code>SendText(peer, text, channel, reliable)</code>, <code>Broadcast(bytes, channel, reliable)</code> (host: to all clients; client: to the server),
+<code>SendSpan(...)</code> (C# only, allocation-free). Send methods return <code>false</code> on failure.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = false</code></th><th><code>reliable = true</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>May be lost or reordered</td><td>Delivered, in order within the channel</td></tr><tr><td>Size</td><td>At most <strong>1180 bytes</strong>; larger sends are rejected</td><td>Can be large</td></tr><tr><td>Use for</td><td>Gameplay inputs, positions, voice-like realtime state</td><td>Chat, inventory, RPC, file chunks</td></tr></tbody></table></div>
+<p>Channels are numbers 0..255; different channels don&#39;t block each other.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p>PeerovaNode polls in <code>_Process</code> (up to <code>MaxEventsPerFrame</code> events per frame) and emits signals on the main thread:</p>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>When</th></tr></thead><tbody><tr><td><code>HostStarted(ticket: String)</code></td><td>The server is running.</td></tr><tr><td><code>RoomCodeReady(code: String)</code></td><td>The 6-character connect code is available.</td></tr><tr><td><code>Connected(peer: int)</code></td><td>A peer connected (host: a new client; client: the server).</td></tr><tr><td><code>Message(peer: int, channel: int, data: PackedByteArray, reliable: bool)</code></td><td>A message arrived.</td></tr><tr><td><code>Disconnected(peer: int)</code></td><td>A peer disconnected.</td></tr><tr><td><code>ConnectFailed(reason: String)</code></td><td>The client could not connect, or the server could not start.</td></tr></tbody></table></div>
+<p>Other methods callable from GDScript: <code>DisconnectPeer(peer)</code>, <code>Shutdown()</code>, <code>GetTicket()</code>, <code>GetRoomCode()</code>, <code>GetPeerCount()</code>, <code>GetPeers()</code>.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>DisconnectPeer(peer)</code> closes one connection; <code>Shutdown()</code> stops the server/client and frees the native node.</li><li>The node calls <code>Shutdown()</code> itself in <code>_ExitTree</code> (when removed from the scene or when the game quits).</li><li>With the low-level API (<code>Peerova.Server</code> / <code>Peerova.Client</code>): call <code>PeerovaNode.ConfigureNativeLibrary()</code> first, <code>Dispose()</code> when done, and never dispose while another thread is still polling.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<p>Server start errors and connection errors are emitted as <code>ConnectFailed(reason)</code> (the reason is the text of <code>peerova_last_error()</code>); server start errors are also logged with <code>GD.PushError</code>.
+Send methods return <code>false</code> on failure.</p>
+<h3 id="configuration-inspector--properties">Configuration (Inspector / properties)</h3>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td><code>Port</code></td><td>UDP port (<code>0</code> = random; the server default without configuration is 47000).</td></tr><tr><td><code>License</code></td><td><code>PVA-...</code> license; empty = dev mode, max 3 clients.</td></tr><tr><td><code>Upnp</code></td><td>Try to open the port on the router via UPnP (on by default).</td></tr><tr><td><code>Token</code></td><td>Shared secret clients must present (<code>JoinWithToken</code>).</td></tr><tr><td><code>MaxCcu</code></td><td>Maximum concurrent clients (<code>0</code> = license limit).</td></tr><tr><td><code>KeyFile</code></td><td>Server identity key (default <code>user://peerova-server.key</code>). Same key ⇒ same ticket.</td></tr><tr><td><code>App</code>, <code>ShareName</code>, <code>SharePublic</code>, <code>ShareMax</code>, <code>ShareMode</code>, <code>ShareRegion</code></td><td>Connect code: project id from the website and listing details.</td></tr><tr><td><code>ConnectTimeoutMs</code></td><td>The client gives up after this many ms (<code>0</code> = default 20000).</td></tr><tr><td><code>MaxEventsPerFrame</code></td><td>Maximum events handled per frame (<code>0</code> = unlimited).</td></tr></tbody></table></div>
+<h3 id="example">Example</h3>
+<p><span class="mdoc-ref"><code>examples/net_demo/</code></span> — a scene script (<code>NetDemo.cs</code> for C#, <code>net_demo.gd</code> for GDScript): every player is a circle,
+positions go 20 times per second on channel 1 (unreliable), chat on channel 0 (reliable); the host forwards to the other clients.
+How to run: create a scene with a <code>Node2D</code> root, attach one of the two scripts, and run it twice:</p>
+<pre><code class="language-sh">godot --path &lt;project&gt; res://net_demo.tscn -- server
+godot --path &lt;project&gt; res://net_demo.tscn -- client &lt;ticket|code&gt; --auto</code></pre>
+<p>Arrow keys move your circle; <code>--auto</code> makes it move in a circle by itself.</p>
+<h3 id="gdextension--multiplayerpeer-1">GDExtension / MultiplayerPeer</h3>
+<p>The addon currently requires the .NET edition of Godot. A GDExtension (C/C++, wrapping <code>peerova.h</code>) for the standard editor and a
+<code>MultiplayerPeerExtension</code> (so <code>@rpc</code> / <code>MultiplayerSynchronizer</code> run over Peerova) are not available yet.</p>
+<h3 id="security">Security</h3>
+<ul><li>The server key file is the server&#39;s identity: anyone who has it can impersonate the server. Keep it secret, never commit it, never ship it in client builds.</li><li>The ticket is public-ish: share it with players. <code>Token</code> and <code>License</code> are secrets.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the command-line tool in the SDK package) for a network diagnosis.</li><li><strong><code>DllNotFoundException</code></strong>: the library is missing from <code>addons/peerova/bin/&lt;os&gt;/</code> (editor) or from next to the executable (exported game); or set <code>PEEROVA_LIB</code>.</li><li><strong>Connect failed (timeout)</strong>: the host is not running, the ticket/code is wrong, or the network blocks traffic; run <code>peerova doctor</code> on both sides and/or raise <code>ConnectTimeoutMs</code>.</li><li><strong>The 4th client is rejected</strong>: dev mode accepts only 3 clients — enter a <code>License</code>.</li><li><strong>Unreliable send returns false</strong>: the message is larger than 1180 bytes.</li></ul>
+<h3 id="testing-status">Testing status</h3>
+<p><strong>TESTED in a real Godot 4.7.2 .NET engine (Linux x86_64, headless):</strong> <code>test/test.sh</code> assembles a temporary project (<code>test/</code> +
+<code>addons/peerova</code> + <code>examples/net_demo</code> + <code>libpeerova.so</code> in <code>addons/peerova/bin/linux/</code>), builds it with <code>dotnet</code>, then runs the engine with <code>--headless</code>:</p>
+<ol><li><code>roundtrip_cs.tscn</code> (C#): a host and a client <code>PeerovaNode</code> in one scene — 100 reliable messages in order, unreliable both ways,
+binary reply, client <code>Shutdown()</code> → host gets <code>Disconnected</code>; exits with code 0/1.</li><li><code>roundtrip_gd.tscn</code>: the same flow written in GDScript (calling the C# node).</li><li><code>examples/net_demo</code>: <code>NetDemo.cs</code> as host, one <code>NetDemo.cs</code> client and one <code>net_demo.gd</code> client (3 separate processes) — chat is forwarded, the host sees both leave.</li></ol>
+<pre><code class="language-sh">GODOT=/path/to/Godot_v4.x-stable_mono_linux.x86_64 test/test.sh    # needs the .NET 8 SDK; PEEROVA_LIB if the library is not in target/release</code></pre>
+<p><code>compile-check/</code> (no Godot needed) compiles <code>addons/peerova/*.cs</code> and <code>examples/**/*.cs</code> against a stub of the Godot API and runs the round-trip through
+<code>_Process()</code>: <code>cd compile-check &amp;&amp; dotnet run -c Release</code>. Windows / macOS / Android / iOS and exported builds are not tested yet.</p></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

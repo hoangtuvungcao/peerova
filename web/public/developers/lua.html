@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Lua — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lua — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Lua: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lua — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Lua: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/lua">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Lua — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Lua</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</a><a href="#đặt-thư-viện-native--chương-trình-sidecar-ở-đâu">Đặt thư viện native / chương trình sidecar ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#kiểm-thử">Kiểm thử</a></div><div lang="en"><h4>Lua</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#sdk-contents">SDK contents</a><a href="#where-to-put-the-native-library--sidecar-program">Where to put the native library / sidecar program</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#tests">Tests</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Lua</div>
+<h1>Peerova cho Lua</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=lua#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+<p>Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a> · Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a></p>
+<div lang="vi"><p>Hai module, <strong>cùng một API</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>Lua</th><th>Cần gì</th><th><code>poll()</code></th></tr></thead><tbody><tr><td><code>peerova.lua</code></td><td>LuaJIT 2.0/2.1 (LÖVE, Defold, OpenResty…)</td><td>thư viện <code>libpeerova.so</code> / <code>peerova.dll</code></td><td>không chặn, hoặc chờ tối đa <code>timeout</code> giây</td></tr><tr><td><code>peerova_stdio.lua</code></td><td>Lua 5.1 / 5.2 / 5.3 / 5.4 thuần (POSIX)</td><td>chương trình sidecar <code>peerova</code></td><td><strong>luôn chặn</strong> tới sự kiện kế tiếp</td></tr></tbody></table></div>
+<p>Kết nối hoàn toàn tự động: thử kết nối trực tiếp trước, nếu mạng chặn thì tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Game mới, hoặc host trong game</strong> (tình huống 3/4 của hướng dẫn): dùng SDK — <code>peerova.lua</code> với LuaJIT (LÖVE, Defold, OpenResty), hoặc
+<code>peerova_stdio.lua</code> với Lua thuần.</li><li><strong>Game có sẵn dùng socket TCP/UDP, người chơi không phải chạy gì</strong> (tình huống 2): Lua rất hạn chế trong việc chạy process — xem
+<a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a> (chỉ Linux/macOS); thường tốt hơn là dùng SDK hoặc launcher native.</li><li>Bảng so sánh đầy đủ: <a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> nhúng ticket <code>pvt_...</code> vào game, hoặc tải ticket mới nhất từ URL của bạn khi game khởi động (dùng ticket
+nhúng nếu tải không được). Mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở. Chi tiết:
+<a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li><code>peerova.lua</code>: LuaJIT (module <code>ffi</code>). Đã kiểm thử với libluajit 2.1 trên Linux x64.</li><li><code>peerova_stdio.lua</code>: Lua 5.1–5.4, hệ POSIX (<code>sh</code>, <code>mkfifo</code>, <code>io.popen</code>). Đã kiểm thử với Lua 5.4 trên Linux.
+Trên Windows hãy dùng LuaJIT + <code>peerova.lua</code>.</li></ul>
+<h3 id="bộ-sdk-gồm-những-gì">Bộ SDK gồm những gì</h3>
+<pre><code>include/peerova.h                    C header (tham chiếu)
+lib/linux-x86_64/libpeerova.so       thư viện Linux (+ libpeerova.a, và chương trình sidecar peerova)
+lib/windows-x86_64/peerova.dll       thư viện Windows (+ peerova.exe)
+bindings/lua/                        peerova.lua, peerova_stdio.lua, examples/, test/</code></pre>
+<h3 id="đặt-thư-viện-native--chương-trình-sidecar-ở-đâu">Đặt thư viện native / chương trình sidecar ở đâu</h3>
+<p><code>peerova.lua</code> tìm theo thứ tự: <code>os.getenv(&quot;PEEROVA_LIB&quot;)</code> → cạnh file <code>peerova.lua</code> → bộ nạp hệ thống
+(<code>ffi.load(&quot;peerova&quot;)</code>). <code>peerova_stdio.lua</code> tìm: <code>opts.binary</code> → <code>PEEROVA_BIN</code> → <code>peerova</code> trong <code>PATH</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th><code>peerova.lua</code></th><th><code>peerova_stdio.lua</code></th></tr></thead><tbody><tr><td>Linux</td><td><code>libpeerova.so</code> cạnh <code>peerova.lua</code>, hoặc <code>PEEROVA_LIB=/opt/peerova/libpeerova.so</code>, hoặc <code>LD_LIBRARY_PATH</code></td><td><code>peerova</code> (nhớ <code>chmod +x</code>) trong <code>PATH</code> hoặc <code>PEEROVA_BIN</code></td></tr><tr><td>Windows</td><td><code>peerova.dll</code> cạnh file <code>.exe</code> của game / cạnh <code>peerova.lua</code>, hoặc <code>PEEROVA_LIB</code>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ chế độ VPN của công cụ dòng lệnh <code>peerova</code> mới cần)</td><td>không hỗ trợ</td></tr><tr><td>macOS</td><td>liên hệ Peerova để nhận bản macOS (<code>libpeerova.dylib</code>); trong app bundle đặt ở <code>Contents/Frameworks/</code> và trỏ <code>PEEROVA_LIB</code> tới đó</td><td>liên hệ Peerova</td></tr><tr><td>Android / iOS</td><td>liên hệ Peerova; Android: <code>jniLibs/&lt;abi&gt;/libpeerova.so</code>, iOS: <code>libpeerova.a</code> liên kết tĩnh</td><td>—</td></tr></tbody></table></div>
+<p>LÖVE: đặt <code>libpeerova.so</code> / <code>peerova.dll</code> cạnh file thực thi của game khi phát hành (thư mục <code>.love</code> không nạp được
+thư viện native), rồi <code>require &quot;peerova&quot;</code>.</p>
+<h3 id="cài-đặt">Cài đặt</h3>
+<p>Chép <code>peerova.lua</code> (và/hoặc <code>peerova_stdio.lua</code>) vào thư mục module của dự án (nằm trong <code>package.path</code>).</p>
+<h3 id="bắt-đầu-trong-5-phút">Bắt đầu trong 5 phút</h3>
+<p>Server:</p>
+<pre><code class="language-lua">local peerova = require &quot;peerova&quot;                    -- hoặc require &quot;peerova_stdio&quot;
+local srv = peerova.server { port = 47000, key_file = &quot;server.key&quot; }  -- chặn tối đa ~3 s
+print(&quot;ticket: &quot; .. srv.ticket)                      -- pvt_... — nhúng vào game / gửi cho client
+print(&quot;code: &quot; .. tostring(srv:room_code()))         -- mã 6 ký tự (chỉ peerova.lua, chỉ khi có app + share); có thể nil lúc đầu</code></pre>
+<p>Client:</p>
+<pre><code class="language-lua">-- ticket &quot;pvt_...&quot; hoặc mã 6 ký tự; key_file giữ danh tính người chơi giữa các lần chạy (thư mục phải tồn tại)
+local cli = peerova.client(ticket_or_code, { key_file = save_dir .. &quot;/peerova-client.key&quot; })
+local ev = cli:poll(20)                              -- chờ &quot;connected&quot; / &quot;connect_failed&quot;
+if ev and ev.type == &quot;connected&quot; then
+  cli:send(ev.peer, &quot;xin chào&quot;)                      -- reliable, kênh 0
+end</code></pre>
+<p>Với ticket, <code>client()</code> trả về ngay. Với mã kết nối, nó tra mã trên website trước (chặn chốc lát) và báo lỗi nếu mã
+không tồn tại. <code>peerova_stdio.lua</code> không đọc được mã kết nối của server (không có <code>room_code()</code>), nhưng client vẫn
+kết nối bằng mã được.</p>
+<p>Ví dụ chạy được:</p>
+<pre><code class="language-sh">cd bindings/lua
+luajit examples/chat.lua server                     # chat + vị trí 20 Hz, kiểu game loop (in ra ticket)
+luajit examples/chat.lua client &lt;ticket|mã&gt;         # gõ để chat, /quit để thoát
+examples/run_chat.sh server                         # như trên khi máy không có lệnh luajit (dùng libluajit)
+lua examples/echo_stdio.lua server                  # Lua thuần qua sidecar: server echo
+lua examples/echo_stdio.lua client &lt;ticket|mã&gt;</code></pre>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<p><code>node:send(peer, data, { channel = 0, reliable = true })</code> — <code>data</code> là chuỗi Lua (nhị phân được).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code> (mặc định)</th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự <strong>trong cùng kênh</strong></td><td>có thể mất hoặc đảo thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> mỗi tin (<code>peerova.MAX_UNRELIABLE_PAYLOAD</code>); lớn hơn sẽ bị từ chối</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, khối dữ liệu file</td><td>input gameplay, vị trí, trạng thái thời gian thực kiểu voice — tin sau thay thế tin trước</td></tr></tbody></table></div>
+<p>Kênh 0..255. Các kênh khác nhau không chặn nhau.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>node:poll(timeout)</code> trả về bảng <code>{ type, peer, channel, reliable, data }</code> hoặc <code>nil</code>. <code>node:events(timeout)</code> là
+iterator dùng với <code>for ... in</code>.</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Ý nghĩa</th><th><code>ev.data</code></th></tr></thead><tbody><tr><td><code>&quot;connected&quot;</code></td><td>server: một client vào; client: đã kết nối tới server</td><td><code>&quot;&quot;</code></td></tr><tr><td><code>&quot;message&quot;</code></td><td>có tin nhắn (<code>ev.channel</code>, <code>ev.reliable</code>)</td><td>nội dung</td></tr><tr><td><code>&quot;disconnected&quot;</code></td><td>kết nối đã đóng</td><td>lý do</td></tr><tr><td><code>&quot;connect_failed&quot;</code></td><td>chỉ client: không kết nối được (hết giờ, sai token, server đầy…)</td><td>lý do</td></tr></tbody></table></div>
+<p>Vòng lặp theo khung hình (LuaJIT) — xả hết sự kiện mỗi frame, không bao giờ chặn:</p>
+<pre><code class="language-lua">-- LÖVE
+function love.update(dt)
+  local ev = node:poll()          -- không chặn
+  while ev do handle(ev); ev = node:poll() end
+end
+-- Defold: làm tương tự trong function update(self, dt) của script.
+-- OpenResty: ngx.timer.every(0.02, function() ... node:poll() ... end) trong một worker.</code></pre>
+<p>Server riêng (LuaJIT): <code>while running do local ev = srv:poll(0.05) ... end</code> (chờ tối đa 50 ms mỗi vòng).</p>
+<p><code>peerova_stdio.lua</code>: <code>poll()</code> luôn chặn tới sự kiện kế tiếp — viết chương trình theo kiểu phản ứng với từng sự kiện
+(<code>for ev in node:events() do ... end</code>, xem <code>examples/echo_stdio.lua</code>), mỗi node một tiến trình. Cần vòng lặp game
+không chặn thì dùng LuaJIT + <code>peerova.lua</code>.</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Với game đã có code socket TCP/UDP: game tự chạy <code>peerova client</code>, chờ cổng local mở, rồi code socket cũ kết nối <code>127.0.0.1:8888</code>.
+Máy chủ chạy <code>peerova server --expose tcp:8888</code> (<a href="/developers#3-game-có-sẵn-không-sửa-code">hướng dẫn §3</a>). Chi tiết các dòng log:
+<a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>.</p>
+<p><strong>Nói thẳng về giới hạn của Lua:</strong> Lua chuẩn chỉ có <code>io.popen</code> — đọc được một luồng, không chặn được việc đọc, không có PID nên
+không kill chắc chắn, và trên Windows nó chạy qua <code>cmd.exe</code> (cửa sổ console có thể hiện ra, không ẩn được). LÖVE không có API chạy process.
+Vì vậy:</p>
+<ul><li><strong>Khuyến nghị:</strong> LÖVE / Defold / OpenResty đều là LuaJIT → dùng thẳng SDK <code>peerova.lua</code> ở trên (không cần process con, chạy cả Windows).
+Hoặc để launcher viết bằng ngôn ngữ khác (C#, C++, Go, Python…) chạy <code>peerova</code> — có sẵn code trong hướng dẫn §4.</li><li>Chỉ khi buộc phải giữ code socket cũ trên <strong>Linux/macOS</strong>: dùng đoạn dưới. Nó chạy <code>peerova</code> nền qua <code>sh</code>, ghi PID (để dừng bằng
+<code>kill</code>) và ghi output vào file log (nên không pipe nào bị đầy, và <code>status()</code> không chặn game loop).</li></ul>
+<pre><code class="language-lua">-- peerova_tunnel.lua — POSIX only (Linux, macOS); plain Lua 5.1–5.4, LuaJIT, LÖVE.
+-- Chạy chương trình `peerova` đi kèm ở chế độ nền; output (UTF-8) ghi vào file log,
+-- nên không phải liên tục đọc pipe và status() không bao giờ chặn (gọi mỗi frame).
+local T = {}
+T.__index = T
+
+local function q(s) return &quot;&#39;&quot; .. tostring(s):gsub(&quot;&#39;&quot;, &quot;&#39;\\&#39;&#39;&quot;) .. &quot;&#39;&quot; end
+local function ok(r) return r == true or r == 0 end      -- os.execute: 5.1/LuaJIT → 0, 5.2+ → true
+
+--- Trả về đối tượng tunnel (process đang chạy), hoặc nil nếu không chạy được.
+local function start(exe, ticket, forward, key_file, log_file)
+  os.execute(&quot;mkdir -p &quot; .. q(key_file:match(&quot;^(.*)/[^/]*$&quot;) or &quot;.&quot;))   -- thư mục chứa key phải tồn tại
+  os.remove(log_file)
+  local p = io.popen((&quot;(exec %s client %s --forward %s --key %s &lt;/dev/null &gt;%s 2&gt;&amp;1) &amp; echo $!&quot;)
+    :format(q(exe), q(ticket), q(forward), q(key_file), q(log_file)))
+  local pid = tonumber(p:read(&quot;*l&quot;))                       -- PID của peerova chạy nền
+  p:close()
+  if not pid then return nil end
+  return setmetatable({ pid = pid, log = log_file }, T)
+end
+
+function T:alive() return ok(os.execute(&quot;kill -0 &quot; .. self.pid .. &quot; 2&gt;/dev/null&quot;)) end
+
+--- Không chặn: &quot;ready&quot; (cổng local đã mở), &quot;waiting&quot;, hoặc &quot;failed&quot; (thoát trước; xem log).
+function T:status()
+  local f = io.open(self.log, &quot;r&quot;)
+  local text = f and f:read(&quot;*a&quot;) or &quot;&quot;
+  if f then f:close() end
+  -- &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = đã kết nối và cổng local đã mở
+  if text:find(&quot;server port&quot;, 1, true) then return &quot;ready&quot; end
+  return self:alive() and &quot;waiting&quot; or &quot;failed&quot;
+end
+
+--- Chờ có chặn, cho script (không dùng trong game loop): true khi sẵn sàng, false khi lỗi / hết giờ.
+function T:wait(timeout)
+  local deadline = os.time() + (timeout or 30)
+  while os.time() &lt;= deadline do
+    local s = self:status()
+    if s ~= &quot;waiting&quot; then if s == &quot;failed&quot; then self:stop() end return s == &quot;ready&quot; end
+    os.execute(&quot;sleep 0.1&quot;)
+  end
+  self:stop()
+  return false
+end
+
+--- Dừng peerova. Gọi khi game thoát.
+function T:stop() os.execute(&quot;kill &quot; .. self.pid .. &quot; 2&gt;/dev/null&quot;) end
+
+return { start = start }</code></pre>
+<pre><code class="language-lua">local tunnel = require &quot;peerova_tunnel&quot;
+local key = os.getenv(&quot;HOME&quot;) .. &quot;/.local/share/MyGame/peerova-client.key&quot;
+local t = tunnel.start(&quot;./peerova&quot;, TICKET, &quot;tcp:8888&quot;, key, os.getenv(&quot;HOME&quot;) .. &quot;/.local/share/MyGame/peerova.log&quot;)
+
+-- LÖVE: kiểm tra mỗi frame, không bao giờ chặn
+local waited = 0
+function love.update(dt)
+  if t and not connected then
+    local s = t:status()
+    waited = waited + dt
+    if s == &quot;ready&quot; then connected = true; connect_to_game_server(&quot;127.0.0.1&quot;, 8888)   -- code socket có sẵn
+    elseif s == &quot;failed&quot; or waited &gt; 30 then t:stop(); t = nil; show_error(&quot;Không kết nối được máy chủ&quot;) end
+  end
+end
+function love.quit() if t then t:stop() end end
+
+-- script thường: if t and t:wait(30) then ... end</code></pre>
+<ul><li>Đã kiểm thử trên Linux với Lua 5.4: đúng ticket → <code>ready</code>, HTTP qua <code>127.0.0.1</code> chạy được, <code>stop()</code> dừng process; ticket sai → <code>failed</code>,
+log chứa dòng <code>lỗi: ...</code>.</li><li>Chỉ POSIX (cần <code>sh</code>, <code>kill</code>, <code>mkdir -p</code>; <code>wait()</code> dùng <code>sleep 0.1</code>). Windows: dùng <code>peerova.lua</code> hoặc launcher native.</li><li>File <code>peerova</code> phải có quyền chạy (<code>chmod +x</code>); macOS: ký (codesign) cùng app. Nhiều <code>--forward</code> → chờ đủ số dòng <code>server port</code>.</li><li>Mobile / console không chạy được process con → dùng SDK.</li><li><code>peerova stdio</code> (module <code>peerova_stdio.lua</code>) <strong>không</strong> mở cổng local: nó trao đổi message SDK dạng JSON lines — không dùng được cho cách này.</li></ul>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node:disconnect(peer)</code> đóng một kết nối (sau đó có sự kiện <code>&quot;disconnected&quot;</code>).</li><li><code>node:close()</code> ngắt mọi kết nối và giải phóng node / dừng sidecar. Gọi nhiều lần không sao. Với <code>peerova.lua</code>, GC
+cũng giải phóng node bị quên, nhưng hãy tự gọi <code>close()</code>.</li><li>Không <code>close()</code> khi một luồng khác (ví dụ <code>love.thread</code>) đang <code>poll()</code> trên node đó.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li>Các hàm báo lỗi bằng <code>error(&quot;peerova: &lt;thông báo&gt;&quot;)</code> (thông báo từ <code>peerova_last_error</code>): cấu hình sai, cổng đang
+dùng, ticket hỏng, mã không tồn tại, peer không tồn tại, gói unreliable &gt; 1180 byte… Bắt bằng <code>pcall</code>:
+<pre><code class="language-lua">local ok, err = pcall(node.send, node, peer, data, { reliable = false })</code></pre></li><li>Thông báo lỗi của thư viện, và lý do trong sự kiện <code>&quot;connect_failed&quot;</code> / <code>&quot;disconnected&quot;</code> (<code>ev.data</code>), chứa tên mã lỗi ổn định,
+ví dụ <code>&quot;... peerova: E_INVALID_TICKET: ...&quot;</code>, <code>&quot;E_TIMEOUT: ...&quot;</code>. Xử lý theo mã, không phân tích phần còn lại:
+<pre><code class="language-lua">local ok, err = pcall(peerova.client, code)
+if not ok and tostring(err):match(&quot;E_CODE_NOT_FOUND&quot;) then show_error(&quot;Phòng không tồn tại hoặc đã đóng&quot;) end
+if ev.type == &quot;connect_failed&quot; and ev.data:match(&quot;^E_CCU_LIMIT&quot;) then show_error(&quot;Máy chủ đầy&quot;) end</code></pre>
+<p>Danh sách mã (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>, <code>E_LICENSE</code>,
+<code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#mã-lỗi">hướng dẫn — Mã lỗi</a>.</p></li><li><code>peerova_stdio.lua</code>: lỗi khởi động → <code>error(&quot;peerova_stdio: sidecar exited before ready ...&quot;)</code> (không kèm mã lỗi), lý do chi tiết in ra
+stderr; lỗi khi gửi (ví dụ peer không tồn tại) được thêm vào bảng <code>node.errors</code>.</li><li>Lỗi mạng của client đến dưới dạng sự kiện <code>&quot;connect_failed&quot;</code>, không phải error.</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Server — <code>peerova.server { ... }</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng UDP; <code>0</code> = ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server; cùng key ⇒ cùng ticket. <strong>Bí mật</strong></td></tr><tr><td><code>license</code></td><td>—</td><td>khoá <code>PVA-...</code>; không có ⇒ chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>giới hạn số client đồng thời</td></tr><tr><td><code>token</code></td><td>—</td><td>mật khẩu chung client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>tự mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã dự án trên website Peerova (cần cho mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name = &quot;...&quot;, public = true, max = 16, mode = &quot;...&quot;, region = &quot;VN&quot; }</code> — đăng phòng và nhận mã 6 ký tự; <code>public</code> = hiện trong danh sách phòng công khai</td></tr></tbody></table></div>
+<p>Client — <code>peerova.client(ticket_or_code, { ... })</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>phải khớp server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>thời gian tối đa trước <code>&quot;connect_failed&quot;</code></td></tr><tr><td><code>key_file</code></td><td>— (key ngẫu nhiên mỗi lần chạy)</td><td>file danh tính người chơi; tạo mới nếu chưa có (<strong>thư mục phải tồn tại</strong>). Lưu trong thư mục dữ liệu của người dùng, ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code> (LÖVE: <code>love.filesystem.getSaveDirectory()</code>). Giữ file này thì máy chủ thấy người chơi ở cùng một địa chỉ ổn định; cấm theo địa chỉ chỉ có tác dụng với từng người chơi khi họ còn giữ file này</td></tr></tbody></table></div>
+<p>Có thể truyền chuỗi JSON thay cho bảng.</p>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Máy chủ dedicated thường chạy công cụ dòng lệnh <code>peerova server</code> (nhiều <code>--expose</code>, tách process cho Remote Desktop và game,
+mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>, <code>--hide-ip</code>, chế độ VPN): xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, không commit vào git, không
+đóng gói vào bản game phát cho người chơi.</li><li>Ticket không phải bí mật: nhúng vào game hoặc gửi cho client thoải mái. <code>token</code> và <code>license</code> là bí mật — không nhúng license vào bản game phát hành.</li><li>Mọi dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> (công cụ dòng lệnh trong SDK) để chẩn đoán mạng.</li><li><code>ffi.load</code> lỗi / không tìm thấy thư viện: kiểm tra vị trí thư viện hoặc đặt <code>PEEROVA_LIB</code>.</li><li><code>&quot;connect_failed&quot;</code> do hết giờ: server chưa chạy, sai ticket/mã, hoặc tường lửa; tăng <code>timeout_ms</code>, chạy <code>peerova doctor</code> ở cả hai đầu.</li><li>Client thứ 4 bị từ chối: server đang ở chế độ dev (tối đa 3 client) — thêm <code>license</code>.</li><li>Gửi unreliable &gt; 1180 byte bị từ chối — chia nhỏ hoặc dùng reliable.</li><li><code>E_IO</code>: thư mục chứa <code>key_file</code> không tồn tại hoặc không ghi được.</li><li>Server không khởi động khi bật <code>hide_ip</code>: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).</li><li>Thêm: <a href="/developers#15-khắc-phục-sự-cố">hướng dẫn §15</a>.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè vào phòng do người chơi mở.</li><li><strong>Game LÖVE có chạy <code>peerova client</code> ẩn được không?</strong> Trên Windows thì không ẩn được bằng Lua; dùng <code>peerova.lua</code> (LÖVE có LuaJIT) — đơn giản và chắc chắn hơn.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không; mở port chỉ giúp kết nối trực tiếp nhanh hơn.</li><li>Thêm: <a href="/developers#16-faq">hướng dẫn §16</a>.</li></ul>
+<h3 id="kiểm-thử">Kiểm thử</h3>
+<pre><code class="language-sh">cd bindings/lua
+lua test/test_peerova_stdio.lua      # Lua thuần + sidecar
+test/run_luajit.sh                   # LuaJIT FFI (dùng luajit, hoặc tự dựng host nhúng libluajit)</code></pre></div>
+<div lang="en"><p>Two modules, <strong>one API</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>Lua</th><th>Needs</th><th><code>poll()</code></th></tr></thead><tbody><tr><td><code>peerova.lua</code></td><td>LuaJIT 2.0/2.1 (LÖVE, Defold, OpenResty, ...)</td><td><code>libpeerova.so</code> / <code>peerova.dll</code></td><td>non-blocking, or waits up to <code>timeout</code> seconds</td></tr><tr><td><code>peerova_stdio.lua</code></td><td>plain Lua 5.1 / 5.2 / 5.3 / 5.4 (POSIX)</td><td>the <code>peerova</code> sidecar program</td><td><strong>always blocks</strong> until the next event</td></tr></tbody></table></div>
+<p>Connections are automatic: direct first, with the <strong>automatic encrypted route</strong> (still end-to-end encrypted) when networks
+block direct connections.</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>New game, or host-in-game</strong> (scenarios 3/4 of the guide): use the SDK — <code>peerova.lua</code> with LuaJIT (LÖVE, Defold, OpenResty), or
+<code>peerova_stdio.lua</code> with plain Lua.</li><li><strong>Existing game with TCP/UDP socket code, players must not run anything</strong> (scenario 2): Lua is very limited at running processes — see
+<a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a> (Linux/macOS only); the SDK or a native launcher is usually better.</li><li>Full comparison: <a href="/developers#1-choosing-an-integration">guide §1</a>.</li></ul>
+<p><strong>Players never type anything:</strong> embed the <code>pvt_...</code> ticket in the game, or fetch the latest ticket from your own URL at startup (falling
+back to the embedded one). 6-character codes are only for inviting friends to player-hosted rooms. Details:
+<a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<h3 id="requirements">Requirements</h3>
+<ul><li><code>peerova.lua</code>: LuaJIT (the <code>ffi</code> module). Tested with libluajit 2.1 on Linux x64.</li><li><code>peerova_stdio.lua</code>: Lua 5.1–5.4 on a POSIX system (<code>sh</code>, <code>mkfifo</code>, <code>io.popen</code>). Tested with Lua 5.4 on Linux.
+On Windows use LuaJIT + <code>peerova.lua</code>.</li></ul>
+<h3 id="sdk-contents">SDK contents</h3>
+<pre><code>include/peerova.h                    C header (reference)
+lib/linux-x86_64/libpeerova.so       Linux library (+ libpeerova.a, and the peerova sidecar program)
+lib/windows-x86_64/peerova.dll       Windows library (+ peerova.exe)
+bindings/lua/                        peerova.lua, peerova_stdio.lua, examples/, test/</code></pre>
+<h3 id="where-to-put-the-native-library--sidecar-program">Where to put the native library / sidecar program</h3>
+<p><code>peerova.lua</code> looks in: <code>os.getenv(&quot;PEEROVA_LIB&quot;)</code> → next to <code>peerova.lua</code> → the system loader
+(<code>ffi.load(&quot;peerova&quot;)</code>). <code>peerova_stdio.lua</code> looks in: <code>opts.binary</code> → <code>PEEROVA_BIN</code> → <code>peerova</code> on <code>PATH</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th><code>peerova.lua</code></th><th><code>peerova_stdio.lua</code></th></tr></thead><tbody><tr><td>Linux</td><td><code>libpeerova.so</code> next to <code>peerova.lua</code>, or <code>PEEROVA_LIB=/opt/peerova/libpeerova.so</code>, or <code>LD_LIBRARY_PATH</code></td><td><code>peerova</code> (remember <code>chmod +x</code>) on <code>PATH</code> or <code>PEEROVA_BIN</code></td></tr><tr><td>Windows</td><td><code>peerova.dll</code> next to the game&#39;s <code>.exe</code> / next to <code>peerova.lua</code>, or <code>PEEROVA_LIB</code>. <code>wintun.dll</code> is <strong>not</strong> needed (only the VPN mode of the <code>peerova</code> command-line tool uses it)</td><td>not supported</td></tr><tr><td>macOS</td><td>contact Peerova for macOS builds (<code>libpeerova.dylib</code>); in an app bundle put it in <code>Contents/Frameworks/</code> and point <code>PEEROVA_LIB</code> at it</td><td>contact Peerova</td></tr><tr><td>Android / iOS</td><td>contact Peerova; Android: <code>jniLibs/&lt;abi&gt;/libpeerova.so</code>, iOS: <code>libpeerova.a</code> linked statically</td><td>—</td></tr></tbody></table></div>
+<p>LÖVE: ship <code>libpeerova.so</code> / <code>peerova.dll</code> next to the game executable (native libraries cannot be loaded from inside
+a <code>.love</code> archive), then <code>require &quot;peerova&quot;</code>.</p>
+<h3 id="install">Install</h3>
+<p>Copy <code>peerova.lua</code> (and/or <code>peerova_stdio.lua</code>) into your project&#39;s module directory (on <code>package.path</code>).</p>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-lua">local peerova = require &quot;peerova&quot;                    -- or require &quot;peerova_stdio&quot;
+local srv = peerova.server { port = 47000, key_file = &quot;server.key&quot; }  -- blocks up to ~3 s
+print(&quot;ticket: &quot; .. srv.ticket)                      -- pvt_... — embed it in the game / give it to clients
+print(&quot;code: &quot; .. tostring(srv:room_code()))         -- 6-char code (peerova.lua only, only with app + share); may be nil at first</code></pre>
+<p>Client:</p>
+<pre><code class="language-lua">-- &quot;pvt_...&quot; ticket or 6-char code; key_file keeps the player&#39;s identity across runs (the folder must exist)
+local cli = peerova.client(ticket_or_code, { key_file = save_dir .. &quot;/peerova-client.key&quot; })
+local ev = cli:poll(20)                              -- wait for &quot;connected&quot; / &quot;connect_failed&quot;
+if ev and ev.type == &quot;connected&quot; then
+  cli:send(ev.peer, &quot;hello&quot;)                         -- reliable, channel 0
+end</code></pre>
+<p>With a ticket, <code>client()</code> returns immediately. With a connect code it first looks the code up on the website
+(blocks briefly) and raises an error if the code is unknown. <code>peerova_stdio.lua</code> cannot read the server&#39;s connect code
+(no <code>room_code()</code>), but its clients can still connect with a code.</p>
+<p>Runnable examples:</p>
+<pre><code class="language-sh">cd bindings/lua
+luajit examples/chat.lua server                     # chat + 20 Hz positions, game-loop style (prints the ticket)
+luajit examples/chat.lua client &lt;ticket|code&gt;       # type to chat, /quit to leave
+examples/run_chat.sh server                         # same, when no luajit command is installed (uses libluajit)
+lua examples/echo_stdio.lua server                  # plain Lua via the sidecar: echo server
+lua examples/echo_stdio.lua client &lt;ticket|code&gt;</code></pre>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<p><code>node:send(peer, data, { channel = 0, reliable = true })</code> — <code>data</code> is a Lua string (binary-safe).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code> (default)</th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order <strong>within the channel</strong></td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> per message (<code>peerova.MAX_UNRELIABLE_PAYLOAD</code>); larger sends are rejected</td></tr><tr><td>Use for</td><td>chat, inventory, RPCs, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state — each update supersedes the previous one</td></tr></tbody></table></div>
+<p>Channels are 0..255. Different channels don&#39;t block each other.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>node:poll(timeout)</code> returns a table <code>{ type, peer, channel, reliable, data }</code> or <code>nil</code>. <code>node:events(timeout)</code> is an
+iterator for <code>for ... in</code>.</p>
+<div class="table-wrap"><table><thead><tr><th><code>ev.type</code></th><th>Meaning</th><th><code>ev.data</code></th></tr></thead><tbody><tr><td><code>&quot;connected&quot;</code></td><td>server: a client joined; client: connected to the server</td><td><code>&quot;&quot;</code></td></tr><tr><td><code>&quot;message&quot;</code></td><td>a message (<code>ev.channel</code>, <code>ev.reliable</code>)</td><td>payload</td></tr><tr><td><code>&quot;disconnected&quot;</code></td><td>the connection closed</td><td>reason</td></tr><tr><td><code>&quot;connect_failed&quot;</code></td><td>client only: could not connect (timeout, wrong token, server full, ...)</td><td>reason</td></tr></tbody></table></div>
+<p>Frame loop (LuaJIT) — drain all events every frame, never block:</p>
+<pre><code class="language-lua">-- LÖVE
+function love.update(dt)
+  local ev = node:poll()          -- non-blocking
+  while ev do handle(ev); ev = node:poll() end
+end
+-- Defold: do the same in the script&#39;s function update(self, dt).
+-- OpenResty: ngx.timer.every(0.02, function() ... node:poll() ... end) in one worker.</code></pre>
+<p>Dedicated server (LuaJIT): <code>while running do local ev = srv:poll(0.05) ... end</code> (waits up to 50 ms per round).</p>
+<p><code>peerova_stdio.lua</code>: <code>poll()</code> always blocks until the next event — write the program in a react-to-each-event style
+(<code>for ev in node:events() do ... end</code>, see <code>examples/echo_stdio.lua</code>), one node per process. For a non-blocking game
+loop use LuaJIT + <code>peerova.lua</code>.</p>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>For a game that already has TCP/UDP socket code: the game starts <code>peerova client</code>, waits for the local port to open, then the existing
+socket code connects to <code>127.0.0.1:8888</code>. The server runs <code>peerova server --expose tcp:8888</code> (<a href="/developers#3-existing-game-no-code-change">guide §3</a>).
+Log lines in detail: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>.</p>
+<p><strong>Lua&#39;s limits, honestly:</strong> standard Lua only has <code>io.popen</code> — one stream, blocking reads, no PID so no reliable kill, and on Windows it
+goes through <code>cmd.exe</code> (a console window may appear and cannot be hidden). LÖVE has no process API. Therefore:</p>
+<ul><li><strong>Recommended:</strong> LÖVE / Defold / OpenResty are all LuaJIT → use the <code>peerova.lua</code> SDK above directly (no child process, works on Windows too).
+Or let a launcher written in another language (C#, C++, Go, Python…) run <code>peerova</code> — ready-made code is in guide §4.</li><li>Only when you must keep the old socket code on <strong>Linux/macOS</strong>: use the snippet below. It starts <code>peerova</code> in the background through <code>sh</code>,
+records the PID (to stop it with <code>kill</code>) and sends the output to a log file (so no pipe fills up and <code>status()</code> never blocks the game loop).</li></ul>
+<pre><code class="language-lua">-- peerova_tunnel.lua — POSIX only (Linux, macOS); plain Lua 5.1–5.4, LuaJIT, LÖVE.
+-- Starts the bundled `peerova` CLI in the background; its output (UTF-8) goes to a log file,
+-- so nothing has to keep draining a pipe and status() never blocks (call it once per frame).
+local T = {}
+T.__index = T
+
+local function q(s) return &quot;&#39;&quot; .. tostring(s):gsub(&quot;&#39;&quot;, &quot;&#39;\\&#39;&#39;&quot;) .. &quot;&#39;&quot; end
+local function ok(r) return r == true or r == 0 end      -- os.execute: 5.1/LuaJIT → 0, 5.2+ → true
+
+--- Returns a tunnel object (the process is running), or nil if it could not be started.
+local function start(exe, ticket, forward, key_file, log_file)
+  os.execute(&quot;mkdir -p &quot; .. q(key_file:match(&quot;^(.*)/[^/]*$&quot;) or &quot;.&quot;))   -- the key folder must exist
+  os.remove(log_file)
+  local p = io.popen((&quot;(exec %s client %s --forward %s --key %s &lt;/dev/null &gt;%s 2&gt;&amp;1) &amp; echo $!&quot;)
+    :format(q(exe), q(ticket), q(forward), q(key_file), q(log_file)))
+  local pid = tonumber(p:read(&quot;*l&quot;))                       -- PID of the background peerova
+  p:close()
+  if not pid then return nil end
+  return setmetatable({ pid = pid, log = log_file }, T)
+end
+
+function T:alive() return ok(os.execute(&quot;kill -0 &quot; .. self.pid .. &quot; 2&gt;/dev/null&quot;)) end
+
+--- Non-blocking: &quot;ready&quot; (local port open), &quot;waiting&quot;, or &quot;failed&quot; (exited first; see the log).
+function T:status()
+  local f = io.open(self.log, &quot;r&quot;)
+  local text = f and f:read(&quot;*a&quot;) or &quot;&quot;
+  if f then f:close() end
+  -- &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+  if text:find(&quot;server port&quot;, 1, true) then return &quot;ready&quot; end
+  return self:alive() and &quot;waiting&quot; or &quot;failed&quot;
+end
+
+--- Blocking wait for scripts (not for a game loop): true when ready, false on failure/timeout.
+function T:wait(timeout)
+  local deadline = os.time() + (timeout or 30)
+  while os.time() &lt;= deadline do
+    local s = self:status()
+    if s ~= &quot;waiting&quot; then if s == &quot;failed&quot; then self:stop() end return s == &quot;ready&quot; end
+    os.execute(&quot;sleep 0.1&quot;)
+  end
+  self:stop()
+  return false
+end
+
+--- Stops peerova. Call it when the game exits.
+function T:stop() os.execute(&quot;kill &quot; .. self.pid .. &quot; 2&gt;/dev/null&quot;) end
+
+return { start = start }</code></pre>
+<pre><code class="language-lua">local tunnel = require &quot;peerova_tunnel&quot;
+local key = os.getenv(&quot;HOME&quot;) .. &quot;/.local/share/MyGame/peerova-client.key&quot;
+local t = tunnel.start(&quot;./peerova&quot;, TICKET, &quot;tcp:8888&quot;, key, os.getenv(&quot;HOME&quot;) .. &quot;/.local/share/MyGame/peerova.log&quot;)
+
+-- LÖVE: check once per frame, never block
+local waited = 0
+function love.update(dt)
+  if t and not connected then
+    local s = t:status()
+    waited = waited + dt
+    if s == &quot;ready&quot; then connected = true; connect_to_game_server(&quot;127.0.0.1&quot;, 8888)   -- existing socket code
+    elseif s == &quot;failed&quot; or waited &gt; 30 then t:stop(); t = nil; show_error(&quot;Could not reach the server&quot;) end
+  end
+end
+function love.quit() if t then t:stop() end end
+
+-- plain script: if t and t:wait(30) then ... end</code></pre>
+<ul><li>Tested on Linux with Lua 5.4: valid ticket → <code>ready</code>, HTTP through <code>127.0.0.1</code> works, <code>stop()</code> ends the process; bad ticket → <code>failed</code>,
+the log contains a <code>lỗi: ...</code> line.</li><li>POSIX only (needs <code>sh</code>, <code>kill</code>, <code>mkdir -p</code>; <code>wait()</code> uses <code>sleep 0.1</code>). Windows: use <code>peerova.lua</code> or a native launcher.</li><li>The <code>peerova</code> file must be executable (<code>chmod +x</code>); macOS: codesign it with the app. Several <code>--forward</code> → wait for that many <code>server port</code> lines.</li><li>Mobile / consoles can&#39;t spawn child processes → use the SDK.</li><li><code>peerova stdio</code> (the <code>peerova_stdio.lua</code> module) does <strong>not</strong> open a local port: it exchanges SDK messages as JSON lines — it can&#39;t be used here.</li></ul>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node:disconnect(peer)</code> closes one connection (a <code>&quot;disconnected&quot;</code> event follows).</li><li><code>node:close()</code> drops all connections and frees the node / stops the sidecar. Calling it twice is fine. With
+<code>peerova.lua</code> the GC also frees forgotten nodes, but call <code>close()</code> yourself.</li><li>Never <code>close()</code> while another thread (e.g. a <code>love.thread</code>) is inside <code>poll()</code> on that node.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li>Functions raise <code>error(&quot;peerova: &lt;message&gt;&quot;)</code> (message from <code>peerova_last_error</code>): bad config, port in use, malformed
+ticket, unknown code, unknown peer, unreliable payload &gt; 1180 bytes, ... Catch with <code>pcall</code>:
+<pre><code class="language-lua">local ok, err = pcall(node.send, node, peer, data, { reliable = false })</code></pre></li><li>Library error messages, and the reason in <code>&quot;connect_failed&quot;</code> / <code>&quot;disconnected&quot;</code> events (<code>ev.data</code>), contain a stable error-code name,
+e.g. <code>&quot;... peerova: E_INVALID_TICKET: ...&quot;</code>, <code>&quot;E_TIMEOUT: ...&quot;</code>. Branch on the code; don&#39;t parse the rest:
+<pre><code class="language-lua">local ok, err = pcall(peerova.client, code)
+if not ok and tostring(err):match(&quot;E_CODE_NOT_FOUND&quot;) then show_error(&quot;That room does not exist or has closed&quot;) end
+if ev.type == &quot;connect_failed&quot; and ev.data:match(&quot;^E_CCU_LIMIT&quot;) then show_error(&quot;Server is full&quot;) end</code></pre>
+<p>Code list (<code>E_INVALID_ARG</code>, <code>E_TOO_LARGE</code>, <code>E_UNKNOWN_PEER</code>, <code>E_CLOSED</code>, <code>E_CODE_NOT_FOUND</code>, <code>E_NETWORK</code>, <code>E_TIMEOUT</code>, <code>E_LICENSE</code>,
+<code>E_CCU_LIMIT</code>, <code>E_ACCESS_DENIED</code>, <code>E_INVALID_TICKET</code>, <code>E_IO</code>, <code>E_INTERNAL</code>): <a href="/developers#error-codes">guide — Error codes</a>.</p></li><li><code>peerova_stdio.lua</code>: a startup failure raises <code>error(&quot;peerova_stdio: sidecar exited before ready ...&quot;)</code> (no error code) with the
+exact reason printed on stderr; send errors (e.g. unknown peer) are appended to the <code>node.errors</code> table.</li><li>Client network failures arrive as a <code>&quot;connect_failed&quot;</code> event, not as errors.</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p>Server — <code>peerova.server { ... }</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>UDP port; <code>0</code> = random</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file; same key ⇒ same ticket. <strong>Secret</strong></td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key; without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>cap on concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>open the port on the router automatically</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name = &quot;...&quot;, public = true, max = 16, mode = &quot;...&quot;, region = &quot;VN&quot; }</code> — list the room and get a 6-char code; <code>public</code> = shown in the public room list</td></tr></tbody></table></div>
+<p>Client — <code>peerova.client(ticket_or_code, { ... })</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>must match the server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>max time before <code>&quot;connect_failed&quot;</code></td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>the player&#39;s identity file; created if missing (<strong>the folder must exist</strong>). Store it in the user&#39;s data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code> (LÖVE: <code>love.filesystem.getSaveDirectory()</code>). Keeping it lets the server see the player at the same stable address; banning by address works per player only while they keep that file</td></tr></tbody></table></div>
+<p>A JSON string may be passed instead of a table.</p>
+<h3 id="game-servers">Game servers</h3>
+<p>Dedicated servers usually run the <code>peerova server</code> command-line tool (several <code>--expose</code>, separate processes for Remote Desktop and
+the game, a <code>127.a.b.c</code> address per player + <code>--banned</code>, <code>--hide-ip</code>, VPN mode): see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate the server. Keep it secret, don&#39;t commit
+it, and don&#39;t ship it inside the game build you give to players.</li><li>The ticket is not a secret: embed it in the game or share it with clients. <code>token</code> and <code>license</code> are secrets — never embed the license in a shipped game.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> (the SDK&#39;s command-line tool) for a network diagnosis.</li><li><code>ffi.load</code> fails / library not found: check the library location or set <code>PEEROVA_LIB</code>.</li><li><code>&quot;connect_failed&quot;</code> with a timeout: server not running, wrong ticket/code, or a firewall; raise <code>timeout_ms</code>, run
+<code>peerova doctor</code> on both ends.</li><li>A 4th client is refused: the server runs in dev mode (max 3 clients) — add a <code>license</code>.</li><li>Unreliable sends over 1180 bytes are rejected — split them or send reliably.</li><li><code>E_IO</code>: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li>The server won&#39;t start with <code>hide_ip</code>: your plan doesn&#39;t include hiding the IP (needs Pro/Studio/Enterprise or the trial).</li><li>More: <a href="/developers#15-troubleshooting">guide §15</a>.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends to player-hosted rooms.</li><li><strong>Can a LÖVE game run <code>peerova client</code> hidden?</strong> Not hidden on Windows from Lua; use <code>peerova.lua</code> (LÖVE has LuaJIT) — simpler and more robust.</li><li><strong>Do I need port forwarding / a static IP?</strong> No; an open port only makes direct connections faster.</li><li>More: <a href="/developers#16-faq-1">guide §16</a>.</li></ul>
+<h3 id="tests">Tests</h3>
+<pre><code class="language-sh">cd bindings/lua
+lua test/test_peerova_stdio.lua      # plain Lua + sidecar
+test/run_luajit.sh                   # LuaJIT FFI (uses luajit, or builds a small host embedding libluajit)</code></pre></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Node.js / Electron — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js / Electron — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Node.js / Electron: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Node.js / Electron — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Node.js / Electron: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/nodejs">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Node.js / Electron — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Node.js / Electron</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-binary-ở-đâu">Đặt binary ở đâu</a><a href="#cài-đặt">Cài đặt</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</a><a href="#electron">Electron</a><a href="#bun">Bun</a><a href="#người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a><a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#ví-dụ">Ví dụ</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a></div><div lang="en"><h4>Node.js / Electron</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#where-to-put-the-binary">Where to put the binary</a><a href="#install">Install</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#sending-reliable-vs-unreliable">Sending: reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#config-options">Config options</a><a href="#electron-1">Electron</a><a href="#bun-1">Bun</a><a href="#players-never-type-anything">Players never type anything</a><a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#example">Example</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Node.js / Electron</div>
+<h1>Peerova cho Node.js / Electron / Bun</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=nodejs#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p>Kết nối peer-to-peer trực tiếp, mã hoá đầu-cuối, <strong>không cần native module</strong> (không node-gyp). Mỗi node chạy một
+tiến trình phụ (sidecar) <code>peerova stdio</code> — chính là công cụ dòng lệnh <code>peerova</code> — và trao đổi JSON qua
+stdin/stdout (<span class="mdoc-ref">giao thức</span>). Gói ESM, kèm <code>index.d.ts</code>, API dạng <code>EventEmitter</code>.</p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<p>Gói này <strong>chính là</strong> sidecar <code>peerova stdio</code> bọc trong API <code>EventEmitter</code>: bạn gửi/nhận <strong>message</strong> (reliable/unreliable),
+nó <strong>không mở cổng local</strong> nào. Xem bảng <a href="/developers#1-chọn-cách-tích-hợp">hướng dẫn §1</a>:</p>
+<div class="table-wrap"><table><thead><tr><th>Tình huống</th><th>Dùng</th></tr></thead><tbody><tr><td>Code mới, hoặc sẵn sàng viết lớp mạng bằng message; host trong game (cách 3/4)</td><td><strong>gói này</strong> (<code>Peerova.server</code> / <code>Peerova.client</code>)</td></tr><tr><td>Code socket có sẵn (<code>net.connect</code>, <code>dgram</code>, <code>ws</code>, thư viện client HTTP/DB…) muốn giữ nguyên (cách 2)</td><td>chạy <code>peerova client --forward</code> làm process con rồi kết nối <code>127.0.0.1</code> — <a href="#game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</a></td></tr></tbody></table></div>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Node.js 18 trở lên, Electron (main process hoặc <code>utilityProcess</code>), hoặc Bun.</li><li>Binary <code>peerova</code> (Linux) / <code>peerova.exe</code> (Windows) cho hệ điều hành đích.</li></ul>
+<h3 id="đặt-binary-ở-đâu">Đặt binary ở đâu</h3>
+<p>Trong gói SDK: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> và binary <strong><code>peerova</code></strong>),
+<code>lib/windows-x86_64/peerova.dll</code> (+ <strong><code>peerova.exe</code></strong>), <code>bindings/nodejs/</code>. Gói Node chỉ cần binary <code>peerova</code>,
+không cần <code>libpeerova.so</code> / <code>peerova.dll</code>.</p>
+<p>Thứ tự tìm binary: <code>options.binary</code> → biến môi trường <code>PEEROVA_BIN</code> → <code>bin/peerova[.exe]</code> bên trong gói →
+cạnh <code>index.js</code> → thư mục <code>lib/&lt;nền tảng&gt;</code> của SDK → <code>peerova</code> trên <code>PATH</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Hệ điều hành</th><th>File</th><th>Đặt ở đâu</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.exe</code></td><td><code>bin/</code> trong gói, hoặc <code>PEEROVA_BIN</code>. Không cần <code>wintun.dll</code> (file đó chỉ dùng cho chế độ VPN của công cụ dòng lệnh).</td></tr><tr><td>Linux</td><td><code>peerova</code> (nhớ <code>chmod +x</code>)</td><td><code>bin/</code> trong gói, hoặc <code>PEEROVA_BIN</code>, hoặc thư mục trên <code>PATH</code></td></tr><tr><td>macOS</td><td><code>peerova</code></td><td>liên hệ Peerova để nhận bản build này; khi có, đặt vào <code>bin/</code> hoặc dùng <code>PEEROVA_BIN</code></td></tr></tbody></table></div>
+<h3 id="cài-đặt">Cài đặt</h3>
+<ol><li>Chép thư mục <code>bindings/nodejs</code> vào project (ví dụ <code>vendor/peerova</code>) và thêm vào <code>package.json</code>:
+<code>&quot;dependencies&quot;: { &quot;peerova&quot;: &quot;file:vendor/peerova&quot; }</code>, rồi <code>npm install</code>.</li><li>Chép binary <code>peerova</code> / <code>peerova.exe</code> vào <code>vendor/peerova/bin/</code> (hoặc đặt <code>PEEROVA_BIN</code>).</li><li>Kiểm tra: <code>node -e &#39;import(&quot;peerova&quot;).then(m =&gt; console.log(m.findBinary()))&#39;</code>.</li></ol>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>Server:</p>
+<pre><code class="language-js">import { Peerova } from &quot;peerova&quot;;
+
+const srv = await Peerova.server({ port: 47000, key_file: &quot;server.key&quot; }); // xong khi có ticket (≤ ~3 s)
+console.log(&quot;ticket:&quot;, srv.ticket);                                         // gửi chuỗi này cho client
+srv.on(&quot;message&quot;, (peer, data, { channel }) =&gt; srv.send(peer, `echo: ${data}`, { channel }));</code></pre>
+<p>Client (truyền ticket <strong>hoặc</strong> mã kết nối 6 ký tự):</p>
+<pre><code class="language-js">import { Peerova } from &quot;peerova&quot;;
+
+const cli = await Peerova.client(&quot;pvt_...&quot;);          // hoặc Peerova.client(&quot;K7Q2XD&quot;)
+cli.on(&quot;connected&quot;, (peer) =&gt; cli.send(peer, &quot;hello&quot;));
+cli.on(&quot;message&quot;, (peer, data) =&gt; console.log(data.toString()));
+cli.on(&quot;connectFailed&quot;, (reason) =&gt; console.error(&quot;lỗi:&quot;, reason));</code></pre>
+<p><strong>Mã kết nối:</strong> sidecar không báo mã 6 ký tự của server, nên server chạy bằng gói này không đọc được mã. Nếu cần
+mã, chạy server bằng một binding chạy trong tiến trình (ví dụ Python <code>room_code</code>, C <code>peerova_room_code</code>) hoặc bằng
+công cụ dòng lệnh <code>peerova</code>. Phía client thì gói này dùng mã bình thường: <code>Peerova.client(&quot;K7Q2XD&quot;)</code>.</p>
+<p>Kết nối là tự động: thử kết nối trực tiếp trước; nếu mạng chặn, Peerova tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá
+đầu-cuối) rồi chuyển sang trực tiếp khi có thể.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi: reliable hay unreliable</h3>
+<pre><code class="language-js">node.send(peer, data, { channel: 0, reliable: true });</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (mặc định)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>đến đủ, đúng thứ tự trong cùng channel</td><td>có thể mất hoặc đến sai thứ tự</td></tr><tr><td>Kích thước</td><td>lớn tuỳ ý</td><td>tối đa <strong>1180 byte</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Dùng cho</td><td>chat, túi đồ, RPC, lệnh, từng khúc file</td><td>input gameplay, vị trí, trạng thái realtime kiểu giọng nói</td></tr></tbody></table></div>
+<ul><li><code>channel</code> từ 0 đến 255; các channel độc lập, channel này chậm không làm kẹt channel khác.</li><li><code>data</code> là <code>string</code> (gửi UTF-8), <code>Buffer</code> hoặc <code>Uint8Array</code>.</li><li><code>send</code> trả về <code>false</code> khi đường ống tới sidecar đang đầy: tin vẫn được xếp hàng, nhưng nên <code>await node.drain()</code>
+trước khi gửi tiếp nhiều dữ liệu (ví dụ khi gửi file).</li></ul>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<div class="table-wrap"><table><thead><tr><th>Sự kiện</th><th>Tham số</th><th>Khi nào</th></tr></thead><tbody><tr><td><code>connected</code></td><td><code>(peer)</code></td><td>server: client mới vào; client: đã vào server</td></tr><tr><td><code>message</code></td><td><code>(peer, data: Buffer, { channel, reliable })</code></td><td>có tin nhắn</td></tr><tr><td><code>disconnected</code></td><td><code>(peer, reason, code)</code></td><td>peer rời đi; <code>code</code> ví dụ <code>&quot;E_CLOSED&quot;</code></td></tr><tr><td><code>connectFailed</code></td><td><code>(reason, code)</code></td><td>(client) kết nối thất bại, ví dụ hết <code>timeout_ms</code> (<code>code</code> = <code>&quot;E_TIMEOUT&quot;</code>)</td></tr><tr><td><code>error</code></td><td><code>(err: PeerovaError)</code></td><td>lỗi không nghiêm trọng, ví dụ gửi tới peer đã rời. Không bị ném ra nếu không có listener.</td></tr><tr><td><code>close</code></td><td><code>(code)</code></td><td>sidecar đã thoát; node không dùng được nữa</td></tr><tr><td><code>ready</code></td><td><code>(ticket?)</code></td><td>sidecar đã sẵn sàng (trước khi promise của <code>server</code>/<code>client</code> resolve)</td></tr></tbody></table></div>
+<p>Mọi listener chạy trên event loop của Node; không có luồng phụ, không có gì bị chặn. <code>node.peers</code> (<code>Set</code>) và
+<code>node.peerCount</code> luôn được cập nhật theo sự kiện.</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>node.disconnect(peer)</code>: đóng kết nối tới một peer.</li><li><code>await node.close()</code>: ngắt tất cả và kết thúc sidecar (bị kill nếu sau 2 s chưa thoát); gọi nhiều lần vẫn an toàn.
+Nếu môi trường hỗ trợ: <code>await using node = await Peerova.server(...)</code>.</li><li>Khi app thoát, hãy <code>close()</code> mọi node (ví dụ trong handler <code>SIGINT</code> / <code>app.on(&quot;before-quit&quot;)</code> của Electron).</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li><code>Peerova.server()</code> / <code>Peerova.client()</code> reject với <code>PeerovaError</code> khi không chạy được sidecar (không thấy binary
+→ đặt <code>PEEROVA_BIN</code>), cổng đã bị dùng, config sai, ticket sai định dạng (<code>e.code</code> lấy từ event <code>error</code> của sidecar, ví dụ <code>&quot;E_INVALID_TICKET&quot;</code>). <code>client(&quot;&quot;)</code> ném ngay lập tức.</li><li>Lỗi mạng của client đến dưới dạng sự kiện <code>connectFailed</code>, không phải exception.</li><li><code>PeerovaError.code</code> là tên mã lỗi ổn định (<code>&quot;E_TOO_LARGE&quot;</code>, <code>&quot;E_UNKNOWN_PEER&quot;</code>, <code>&quot;E_INVALID_TICKET&quot;</code>…, giá trị số trong <code>ErrorCode</code>; bảng: <a href="/developers#mã-lỗi">Mã lỗi</a>); <code>message</code> và <code>reason</code> là tiếng Anh <code>&quot;E_NAME: ...&quot;</code>.</li><li><code>send()</code> ném <code>PeerovaError</code> khi channel ngoài 0..255, tin unreliable quá 1180 byte, hoặc node đã đóng.
+Lỗi do SDK phát hiện sau đó (peer đã rời) đến qua sự kiện <code>error</code>.</li></ul>
+<pre><code class="language-js">import { Peerova, PeerovaError, ErrorCode } from &quot;peerova&quot;;
+
+try {
+  srv = await Peerova.server({ port: 47000, key_file: &quot;data/server.key&quot; });
+} catch (e) {
+  if (e instanceof PeerovaError &amp;&amp; e.code === &quot;E_IO&quot;) console.error(&quot;thư mục key_file chưa có / không ghi được&quot;);
+  else throw e;
+}
+cli.on(&quot;connectFailed&quot;, (reason, code) =&gt; {
+  if (code === &quot;E_ACCESS_DENIED&quot;) askForNewToken();
+  else if (code === &quot;E_TIMEOUT&quot;) showRetry();          // gợi ý chạy `peerova doctor`
+  console.log(code, ErrorCode[code], reason);          // &quot;E_TIMEOUT&quot; 7 &quot;E_TIMEOUT: could not connect: ...&quot;
+});</code></pre>
+<p>Xử lý theo <code>code</code>, đừng phân tích văn bản.</p>
+<h3 id="tuỳ-chọn-cấu-hình">Tuỳ chọn cấu hình</h3>
+<p>Server (<code>Peerova.server(config, options)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng lắng nghe; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file danh tính server. Cùng key ⇒ cùng ticket</td></tr><tr><td><code>license</code></td><td>—</td><td>key <code>PVA-...</code>. Không có: chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>số client đồng thời tối đa (không vượt license)</td></tr><tr><td><code>token</code></td><td>—</td><td>bí mật chung mà client phải gửi</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>thử mở cổng trên router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket không chứa địa chỉ IP của server (khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật dùng <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã project trên website Peerova (để có mã kết nối)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name, public, max, mode, region }</code>: công bố mã kết nối 6 ký tự</td></tr></tbody></table></div>
+<p>Client (<code>Peerova.client(ticketOrCode, config, options)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>phải trùng <code>token</code> của server</td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>quá thời gian này mà chưa kết nối được → <code>connectFailed</code></td></tr><tr><td><code>key_file</code></td><td>— (mỗi lần chạy một khoá mới)</td><td>file danh tính client (tạo nếu chưa có, thư mục phải tồn tại), ví dụ <code>&lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (Electron: <code>path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;)</code>): giữ file thì người chơi giữ cùng danh tính và cùng địa chỉ ổn định trên server; chặn theo địa chỉ chỉ có tác dụng khi họ còn giữ file — muốn chắc chắn dùng tài khoản/token</td></tr></tbody></table></div>
+<p><code>options</code> (cả hai): <code>binary</code> (đường dẫn tới <code>peerova</code>), <code>stderr</code> (<code>&quot;ignore&quot;</code> mặc định, <code>&quot;inherit&quot;</code> để xem log của
+sidecar khi gỡ lỗi).</p>
+<h3 id="electron">Electron</h3>
+<p>Chỉ dùng trong main process (hoặc <code>utilityProcess</code>), không dùng trong renderer; chuyển sự kiện sang renderer bằng IPC.
+Binary không chạy được từ bên trong <code>app.asar</code>: giải nén nó ra (electron-builder:
+<code>&quot;asarUnpack&quot;: [&quot;**/node_modules/peerova/bin/**&quot;]</code>) hoặc đặt vào <code>extraResources</code> rồi truyền
+<code>{ binary: path.join(process.resourcesPath, &quot;peerova&quot;) }</code>.</p>
+<p>Ví dụ chạy được: <span class="mdoc-ref"><code>examples/electron/</code></span> — Peerova trong main process, sự kiện chuyển sang renderer qua
+preload sandbox (<code>contextIsolation</code>), round-trip server + client (100 reliable đúng thứ tự, unreliable hai chiều, trả lời
+nhị phân, disconnect). Electron không phải dependency của gói — cài trong app của bạn (<code>npm i -D electron</code>):</p>
+<pre><code class="language-sh">npx electron examples/electron                  # mở cửa sổ, hiện từng bước
+npx electron examples/electron --selftest       # cửa sổ ẩn, thoát mã 0 (PASS) / 1 (FAIL)
+# Linux không có màn hình: thêm --ozone-platform=headless --disable-gpu (hoặc chạy dưới xvfb-run)</code></pre>
+<p>Đã chạy PASS với Electron 45.2.1 trên Linux x86_64 (<code>--selftest --ozone-platform=headless</code>); <code>test/test.mjs</code> cũng PASS
+dưới <code>ELECTRON_RUN_AS_NODE=1</code>. Lưu ý: nếu môi trường đã đặt sẵn <code>ELECTRON_RUN_AS_NODE=1</code> (ví dụ terminal của VS Code),
+Electron chạy như Node và báo <code>does not provide an export named &#39;BrowserWindow&#39;</code> — bỏ biến đó (<code>env -u ELECTRON_RUN_AS_NODE</code>).</p>
+<h3 id="bun">Bun</h3>
+<p>Gói chỉ dùng <code>node:child_process</code>, <code>node:readline</code> và <code>Buffer</code>, những thứ Bun đã hỗ trợ: <code>bun test/test.mjs</code> PASS
+(Bun 1.4.4). Muốn gọi thư viện native trực tiếp trong tiến trình (độ trễ thấp hơn, đọc được mã kết nối) trên Bun,
+xem <a href="/developers/bun">Bun</a>.</p>
+<h3 id="người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</h3>
+<p>Người chơi không cần gõ ticket hay mã: nhúng ticket vào game, hoặc tải ticket mới nhất từ URL của bạn khi game khởi động
+(dùng ticket nhúng nếu tải lỗi). Mã 6 ký tự chỉ dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết:
+<a href="/developers#2-người-chơi-không-phải-gõ-gì">hướng dẫn §2</a>.</p>
+<pre><code class="language-js">let ticket = EMBEDDED_TICKET;                              // ticket nhúng trong bản build
+try {
+  const r = await fetch(&quot;https://mygame.example.com/peerova-ticket.txt&quot;, { signal: AbortSignal.timeout(5000) });
+  if (r.ok) ticket = (await r.text()).trim();
+} catch {}
+const cli = await Peerova.client(ticket, { key_file: keyPath });</code></pre>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn">Game có sẵn: chạy peerova ẩn</h3>
+<p>Khi code socket đã có và bạn không muốn đổi sang message: không dùng gói này, mà chạy công cụ dòng lệnh
+<code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>ẩn</strong> (<code>windowsHide</code>), chờ dòng chứa
+chuỗi ASCII <code>server port</code> (<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>), rồi code socket cũ kết nối <code>127.0.0.1:8888</code>.
+Process thoát trước (mã <code>1</code>, stderr bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây = thất bại. Máy chủ chạy
+<code>peerova server --expose tcp:8888</code>. Cùng binary <code>peerova</code> như gói này; không cần thêm gì.</p>
+<pre><code class="language-js">// peerova-tunnel.mjs — Node.js 18+ / Electron main process.
+import { spawn } from &quot;node:child_process&quot;;
+import { createInterface } from &quot;node:readline&quot;;
+import { mkdirSync } from &quot;node:fs&quot;;
+import path from &quot;node:path&quot;;
+
+/** Runs `peerova client` hidden. `ready` resolves once the forwarded port is open on 127.0.0.1. */
+export function startTunnel({ exe, ticket, forward, keyFile, timeoutMs = 30000, onLog = () =&gt; {} }) {
+  mkdirSync(path.dirname(keyFile), { recursive: true });
+  const child = spawn(exe, [&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile], {
+    windowsHide: true,                       // no console window on Windows
+    stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;],
+  });
+  const stop = () =&gt; { if (child.exitCode === null &amp;&amp; child.signalCode === null) child.kill(); };
+  process.once(&quot;exit&quot;, stop);
+
+  const ready = new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; { stop(); reject(new Error(&quot;peerova: timed out&quot;)); }, timeoutMs);
+    for (const stream of [child.stdout, child.stderr]) {
+      createInterface({ input: stream }).on(&quot;line&quot;, (line) =&gt; {
+        onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.includes(&quot;server port&quot;)) { clearTimeout(timer); resolve(); }
+      });
+    }
+    child.once(&quot;error&quot;, (e) =&gt; { clearTimeout(timer); reject(e); });
+    child.once(&quot;exit&quot;, (code) =&gt; { clearTimeout(timer); reject(new Error(`peerova exited (${code})`)); });
+  });
+  return { child, ready, stop };
+}</code></pre>
+<pre><code class="language-js">// Electron main process. Ship the CLI with electron-builder &quot;extraResources&quot;: [{ &quot;from&quot;: &quot;bin&quot;, &quot;to&quot;: &quot;bin&quot; }]
+// (it must not be inside app.asar).
+import { app } from &quot;electron&quot;;
+import path from &quot;node:path&quot;;
+import { startTunnel } from &quot;./peerova-tunnel.mjs&quot;;
+
+const exe = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), &quot;bin&quot;,
+  process.platform === &quot;win32&quot; ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+const tunnel = startTunnel({
+  exe, ticket: &quot;pvt_...&quot;, forward: &quot;tcp:8888&quot;,
+  keyFile: path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;),
+  onLog: (l) =&gt; console.log(&quot;[peerova]&quot;, l),
+});
+app.on(&quot;before-quit&quot;, tunnel.stop);
+tunnel.child.on(&quot;exit&quot;, () =&gt; { /* tunnel closed: show &quot;disconnected&quot;, offer to reconnect */ });
+
+await tunnel.ready;             // throws on failure / timeout
+connectToGameServer(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged</code></pre>
+<ul><li>Thư mục của <code>--key</code> được tạo sẵn; giữ file này thì người chơi giữ cùng danh tính (cấm người chơi theo địa chỉ hoạt động đúng).</li><li><code>peerova client</code> thoát khi mất kết nối (trừ khi thêm <code>--reconnect</code>) — sự kiện <code>exit</code> của <code>tunnel.child</code> báo điều đó.
+<code>--token SECRET</code> nếu máy chủ yêu cầu token.</li><li>Linux/macOS: <code>chmod +x peerova</code>. Electron: binary phải nằm ngoài <code>app.asar</code>.</li><li>Mẫu cho các ngôn ngữ khác: <a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">hướng dẫn §4</a>.</li></ul>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Nhiều cổng trong một process, tách Remote Desktop cho admin, mỗi người chơi một địa chỉ <code>127.a.b.c</code> + <code>--banned</code>,
+<code>hide_ip</code>, chế độ VPN: xem <a href="/developers#7-tính-năng-máy-chủ-game">hướng dẫn §7</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả mạo server. Giữ bí mật, <strong>không</strong> commit.</li><li>Ticket không phải bí mật (giống địa chỉ máy chủ): cứ nhúng vào game hoặc chia sẻ cho client.</li><li><code>token</code> và <code>license</code> là bí mật.</li><li>Toàn bộ lưu lượng được mã hoá đầu-cuối.</li></ul>
+<h3 id="ví-dụ">Ví dụ</h3>
+<p><span class="mdoc-ref"><code>examples/chat.mjs</code></span>: chat + đồng bộ vị trí (vị trí unreliable ~20 Hz, chat reliable; server
+chuyển tiếp cho các client khác).</p>
+<pre><code class="language-sh">node examples/chat.mjs server --key server.key            # in ra: TICKET pvt_...
+node examples/chat.mjs client pvt_...                     # gõ một dòng rồi Enter để chat
+node examples/chat.mjs client pvt_... --seconds 10        # tự thoát sau 10 giây</code></pre>
+<p>Test: <code>node test/test.mjs</code>; kiểm tra kiểu: <code>tsc -p test/tsconfig.json</code> (cần <code>@types/node</code>).</p>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chạy <code>peerova doctor</code> để chẩn đoán mạng.</li><li><code>cannot start peerova sidecar ... (set PEEROVA_BIN)</code>: không tìm thấy binary — đặt nó vào <code>bin/</code> hoặc đặt
+<code>PEEROVA_BIN</code>. Trên Linux kiểm tra quyền thực thi (<code>chmod +x</code>).</li><li><code>connectFailed</code> sau khoảng 20 giây: kiểm tra ticket/mã, server còn chạy, <code>token</code> khớp; chạy <code>peerova doctor</code> ở
+cả hai phía.</li><li>Client thứ 4 không vào được: server ở chế độ dev (không có <code>license</code>), tối đa 3 client.</li><li><code>send(..., { reliable: false })</code> ném lỗi: payload quá 1180 byte.</li><li>Muốn xem log của sidecar: truyền <code>{ stderr: &quot;inherit&quot; }</code> làm <code>options</code>.</li><li><code>E_IO</code> khi khởi động: thư mục của <code>key_file</code> không tồn tại / không ghi được.</li><li>Code socket cũ không kết nối được <code>127.0.0.1:8888</code>: gói này không mở cổng — dùng <code>peerova client --forward</code> (ở trên).</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Có cần mở port / IP tĩnh không?</strong> Không. Kết nối là tự động; mở port chỉ giúp nhanh hơn.</li><li><strong>Gói này hay <code>peerova client --forward</code>?</strong> Gói này cho code mới dùng message; <code>--forward</code> cho code socket có sẵn.</li><li><strong>Độ trễ?</strong> Sidecar thêm vài ms + base64 mỗi gói; game cần độ trễ thấp nhất trên Bun có thể dùng <a href="/developers/bun">Bun</a> (gọi native trực tiếp).</li><li><strong>Ticket có phải bí mật không?</strong> Không; <code>server.key</code>, <code>license</code> và <code>token</code> mới là bí mật.</li></ul>
+<p>Khái niệm và toàn bộ C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+<div lang="en"><p>Direct peer-to-peer networking, end-to-end encrypted, with <strong>no native module</strong> (no node-gyp). Each node runs a
+<code>peerova stdio</code> sidecar process — the <code>peerova</code> command-line tool — and exchanges JSON over stdin/stdout
+(<span class="mdoc-ref">protocol</span>). ESM package with <code>index.d.ts</code>, <code>EventEmitter</code> API.</p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<p>This package <strong>is</strong> the <code>peerova stdio</code> sidecar wrapped in an <code>EventEmitter</code> API: you send/receive <strong>messages</strong>
+(reliable/unreliable); it does <strong>not open any local port</strong>. See the table in <a href="/developers#1-choosing-an-integration">guide §1</a>:</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Use</th></tr></thead><tbody><tr><td>New code, or you&#39;re willing to write the networking layer with messages; host-in-game (options 3/4)</td><td><strong>this package</strong> (<code>Peerova.server</code> / <code>Peerova.client</code>)</td></tr><tr><td>Existing socket code (<code>net.connect</code>, <code>dgram</code>, <code>ws</code>, HTTP/DB client libraries…) you want to keep (option 2)</td><td>run <code>peerova client --forward</code> as a child process and connect to <code>127.0.0.1</code> — <a href="#existing-game-run-peerova-hidden">Existing game: run peerova hidden</a></td></tr></tbody></table></div>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Node.js 18 or newer, Electron (main process or <code>utilityProcess</code>), or Bun.</li><li>The <code>peerova</code> (Linux) / <code>peerova.exe</code> (Windows) binary for the target OS.</li></ul>
+<h3 id="where-to-put-the-binary">Where to put the binary</h3>
+<p>SDK package layout: <code>include/peerova.h</code>, <code>lib/linux-x86_64/libpeerova.so</code> (+ <code>libpeerova.a</code> and the <strong><code>peerova</code></strong>
+binary), <code>lib/windows-x86_64/peerova.dll</code> (+ <strong><code>peerova.exe</code></strong>), <code>bindings/nodejs/</code>. The Node package only needs the
+<code>peerova</code> binary, not <code>libpeerova.so</code> / <code>peerova.dll</code>.</p>
+<p>Lookup order: <code>options.binary</code> → the <code>PEEROVA_BIN</code> environment variable → <code>bin/peerova[.exe]</code> inside the package →
+next to <code>index.js</code> → the SDK&#39;s <code>lib/&lt;platform&gt;</code> folder → <code>peerova</code> on <code>PATH</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>OS</th><th>File</th><th>Where</th></tr></thead><tbody><tr><td>Windows</td><td><code>peerova.exe</code></td><td><code>bin/</code> in the package, or <code>PEEROVA_BIN</code>. <code>wintun.dll</code> is not needed (it is only used by the command-line tool&#39;s VPN mode).</td></tr><tr><td>Linux</td><td><code>peerova</code> (remember <code>chmod +x</code>)</td><td><code>bin/</code> in the package, or <code>PEEROVA_BIN</code>, or a folder on <code>PATH</code></td></tr><tr><td>macOS</td><td><code>peerova</code></td><td>contact Peerova for this build; once you have it, put it in <code>bin/</code> or use <code>PEEROVA_BIN</code></td></tr></tbody></table></div>
+<h3 id="install">Install</h3>
+<ol><li>Copy <code>bindings/nodejs</code> into your project (e.g. <code>vendor/peerova</code>) and add it to <code>package.json</code>:
+<code>&quot;dependencies&quot;: { &quot;peerova&quot;: &quot;file:vendor/peerova&quot; }</code>, then <code>npm install</code>.</li><li>Copy the <code>peerova</code> / <code>peerova.exe</code> binary into <code>vendor/peerova/bin/</code> (or set <code>PEEROVA_BIN</code>).</li><li>Check: <code>node -e &#39;import(&quot;peerova&quot;).then(m =&gt; console.log(m.findBinary()))&#39;</code>.</li></ol>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-js">import { Peerova } from &quot;peerova&quot;;
+
+const srv = await Peerova.server({ port: 47000, key_file: &quot;server.key&quot; }); // resolves when the ticket is ready (&lt;= ~3 s)
+console.log(&quot;ticket:&quot;, srv.ticket);                                         // give this string to clients
+srv.on(&quot;message&quot;, (peer, data, { channel }) =&gt; srv.send(peer, `echo: ${data}`, { channel }));</code></pre>
+<p>Client (pass the ticket <strong>or</strong> a 6-character connect code):</p>
+<pre><code class="language-js">import { Peerova } from &quot;peerova&quot;;
+
+const cli = await Peerova.client(&quot;pvt_...&quot;);          // or Peerova.client(&quot;K7Q2XD&quot;)
+cli.on(&quot;connected&quot;, (peer) =&gt; cli.send(peer, &quot;hello&quot;));
+cli.on(&quot;message&quot;, (peer, data) =&gt; console.log(data.toString()));
+cli.on(&quot;connectFailed&quot;, (reason) =&gt; console.error(&quot;failed:&quot;, reason));</code></pre>
+<p><strong>Connect codes:</strong> the sidecar does not report the server&#39;s 6-character code, so a server run through this package
+cannot read it. If you need a code, run the server with an in-process binding (e.g. Python <code>room_code</code>, C
+<code>peerova_room_code</code>) or with the <code>peerova</code> command-line tool. On the client side this package accepts codes as usual:
+<code>Peerova.client(&quot;K7Q2XD&quot;)</code>.</p>
+<p>Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted
+route</strong> (still end-to-end encrypted) and upgrades to direct when it can.</p>
+<h3 id="sending-reliable-vs-unreliable">Sending: reliable vs unreliable</h3>
+<pre><code class="language-js">node.send(peer, data, { channel: 0, reliable: true });</code></pre>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable: true</code> (default)</th><th><code>reliable: false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order within the channel</td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>any size</td><td>at most <strong>1180 bytes</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>)</td></tr><tr><td>Use for</td><td>chat, inventory, RPC, commands, file chunks</td><td>gameplay inputs, positions, voice-like realtime state</td></tr></tbody></table></div>
+<ul><li><code>channel</code> is 0..255; channels are independent, a slow channel never blocks another.</li><li><code>data</code> is a <code>string</code> (sent as UTF-8), <code>Buffer</code> or <code>Uint8Array</code>.</li><li><code>send</code> returns <code>false</code> when the pipe to the sidecar is full: the message is still queued, but <code>await node.drain()</code>
+before sending much more (e.g. during a file transfer).</li></ul>
+<h3 id="receiving-events">Receiving events</h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Arguments</th><th>When</th></tr></thead><tbody><tr><td><code>connected</code></td><td><code>(peer)</code></td><td>server: a client joined; client: joined the server</td></tr><tr><td><code>message</code></td><td><code>(peer, data: Buffer, { channel, reliable })</code></td><td>a message arrived</td></tr><tr><td><code>disconnected</code></td><td><code>(peer, reason, code)</code></td><td>a peer left; <code>code</code> e.g. <code>&quot;E_CLOSED&quot;</code></td></tr><tr><td><code>connectFailed</code></td><td><code>(reason, code)</code></td><td>(client) the connection attempt failed, e.g. <code>timeout_ms</code> elapsed (<code>code</code> = <code>&quot;E_TIMEOUT&quot;</code>)</td></tr><tr><td><code>error</code></td><td><code>(err: PeerovaError)</code></td><td>non-fatal error, e.g. sending to a peer that has left. Not thrown when unhandled.</td></tr><tr><td><code>close</code></td><td><code>(code)</code></td><td>the sidecar exited; the node is unusable afterwards</td></tr><tr><td><code>ready</code></td><td><code>(ticket?)</code></td><td>the sidecar is ready (before the <code>server</code>/<code>client</code> promise resolves)</td></tr></tbody></table></div>
+<p>All listeners run on the Node event loop; there are no extra threads and nothing blocks. <code>node.peers</code> (a <code>Set</code>) and
+<code>node.peerCount</code> are kept up to date from the events.</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>node.disconnect(peer)</code>: close the connection to one peer.</li><li><code>await node.close()</code>: disconnect everyone and end the sidecar (killed if it has not exited after 2 s); safe to call
+more than once. Where supported: <code>await using node = await Peerova.server(...)</code>.</li><li>When your app exits, <code>close()</code> every node (e.g. in a <code>SIGINT</code> handler or Electron&#39;s <code>app.on(&quot;before-quit&quot;)</code>).</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li><code>Peerova.server()</code> / <code>Peerova.client()</code> reject with <code>PeerovaError</code> when the sidecar cannot start (binary not found →
+set <code>PEEROVA_BIN</code>), the port is in use, the config is invalid, or the ticket is malformed (<code>e.code</code> comes from the sidecar&#39;s <code>error</code> event,
+e.g. <code>&quot;E_INVALID_TICKET&quot;</code>). <code>client(&quot;&quot;)</code> throws immediately.</li><li>Client network failures arrive as the <code>connectFailed</code> event, not as exceptions.</li><li><code>PeerovaError.code</code> is the stable error code name (<code>&quot;E_TOO_LARGE&quot;</code>, <code>&quot;E_UNKNOWN_PEER&quot;</code>, <code>&quot;E_INVALID_TICKET&quot;</code>, ...; numeric values in <code>ErrorCode</code>; table: <a href="/developers#error-codes">Error codes</a>); <code>message</code> and <code>reason</code> are English <code>&quot;E_NAME: ...&quot;</code>.</li><li><code>send()</code> throws <code>PeerovaError</code> for a channel outside 0..255, an unreliable payload over 1180 bytes, or a closed node.
+Errors the SDK detects later (peer has left) arrive as <code>error</code> events.</li></ul>
+<pre><code class="language-js">import { Peerova, PeerovaError, ErrorCode } from &quot;peerova&quot;;
+
+try {
+  srv = await Peerova.server({ port: 47000, key_file: &quot;data/server.key&quot; });
+} catch (e) {
+  if (e instanceof PeerovaError &amp;&amp; e.code === &quot;E_IO&quot;) console.error(&quot;key_file folder missing / not writable&quot;);
+  else throw e;
+}
+cli.on(&quot;connectFailed&quot;, (reason, code) =&gt; {
+  if (code === &quot;E_ACCESS_DENIED&quot;) askForNewToken();
+  else if (code === &quot;E_TIMEOUT&quot;) showRetry();          // suggest running `peerova doctor`
+  console.log(code, ErrorCode[code], reason);          // &quot;E_TIMEOUT&quot; 7 &quot;E_TIMEOUT: could not connect: ...&quot;
+});</code></pre>
+<p>Branch on <code>code</code>; don&#39;t parse the text.</p>
+<h3 id="config-options">Config options</h3>
+<p>Server (<code>Peerova.server(config, options)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>listening port; <code>0</code> = random port</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity file. Same key ⇒ same ticket</td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> key. Without it: dev mode, at most 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>maximum concurrent clients (never above the license)</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret clients must present</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>try to open the port on the router</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>the ticket does not contain the server&#39;s IP addresses (on a direct connection players still learn the IP — to really hide it use <code>hide_ip</code>)</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td><code>{ name, public, max, mode, region }</code>: publish a 6-character connect code</td></tr></tbody></table></div>
+<p>Client (<code>Peerova.client(ticketOrCode, config, options)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>token</code></td><td>—</td><td>must match the server&#39;s <code>token</code></td></tr><tr><td><code>timeout_ms</code></td><td><code>20000</code></td><td>not connected within this time → <code>connectFailed</code></td></tr><tr><td><code>key_file</code></td><td>— (new random key per run)</td><td>client identity file (created if missing; the folder must exist), e.g. <code>&lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (Electron: <code>path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;)</code>): keeping it keeps the player&#39;s identity and stable address on the server; banning by address works per player only while they keep it — accounts/tokens are the robust way</td></tr></tbody></table></div>
+<p><code>options</code> (both): <code>binary</code> (path to <code>peerova</code>), <code>stderr</code> (<code>&quot;ignore&quot;</code> by default, <code>&quot;inherit&quot;</code> to see the sidecar&#39;s log
+while debugging).</p>
+<h3 id="electron-1">Electron</h3>
+<p>Use it in the main process (or a <code>utilityProcess</code>) only, not in the renderer; forward events to the renderer with IPC.
+The binary cannot run from inside <code>app.asar</code>: unpack it (electron-builder:
+<code>&quot;asarUnpack&quot;: [&quot;**/node_modules/peerova/bin/**&quot;]</code>) or put it in <code>extraResources</code> and pass
+<code>{ binary: path.join(process.resourcesPath, &quot;peerova&quot;) }</code>.</p>
+<p>Runnable example: <span class="mdoc-ref"><code>examples/electron/</code></span> — Peerova in the main process, events forwarded to the
+renderer through a sandboxed preload (<code>contextIsolation</code>), server + client round-trip (100 reliable in order, unreliable
+both ways, binary reply, disconnect). Electron is not a dependency of this package — install it in your app
+(<code>npm i -D electron</code>):</p>
+<pre><code class="language-sh">npx electron examples/electron                  # opens a window showing each step
+npx electron examples/electron --selftest       # hidden window, exits with code 0 (PASS) / 1 (FAIL)
+# Linux without a display: add --ozone-platform=headless --disable-gpu (or run under xvfb-run)</code></pre>
+<p>Passes with Electron 45.2.1 on Linux x86_64 (<code>--selftest --ozone-platform=headless</code>); <code>test/test.mjs</code> also passes under
+<code>ELECTRON_RUN_AS_NODE=1</code>. Note: if your environment already sets <code>ELECTRON_RUN_AS_NODE=1</code> (e.g. VS Code&#39;s terminal),
+Electron runs as plain Node and fails with <code>does not provide an export named &#39;BrowserWindow&#39;</code> — unset it
+(<code>env -u ELECTRON_RUN_AS_NODE</code>).</p>
+<h3 id="bun-1">Bun</h3>
+<p>The package only uses <code>node:child_process</code>, <code>node:readline</code> and <code>Buffer</code>, which Bun implements: <code>bun test/test.mjs</code>
+passes (Bun 1.4.4). For in-process native calls on Bun (lower latency, can read the connect code), see <a href="/developers/bun">Bun</a>.</p>
+<h3 id="players-never-type-anything">Players never type anything</h3>
+<p>Players never type a ticket or a code: embed the ticket in the game, or fetch the latest ticket from your own URL at startup
+(falling back to the embedded one). 6-character codes are only for inviting friends to player-hosted rooms. Details:
+<a href="/developers#2-players-never-type-anything">guide §2</a>.</p>
+<pre><code class="language-js">let ticket = EMBEDDED_TICKET;                              // ticket embedded in the build
+try {
+  const r = await fetch(&quot;https://mygame.example.com/peerova-ticket.txt&quot;, { signal: AbortSignal.timeout(5000) });
+  if (r.ok) ticket = (await r.text()).trim();
+} catch {}
+const cli = await Peerova.client(ticket, { key_file: keyPath });</code></pre>
+<h3 id="existing-game-run-peerova-hidden">Existing game: run peerova hidden</h3>
+<p>When the socket code already exists and you don&#39;t want to switch to messages: don&#39;t use this package — run the command-line
+tool <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> <strong>hidden</strong> (<code>windowsHide</code>), wait for a
+line containing the ASCII text <code>server port</code> (<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>), then let the existing socket code
+connect to <code>127.0.0.1:8888</code>. The process exiting first (status <code>1</code>, stderr line starting with <code>lỗi:</code> = &quot;error:&quot;) or 30 s passing
+= failure. The server runs <code>peerova server --expose tcp:8888</code>. It&#39;s the same <code>peerova</code> binary this package uses; nothing else is needed.</p>
+<pre><code class="language-js">// peerova-tunnel.mjs — Node.js 18+ / Electron main process.
+import { spawn } from &quot;node:child_process&quot;;
+import { createInterface } from &quot;node:readline&quot;;
+import { mkdirSync } from &quot;node:fs&quot;;
+import path from &quot;node:path&quot;;
+
+/** Runs `peerova client` hidden. `ready` resolves once the forwarded port is open on 127.0.0.1. */
+export function startTunnel({ exe, ticket, forward, keyFile, timeoutMs = 30000, onLog = () =&gt; {} }) {
+  mkdirSync(path.dirname(keyFile), { recursive: true });
+  const child = spawn(exe, [&quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile], {
+    windowsHide: true,                       // no console window on Windows
+    stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;],
+  });
+  const stop = () =&gt; { if (child.exitCode === null &amp;&amp; child.signalCode === null) child.kill(); };
+  process.once(&quot;exit&quot;, stop);
+
+  const ready = new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; { stop(); reject(new Error(&quot;peerova: timed out&quot;)); }, timeoutMs);
+    for (const stream of [child.stdout, child.stderr]) {
+      createInterface({ input: stream }).on(&quot;line&quot;, (line) =&gt; {
+        onLog(line);
+        // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+        if (line.includes(&quot;server port&quot;)) { clearTimeout(timer); resolve(); }
+      });
+    }
+    child.once(&quot;error&quot;, (e) =&gt; { clearTimeout(timer); reject(e); });
+    child.once(&quot;exit&quot;, (code) =&gt; { clearTimeout(timer); reject(new Error(`peerova exited (${code})`)); });
+  });
+  return { child, ready, stop };
+}</code></pre>
+<pre><code class="language-js">// Electron main process. Ship the CLI with electron-builder &quot;extraResources&quot;: [{ &quot;from&quot;: &quot;bin&quot;, &quot;to&quot;: &quot;bin&quot; }]
+// (it must not be inside app.asar).
+import { app } from &quot;electron&quot;;
+import path from &quot;node:path&quot;;
+import { startTunnel } from &quot;./peerova-tunnel.mjs&quot;;
+
+const exe = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), &quot;bin&quot;,
+  process.platform === &quot;win32&quot; ? &quot;peerova.exe&quot; : &quot;peerova&quot;);
+const tunnel = startTunnel({
+  exe, ticket: &quot;pvt_...&quot;, forward: &quot;tcp:8888&quot;,
+  keyFile: path.join(app.getPath(&quot;userData&quot;), &quot;peerova-client.key&quot;),
+  onLog: (l) =&gt; console.log(&quot;[peerova]&quot;, l),
+});
+app.on(&quot;before-quit&quot;, tunnel.stop);
+tunnel.child.on(&quot;exit&quot;, () =&gt; { /* tunnel closed: show &quot;disconnected&quot;, offer to reconnect */ });
+
+await tunnel.ready;             // throws on failure / timeout
+connectToGameServer(&quot;127.0.0.1&quot;, 8888);   // your existing socket code, unchanged</code></pre>
+<ul><li>The <code>--key</code> folder is created for you; keeping that file keeps the player&#39;s identity (address bans work).</li><li><code>peerova client</code> exits when the connection is lost (unless you add <code>--reconnect</code>) — the <code>exit</code> event of <code>tunnel.child</code> tells you.
+Add <code>--token SECRET</code> when the server requires one.</li><li>Linux/macOS: <code>chmod +x peerova</code>. Electron: the binary must live outside <code>app.asar</code>.</li><li>Snippets for other languages: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">guide §4</a>.</li></ul>
+<h3 id="game-servers">Game servers</h3>
+<p>Several ports from one process, a separate Remote Desktop process for admins, a <code>127.a.b.c</code> address per player + <code>--banned</code>,
+<code>hide_ip</code>, VPN mode: see <a href="/developers#7-game-server-features">guide §7</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone who has it can impersonate your server. Keep it secret and do <strong>not</strong>
+commit it.</li><li>The ticket is not a secret (like a server address): embed it in the game or share it with clients.</li><li><code>token</code> and <code>license</code> are secrets.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="example">Example</h3>
+<p><span class="mdoc-ref"><code>examples/chat.mjs</code></span>: chat + position sync (positions unreliable at ~20 Hz, chat reliable; the
+server forwards to the other clients).</p>
+<pre><code class="language-sh">node examples/chat.mjs server --key server.key            # prints: TICKET pvt_...
+node examples/chat.mjs client pvt_...                     # type a line and press Enter to chat
+node examples/chat.mjs client pvt_... --seconds 10        # quit automatically after 10 s</code></pre>
+<p>Test: <code>node test/test.mjs</code>; type check: <code>tsc -p test/tsconfig.json</code> (needs <code>@types/node</code>).</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Run <code>peerova doctor</code> to diagnose the network.</li><li><code>cannot start peerova sidecar ... (set PEEROVA_BIN)</code>: the binary was not found — put it in <code>bin/</code> or set
+<code>PEEROVA_BIN</code>. On Linux check that it is executable (<code>chmod +x</code>).</li><li><code>connectFailed</code> after about 20 seconds: check the ticket/code, that the server is running, and that <code>token</code> matches;
+run <code>peerova doctor</code> on both sides.</li><li>The 4th client cannot join: the server runs in dev mode (no <code>license</code>), at most 3 clients.</li><li><code>send(..., { reliable: false })</code> throws: the payload is over 1180 bytes.</li><li>To see the sidecar&#39;s log, pass <code>{ stderr: &quot;inherit&quot; }</code> as <code>options</code>.</li><li><code>E_IO</code> at startup: the <code>key_file</code> folder doesn&#39;t exist or isn&#39;t writable.</li><li>Existing socket code can&#39;t connect to <code>127.0.0.1:8888</code>: this package opens no port — use <code>peerova client --forward</code> (above).</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Do I need port forwarding / a static IP?</strong> No. Connections are automatic; an open port only makes them faster.</li><li><strong>This package or <code>peerova client --forward</code>?</strong> This package for new code using messages; <code>--forward</code> for existing socket code.</li><li><strong>Latency?</strong> The sidecar adds a few ms + base64 per packet; for the lowest latency on Bun see <a href="/developers/bun">Bun</a> (direct native calls).</li><li><strong>Is the ticket a secret?</strong> No; <code>server.key</code>, <code>license</code> and <code>token</code> are.</li></ul>
+<p>Concepts and the full C API: <a href="/developers">Developer Guide</a>. Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

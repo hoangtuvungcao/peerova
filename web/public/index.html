@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Peerova — Reach any service behind NAT directly">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peerova — Kết nối trực tiếp mọi dịch vụ sau NAT</title>
+<meta name="description" content="peerova: direct peer-to-peer tunnel and SDK for any TCP/UDP protocol through NAT. No public open ports, end-to-end encrypted, enterprise audit and access tokens.">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peerova — Reach any service behind NAT directly">
+<meta property="og:description" content="peerova: direct peer-to-peer tunnel and SDK for any TCP/UDP protocol through NAT. No public open ports, end-to-end encrypted, enterprise audit and access tokens.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/landing.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" id="hero-eyebrow"><span lang="vi">P2P tunnel + SDK cho mọi giao thức</span><span lang="en">P2P tunnel + SDK for any protocol</span></div>
+        <h1><span lang="vi">Kết nối <span class="grad-text">trực tiếp</span> mọi dịch vụ sau NAT.</span><span lang="en">Reach any service behind NAT <span class="grad-text">directly</span>.</span></h1>
+        <p class="lead"><b><span lang="vi">Đường truyền thẳng giữa hai máy. Không mở port công khai.</span><span lang="en">A direct path between the two machines. No public open ports.</span></b> <span lang="vi">Tự động: kết nối thẳng trước; khi mạng chặn (mạng công ty khắt khe, NAT nhiều lớp (CGNAT) ở cả hai phía) thì chuyển sang đường dự phòng tự động — vẫn mã hoá đầu-cuối. Không cần chỉnh router, server “tàng hình” trước máy quét.</span><span lang="en">Automatic: direct connection first; when networks block it (strict corporate networks, multi-layer NAT (CGNAT) on both sides) Peerova switches to an automatic encrypted fallback route — still end-to-end encrypted. No router setup, and the server stays invisible to scanners.</span></p>
+        <p class="proto-line mono">TCP · UDP · HTTP/1.1 · HTTP/2 · HTTPS · WebSocket/WSS · gRPC · QUIC/HTTP3 · SSH · RDP/VNC · MySQL/Postgres/Redis/Mongo · MQTT · DNS · VoIP/RTP · game UDP</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="/signup"><span lang="vi">Dùng thử miễn phí <span data-plan="trial.days">14</span> ngày</span><span lang="en">Start <span data-plan="trial.days">14</span>-day free trial</span></a>
+          <a class="btn btn-lg" href="#use-cases"><span lang="vi">Xem use case</span><span lang="en">See use cases</span></a>
+        </div>
+        <ul class="hero-points">
+          <li><span lang="vi">Không cần VPS</span><span lang="en">No VPS needed</span></li>
+          <li><span lang="vi">Không cần thẻ</span><span lang="en">No card required</span></li>
+          <li><span lang="vi">CLI không sửa code</span><span lang="en">CLI, zero code changes</span></li>
+          <li><span lang="vi">SDK qua C ABI</span><span lang="en">SDK via C ABI</span></li>
+        </ul>
+      </div>
+      <div class="hero-canvas-wrap">
+        <div id="hero-canvas" class="hero-scene" role="img" aria-label="Peerova đang chạy: máy chủ chia sẻ cổng 25565, người chơi kết nối trực tiếp, dữ liệu mã hoá đầu-cuối / Peerova running: a server shares port 25565 and players connect directly, end-to-end encrypted"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Tính năng</span><span lang="en">Features</span></div>
+      <h2><span lang="vi">Kết nối thẳng trước, dự phòng tự động khi cần</span><span lang="en">Direct first, automatic fallback when needed</span></h2>
+      <p class="text-2"><span lang="vi">Không cần VPS: website Peerova chỉ làm điểm hẹn — trao địa chỉ lúc bắt đầu kết nối rồi tránh đường. IPv6, UPnP/NAT-PMP, xuyên NAT và TCP trực tiếp lo phần còn lại. Khi mạng chặn kết nối thẳng, đường dự phòng tự động tiếp quản — vẫn mã hoá đầu-cuối, bạn không phải cấu hình gì.</span><span lang="en">No VPS needed: the Peerova website is only a rendezvous — it exchanges addresses when a connection starts, then steps aside. IPv6, UPnP/NAT-PMP, NAT traversal and direct TCP do the rest. When a network blocks direct connections, the automatic encrypted fallback route takes over — nothing to configure.</span></p>
+    </div>
+    <div class="grid grid-4"><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M12 4v4M12 16v4"/></svg></div><h3><span lang="vi">Đường truyền thẳng = không hoá đơn băng thông</span><span lang="en">Direct path = no bandwidth bill</span></h3><p><span lang="vi">Dữ liệu đi thẳng client ↔ server. Không máy chủ trung gian nào chuyển gói của bạn: không phí theo GB, không thêm chặng trễ.</span><span lang="en">Traffic goes straight client ↔ server. No middle box forwards your packets: no per-GB fees, no extra latency hop.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3><span lang="vi">Dark server — 0 cổng mở</span><span lang="en">Dark server — zero open ports</span></h3><p><span lang="vi">Server không mở port nào trên router. Gói tin chưa xác thực bị bỏ qua im lặng: máy quét cổng thấy như không có gì.</span><span lang="en">Your server opens no router ports. Unauthenticated packets are silently dropped — to a port scanner it looks like nothing is there.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3><span lang="vi">Mã hoá đầu-cuối</span><span lang="en">End-to-end encryption</span></h3><p><span lang="vi">Mọi kết nối được mã hoá hiện đại đầu-cuối và xác thực đúng server. Không ai ở giữa đọc được dữ liệu của bạn — kể cả website điểm hẹn và đường dự phòng tự động.</span><span lang="en">Every connection is end-to-end encrypted with modern cryptography and authenticates the right server. Nobody in between can read your traffic — not the rendezvous website, not the fallback route.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/></svg></div><h3><span lang="vi">Giấu IP nhiều lớp, nói thật giới hạn</span><span lang="en">Layered IP hiding, honest limits</span></h3><p><span lang="vi">IP không nằm trong ticket công khai, chỉ cấp cho client đã được phép. Nhưng P2P trực tiếp thì client đã kết nối vẫn biết IP — xem FAQ.</span><span lang="en">The IP is not in the public ticket and is only issued to authorized clients. But with direct P2P a connected client learns it — see FAQ.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l4-10 4 10M5.5 13.5h5"/><path d="M15 7h5M17.5 7v10"/></svg></div><h3><span lang="vi">IPv6 trước tiên</span><span lang="en">IPv6-first</span></h3><p><span lang="vi">Viettel, VNPT, FPT và đa số mạng 4G đã có IPv6: kết nối thẳng nhanh nhất. Không có IPv6, Peerova tự chọn đường khác.</span><span lang="en">Most ISPs and mobile carriers have IPv6: the fastest direct path. Without it, Peerova picks another route automatically.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h2"/></svg></div><h3><span lang="vi">Không cần chỉnh router</span><span lang="en">No router setup</span></h3><p><span lang="vi">Nếu router cho phép, Peerova tự xin mapping tạm thời rồi gỡ khi tắt. Không cần chỉnh router bằng tay.</span><span lang="en">When the router allows it, Peerova asks for a temporary mapping and removes it on exit. No manual router config.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></div><h3><span lang="vi">Mọi giao thức</span><span lang="en">Every protocol</span></h3><p><span lang="vi">TCP và UDP, dải port: HTTP/1.1, HTTP/2, HTTPS (không giải mã), WebSocket, gRPC, QUIC, SSH, RDP, database, MQTT, DNS, VoIP/RTP.</span><span lang="en">TCP and UDP, port ranges: HTTP/1.1, HTTP/2, HTTPS (never decrypted), WebSocket, gRPC, QUIC, SSH, RDP, databases, MQTT, DNS, VoIP/RTP.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></div><h3><span lang="vi">CLI + SDK cho mọi ngôn ngữ</span><span lang="en">CLI + SDK for any language</span></h3><p><span lang="vi">CLI chạy với ứng dụng có sẵn, không sửa code. Nhúng sâu hơn qua một C ABI: C/C++, C#, Java/Kotlin, Python, Go, Unity, Godot, Unreal.</span><span lang="en">The CLI works with existing apps, zero code changes. Embed deeper through one C ABI: C/C++, C#, Java/Kotlin, Python, Go, Unity, Godot, Unreal.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg></div><h3><span lang="vi">Mỗi người chơi một địa chỉ riêng</span><span lang="en">Every player gets their own address</span></h3><p><span lang="vi">Game thấy mỗi người chơi là một địa chỉ riêng, cố định — kể cả khi họ đổi mạng. Cấm IP và giới hạn theo IP trong game hoạt động đúng cho từng người.</span><span lang="en">Your game sees each player as their own stable address — even when they switch networks. In-game IP bans and per-IP limits work per player.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div><h3><span lang="vi">Ẩn IP máy chủ (chống DDoS)</span><span lang="en">Hide server IP (anti-DDoS)</span></h3><p><span lang="vi">Người chơi không bao giờ biết IP thật của máy chủ: mọi lưu lượng đi qua đường mã hoá tự động. Độ trễ cao hơn một chút. Có ở gói Pro, Studio, Enterprise và bản dùng thử.</span><span lang="en">Players never learn your server's real IP: all traffic goes through the automatic encrypted route, with slightly higher latency. Included in Pro, Studio, Enterprise and the free trial.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 9h2M11 9h2M15 9h2"/></svg></div><h3><span lang="vi">Mạng riêng ảo cho game</span><span lang="en">Private network for games</span></h3><p><span lang="vi">Người chơi và máy chủ ở chung một mạng LAN ảo, mỗi người một IP riêng cố định. Chỉ mở đúng cổng game, phần còn lại của máy chủ không ai truy cập được. Windows và Linux.</span><span lang="en">Players and server share a private virtual LAN, each player with a stable private IP. Only the game ports are reachable — nothing else on the server. Windows and Linux.</span></p></article><article class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="10" cy="18" r="1.5"/></svg></div><h3><span lang="vi">Nhiều cổng, một mã kết nối</span><span lang="en">Many ports, one connect code</span></h3><p><span lang="vi">Một máy chủ chia sẻ nhiều cổng và cả dải cổng (TCP + UDP) cùng lúc — người chơi chỉ cần một ticket hoặc một mã kết nối.</span><span lang="en">One server shares many ports and port ranges (TCP + UDP) at once — players need just one ticket or connect code.</span></p></article></div>
+    <div class="measures"><div class="measure"><div class="measure-v">0%</div><div class="measure-l"><span lang="vi">mất gói UDP 60 Hz trong 180 s · p99 1,03 ms</span><span lang="en">UDP 60 Hz packet loss over 180 s · p99 1.03 ms</span></div><span class="badge"><span lang="vi">soak test, lab</span><span lang="en">soak test, lab</span></span></div><div class="measure"><div class="measure-v">45/45</div><div class="measure-l"><span lang="vi">client đồng thời, license trial thật từ website</span><span lang="en">concurrent clients on a real trial license</span></div><span class="badge"><span lang="vi">lab</span><span lang="en">lab</span></span></div><div class="measure"><div class="measure-v">982 / 851</div><div class="measure-l"><span lang="vi">Mbit/s UDP / TCP fallback</span><span lang="en">Mbit/s UDP / TCP fallback</span></div><span class="badge"><span lang="vi">loopback, lab</span><span lang="en">loopback, lab</span></span></div><div class="measure"><div class="measure-v">100%</div><div class="measure-l"><span lang="vi">gói game tới nơi khi mất 10% (gửi kèm dự phòng)</span><span lang="en">game packets delivered at 10% loss (with redundancy)</span></div><span class="badge"><span lang="vi">mô phỏng</span><span lang="en">simulation</span></span></div><div class="measure"><div class="measure-v">+12 ms</div><div class="measure-l"><span lang="vi">ping khi link dùng 95% băng thông</span><span lang="en">ping at 95% link utilisation</span></div><span class="badge"><span lang="vi">mô phỏng</span><span lang="en">simulation</span></span></div></div>
+    <p class="small muted center"><span lang="vi">Đo trong lab (loopback, NAT lab, soak 180 s) và mô phỏng mạng có jitter/mất gói/xáo thứ tự. Số đo Internet thật sẽ công bố khi beta.</span><span lang="en">Measured in the lab (loopback, NAT lab, 180 s soak) and in network simulation with jitter, loss and reordering. Real-Internet numbers will be published during beta.</span></p>
+  </div>
+</section>
+
+<section id="connect-codes">
+  <div class="wrap">
+    <div class="codes card">
+      <div>
+        <div class="eyebrow"><span lang="vi">Mã kết nối 6 ký tự</span><span lang="en">6-character connect codes</span></div>
+        <h2><span lang="vi">Gửi một mã, không phải một địa chỉ IP</span><span lang="en">Share a code, not an IP address</span></h2>
+        <p class="text-2"><span lang="vi">Server công bố một <b>dịch vụ chia sẻ</b> và nhận mã như <code>K7Q2XD</code>. Gửi mã qua Zalo/Slack/email; người nhận chạy một lệnh là vào thẳng — web demo cho khách, SSH/RDP cho nhân viên, database cho team, hay server game. Danh sách dịch vụ công khai cho từng ứng dụng, không lộ ticket.</span><span lang="en">A server announces a <b>service / room</b> and gets a code like <code>K7Q2XD</code>. Send it over chat or email; the recipient runs one command and connects directly — a web demo for a client, SSH/RDP for staff, a database for the team, or a game server. Optional public directory per app, tickets never exposed.</span></p>
+        <div class="hero-cta"><a class="btn btn-primary" href="/connect"><span lang="vi">Nhập mã kết nối</span><span lang="en">Enter a connect code</span></a><a class="btn" href="/docs#connect-codes"><span lang="vi">Tài liệu</span><span lang="en">Docs</span></a></div>
+      </div>
+      <div class="code-steps">
+        <div class="code-demo" aria-hidden="true">K7Q2XD</div>
+        <pre><code># 1. server (web app demo on :443)
+peerova server --app prj_xxx --share &quot;Demo web&quot; --expose https:443
+# -&gt; connect code K7Q2XD
+
+# 2. client
+peerova client K7Q2XD --forward tcp:8443=443
+# open https://localhost:8443</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="use-cases">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Use case</span><span lang="en">Use cases</span></div>
+      <h2><span lang="vi">Một tunnel cho mọi workload</span><span lang="en">One tunnel, any workload</span></h2>
+      <p class="text-2"><span lang="vi">Game chỉ là một trong nhiều trường hợp. Bất kỳ dịch vụ TCP/UDP nào sau NAT đều dùng được.</span><span lang="en">Games are just one case. Any TCP/UDP service behind NAT works.</span></p>
+    </div>
+    <div class="grid grid-3 usecases"><article class="card usecase"><h3><span lang="vi">Game server</span><span lang="en">Game servers</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Server dedicated ở nhà/văn phòng sau NAT, người chơi không vào được; relay tính tiền theo CCU và thêm ping.</span><span lang="en">Dedicated servers behind NAT are unreachable; relays bill per CCU and add ping.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Người chơi nối thẳng tới server, UDP gốc, đường truyền thẳng. SDK cho Unity, Godot, Unreal hoặc CLI không sửa code.</span><span lang="en">Players connect straight to the server over native UDP. SDK for Unity, Godot, Unreal, or the CLI with zero code changes.</span></p>
+<pre><code>peerova server --expose udp:7777
+peerova client pvt_... --forward udp:7777</code></pre></article><article class="card usecase"><h3><span lang="vi">Web app / API: dev & staging</span><span lang="en">Web app / API: dev & staging</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Cần cho đồng nghiệp/khách xem localhost hoặc staging mà không đưa traffic qua dịch vụ tunnel kiểu relay.</span><span lang="en">You need to share localhost or staging without pushing traffic through a relay-style tunnel service.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">HTTPS đi đầu-cuối (không giải mã), không subdomain công khai, chỉ người có ticket/token mới vào được.</span><span lang="en">HTTPS stays end-to-end (never decrypted), no public subdomain, only ticket/token holders get in.</span></p>
+<pre><code>peerova server --expose https:443
+peerova client pvt_... --forward tcp:8443=443</code></pre></article><article class="card usecase"><h3><span lang="vi">Truy cập từ xa: SSH / RDP cho SME</span><span lang="en">Remote access: SSH / RDP for SMEs</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Muốn vào máy nội bộ, công cụ quản trị mà không mua thiết bị VPN hay mở port 22/3389 ra Internet.</span><span lang="en">You need internal machines and admin tools without a VPN appliance or exposing 22/3389.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Máy quét cổng không thấy gì. Cấp quyền riêng cho từng nhân viên, có thời hạn, thu hồi được; có nhật ký từng phiên.</span><span lang="en">Port scanners see nothing. Per-person, expiring access you can revoke; a log of every session.</span></p>
+<pre><code>peerova server --expose ssh:22 --expose rdp:3389
+peerova client pvt_... --forward tcp:2222=22</code></pre></article><article class="card usecase"><h3><span lang="vi">Database cho team làm việc từ xa</span><span lang="en">Databases for remote teams</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Team cần Postgres/MySQL/Redis/Mongo nội bộ; mở port DB ra Internet là rủi ro lớn.</span><span lang="en">The team needs internal Postgres/MySQL/Redis/Mongo; a public DB port is a big risk.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Cấp quyền riêng cho từng người, hết hạn sau ca làm; database không bao giờ có cổng công khai.</span><span lang="en">Each person gets their own access that expires after the shift; the database never has a public port.</span></p>
+<pre><code>peerova server --expose tcp:5432
+peerova client pvt_... --forward tcp:5432</code></pre></article><article class="card usecase"><h3><span lang="vi">IoT / thiết bị biên sau CGNAT</span><span lang="en">IoT / edge devices behind CGNAT</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Router 4G, camera, gateway nằm sau CGNAT của nhà mạng — không thể mở port.</span><span lang="en">4G routers, cameras and gateways sit behind carrier CGNAT — port forwarding is impossible.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Kết nối tự động, thiết bị chỉ cần truy cập Internet ra ngoài; không cần IP public, không cần VPS.</span><span lang="en">Connects automatically; devices only need outbound Internet access — no public IP, no VPS.</span></p>
+<pre><code>peerova server --expose tcp:554 --expose tcp:80   # RTSP + web UI
+peerova client pvt_... --forward tcp:8554=554</code></pre></article><article class="card usecase"><h3><span lang="vi">Livestream / VoIP</span><span lang="en">Livestream / VoIP</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Âm thanh/hình ảnh thời gian thực nhạy với độ trễ; đi vòng qua relay tăng ping và giới hạn băng thông.</span><span lang="en">Real-time audio/video is latency-sensitive; relay detours add ping and cap bandwidth.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Đường truyền thẳng, độ trễ thấp, ổn định khi mạng tải nặng.</span><span lang="en">Direct path, low latency, stable under heavy load.</span></p>
+<pre><code>peerova server --expose udp:5060 --expose udp:10000-10100</code></pre></article><article class="card usecase"><h3><span lang="vi">Ứng dụng on-prem cho chi nhánh</span><span lang="en">On-prem apps for branch offices</span></h3>
+<p class="uc-label"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></p><p><span lang="vi">Chi nhánh cần ERP/kế toán/file server ở trụ sở; dữ liệu không được đi qua máy chủ bên thứ ba.</span><span lang="en">Branches need HQ ERP/accounting/file servers; data must not transit third-party servers.</span></p>
+<p class="uc-label"><span lang="vi">Peerova giải quyết</span><span lang="en">How Peerova solves it</span></p><p><span lang="vi">Dữ liệu mã hoá đầu-cuối trên mọi đường (kể cả đường dự phòng tự động); chạy như service, cấu hình bằng file, audit log JSON cho SIEM.</span><span lang="en">Data is end-to-end encrypted on every path (including the automatic fallback route); runs as a service with a config file, JSON audit log for your SIEM.</span></p>
+<pre><code>peerova server --expose https:443 --expose tcp:1433</code></pre></article></div>
+  </div>
+</section>
+
+<section id="protocols">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Giao thức</span><span lang="en">Protocols</span></div>
+      <h2><span lang="vi">Ma trận giao thức</span><span lang="en">Protocol matrix</span></h2>
+      <p class="text-2"><span lang="vi">Peerova tunnel ở tầng TCP stream và UDP datagram, nên giao thức phía trên chạy nguyên vẹn.</span><span lang="en">Peerova tunnels TCP streams and UDP datagrams, so everything on top runs unchanged.</span></p>
+    </div>
+    <div class="table-wrap"><table class="proto">
+      <thead><tr><th><span lang="vi">Giao thức</span><span lang="en">Protocol</span></th><th>Transport</th><th><span lang="vi">Hỗ trợ</span><span lang="en">Supported</span></th><th><span lang="vi">Ghi chú</span><span lang="en">Notes</span></th></tr></thead>
+      <tbody><tr><td><b>TCP (any app)</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Mọi ứng dụng TCP: <code>--expose tcp:PORT</code></span><span lang="en">Any TCP app: <code>--expose tcp:PORT</code></span></td></tr><tr><td><b>UDP (any app)</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Game, thoại, video, IoT</span><span lang="en">Games, voice, video, IoT</span></td></tr><tr><td><b>HTTP/1.1 · HTTP/2</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Không cần reverse proxy, Host header giữ nguyên</span><span lang="en">No reverse proxy, Host header untouched</span></td></tr><tr><td><b>HTTPS / TLS</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Đầu-cuối: Peerova không giải mã, chứng chỉ của bạn giữ nguyên</span><span lang="en">End-to-end: never decrypted, your certificate stays</span></td></tr><tr><td><b>WebSocket / WSS</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Kết nối dài, upgrade bình thường</span><span lang="en">Long-lived, normal upgrade</span></td></tr><tr><td><b>gRPC</b></td><td class="mono small">TCP (HTTP/2)</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Streaming hai chiều</span><span lang="en">Bidirectional streaming</span></td></tr><tr><td><b>QUIC / HTTP/3</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Forward UDP 443</span><span lang="en">Forward UDP 443</span></td></tr><tr><td><b>SSH · SFTP</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi"><code>--expose tcp:22</code></span><span lang="en"><code>--expose tcp:22</code></span></td></tr><tr><td><b>RDP · VNC</b></td><td class="mono small">TCP (+UDP)</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Remote Desktop mượt, kể cả qua mạng di động</span><span lang="en">Smooth Remote Desktop, even over mobile networks</span></td></tr><tr><td><b>MySQL · Postgres · Redis · MongoDB</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Giữ TLS của DB nếu có; không cần mở port DB ra Internet</span><span lang="en">Keep DB TLS if used; never expose the DB port publicly</span></td></tr><tr><td><b>MQTT</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">1883 / 8883 (TLS)</span><span lang="en">1883 / 8883 (TLS)</span></td></tr><tr><td><b>DNS</b></td><td class="mono small">UDP + TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Expose cả udp:53 và tcp:53</span><span lang="en">Expose both udp:53 and tcp:53</span></td></tr><tr><td><b>VoIP · SIP · RTP</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Âm thanh/hình ảnh thời gian thực</span><span lang="en">Real-time voice and video</span></td></tr><tr><td><b>FTP</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Hỗ trợ chế độ passive</span><span lang="en">Passive mode supported</span></td></tr><tr><td><b>Mọi giao thức IP (ping, FTP active, giao thức tuỳ biến)</b></td><td class="mono small">IP</td><td><span class="badge ok">✓ Windows · Linux</span></td><td class="small"><span lang="vi">Chế độ mạng riêng ảo: các máy kết nối như cùng một mạng LAN</span><span lang="en">Private network mode: machines connect as if on the same LAN</span></td></tr><tr><td><b>Game UDP</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓ <span lang="vi">Có</span><span lang="en">Yes</span></span></td><td class="small"><span lang="vi">Gói game, voice chat; CCU giới hạn theo gói</span><span lang="en">Game packets, voice; CCU per plan</span></td></tr></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="beat-relay">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">So sánh</span><span lang="en">Compare</span></div>
+      <h2><span lang="vi">Kết nối thẳng — và tự dự phòng khi cần</span><span lang="en">Direct connections — with automatic fallback</span></h2>
+      <p class="text-2"><span lang="vi">So sánh với mở port, dịch vụ relay và tunnel cloud. Ô màu đỏ là điểm yếu; ô vàng là giới hạn thật của Peerova.</span><span lang="en">Compared with port forwarding, relay services and cloud tunnels. Red cells are weaknesses; yellow cells are Peerova's real limits.</span></p>
+    </div>
+    <div class="table-wrap"><table class="cmp cmp4">
+      <thead><tr><th></th><th><span lang="vi">Mở port</span><span lang="en">Port forwarding</span></th><th>Relay</th><th><span lang="vi">Tunnel cloud</span><span lang="en">Cloud tunnel</span></th><th>Peerova</th></tr></thead>
+      <tbody><tr><td><span lang="vi">Client phải mở port</span><span lang="en">Client must open ports</span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge ok"><span lang="vi">Không</span><span lang="en">No</span></span></td></tr><tr><td><span lang="vi">Server phải mở port</span><span lang="en">Server must open ports</span></td><td><span class="badge bad"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge ok"><span lang="vi">Không</span><span lang="en">No</span></span></td></tr><tr><td><span lang="vi">Bên trung gian đọc được dữ liệu</span><span lang="en">Intermediary can read data</span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Tuỳ dịch vụ</span><span lang="en">Depends</span></span></td><td><span class="badge"><span lang="vi">Tuỳ dịch vụ</span><span lang="en">Depends</span></span></td><td><span class="badge ok"><span lang="vi">Không (mã hoá đầu-cuối)</span><span lang="en">No (end-to-end encrypted)</span></span></td></tr><tr><td><span lang="vi">Độ trễ cộng thêm</span><span lang="en">Added latency</span></td><td>0</td><td>+10–80 ms</td><td>+10–80 ms</td><td><span class="badge ok"><span lang="vi">0 khi đi thẳng (đa số kết nối)</span><span lang="en">0 on the direct path (most connections)</span></span></td></tr><tr><td><span lang="vi">Server bị quét / tấn công</span><span lang="en">Server scanned / attacked</span></td><td><span class="badge bad"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Ít</span><span lang="en">Rarely</span></span></td><td><span class="badge ok"><span lang="vi">Không (dark)</span><span lang="en">No (dark)</span></span></td></tr><tr><td><span lang="vi">Mã hoá đầu-cuối</span><span lang="en">End-to-end encryption</span></td><td><span class="badge"><span lang="vi">Tuỳ ứng dụng</span><span lang="en">App-dependent</span></span></td><td><span class="badge"><span lang="vi">Tới relay</span><span lang="en">Up to the relay</span></span></td><td><span class="badge"><span lang="vi">Tới cloud</span><span lang="en">Up to the cloud</span></span></td><td><span class="badge ok"><span lang="vi">Có</span><span lang="en">Yes</span></span></td></tr><tr><td><span lang="vi">Ẩn IP với người lạ</span><span lang="en">IP hidden from strangers</span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge ok"><span lang="vi">Có (private ticket)</span><span lang="en">Yes (private ticket)</span></span></td></tr><tr><td><span lang="vi">Kết nối mọi loại NAT</span><span lang="en">Connects across every NAT</span></td><td>—</td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge ok"><span lang="vi">Có — đường dự phòng tự động khi cần</span><span lang="en">Yes — automatic fallback route when needed</span></span></td></tr><tr><td><span lang="vi">Chịu DDoS băng thông</span><span lang="en">Absorbs volumetric DDoS</span></td><td><span class="badge"><span lang="vi">Không</span><span lang="en">No</span></span></td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge"><span lang="vi">Có</span><span lang="en">Yes</span></span></td><td><span class="badge warn"><span lang="vi">Một phần (failover)</span><span lang="en">Partly (failover)</span></span></td></tr></tbody>
+    </table></div>
+
+    <p class="small muted center"><span lang="vi">Khi kết nối thẳng không được (NAT rất chặt ở cả hai phía, mạng công ty khắt khe), Peerova tự dùng đường dự phòng — vẫn mã hoá đầu-cuối, có thể thêm chút độ trễ.</span><span lang="en">When a direct connection is impossible (very strict NAT on both sides, strict corporate networks), Peerova automatically uses its fallback route — still end-to-end encrypted, possibly with a little extra latency.</span></p>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">Tích hợp</span><span lang="en">Integrate</span></div>
+      <h2><span lang="vi">Một dòng lệnh, hoặc vài dòng code</span><span lang="en">One command, or a few lines of code</span></h2>
+      <p class="text-2"><span lang="vi">CLI chạy ngay với ứng dụng có sẵn. SDK (bản preview) dùng chung một C ABI cho mọi ngôn ngữ và engine.</span><span lang="en">The CLI works with existing apps today. The SDK (preview) shares one C ABI across languages and engines.</span></p>
+    </div>
+    <div class="card code-card" data-tab-scope>
+      <div class="tabs" data-tabs><button class="tab" type="button" data-tab="cli" data-file="terminal">CLI</button><button class="tab" type="button" data-tab="unity" data-file="NetHost.cs">Unity C#</button><button class="tab" type="button" data-tab="csharp" data-file="Program.cs">C# / .NET</button><button class="tab" type="button" data-tab="godot" data-file="net.gd">Godot (GDScript)</button><button class="tab" type="button" data-tab="python" data-file="server.py">Python</button><button class="tab" type="button" data-tab="java" data-file="Echo.java">Java / Kotlin</button><button class="tab" type="button" data-tab="go" data-file="main.go">Go</button><button class="tab" type="button" data-tab="c" data-file="main.c">C / C++</button></div>
+      <div class="code-head"><span data-tab-label></span><button class="btn btn-sm btn-ghost" type="button" data-copy-from="[data-panel] pre">Copy</button></div>
+      <div class="panel" data-panel="cli"><pre><code># 1. Check the network (IPv6, UPnP/NAT-PMP, NAT type)
+peerova doctor
+
+# 2. Server identity key -&gt; server.key
+peerova keygen
+
+# 3. Server: share local services (no router setup, no open ports)
+peerova server --license PVA-XXXXX-XXXXX-XXXXX-XXXXX \
+  --expose tcp:443 --expose tcp:22 --expose tcp:5432 --expose udp:10000-10100
+# -&gt; prints TICKET pvt_...  (hand it to authorized clients)
+
+# 4. Client: map remote services to localhost
+peerova client pvt_... --forward tcp:8443=443 --forward tcp:2222=22 --forward tcp:5432
+curl -k https://127.0.0.1:8443      # HTTPS stays end-to-end (not decrypted)
+ssh -p 2222 user@127.0.0.1
+psql -h 127.0.0.1 -p 5432</code></pre></div><div class="panel" data-panel="unity"><pre><code>using UnityEngine;
+using Peerova.Unity;   // UPM package com.peerova.sdk (C# binding of the C ABI)
+
+public class NetHost : MonoBehaviour
+{
+    void Start()
+    {
+        var net = gameObject.AddComponent&lt;PeerovaBehaviour&gt;();
+        net.OnHostStarted.AddListener(ticket =&gt; Debug.Log(&quot;ticket: &quot; + ticket));
+        net.OnMessage.AddListener((peer, ch, data, reliable) =&gt;
+            Debug.Log(System.Text.Encoding.UTF8.GetString(data)));
+        net.Host();            // or net.Join(ticketOrConnectCode)
+    }
+}
+// Note: write Peerova.Event / Peerova.EventType in full — UnityEngine has types with the same names.</code></pre></div><div class="panel" data-panel="csharp"><pre><code>using Peerova;   // Peerova.cs from the SDK (.NET Standard 2.1 / .NET 6+)
+
+using var srv = Server.Start(new ServerConfig { Port = 47000, License = &quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX&quot; });
+Console.WriteLine(&quot;ticket: &quot; + srv.Ticket);
+
+while (true)
+{
+    if (srv.Poll(out Event ev, 100))
+    {
+        if (ev.Type == EventType.Connected) Console.WriteLine($&quot;peer {ev.Peer} connected&quot;);
+        if (ev.Type == EventType.Message)   srv.Send(ev.Peer, ev.Data, channel: ev.Channel, reliable: true); // echo
+    }
+}</code></pre></div><div class="panel" data-panel="godot"><pre><code># addons/peerova (Godot 4.2+ .NET project) — add a PeerovaNode to the scene
+@onready var net = $PeerovaNode
+
+func _ready():
+    net.connect(&quot;Connected&quot;, func(peer): net.SendText(peer, &quot;hi&quot;, 0, true))
+    net.connect(&quot;Message&quot;, func(peer, ch, data, reliable): print(data.get_string_from_utf8()))
+    net.Join(ticket_or_connect_code)   # or net.Host()</code></pre></div><div class="panel" data-panel="python"><pre><code>import os, peerova   # ctypes binding; library via PEEROVA_LIB if needed
+
+srv = peerova.Server(port=47000, license=os.environ.get(&quot;PEEROVA_LICENSE&quot;, &quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX&quot;),
+                     app=&quot;prj_xxx&quot;, share={&quot;name&quot;: &quot;Demo API&quot;, &quot;public&quot;: True, &quot;max&quot;: 50})
+print(&quot;ticket:&quot;, srv.ticket, &quot;connect code:&quot;, srv.room_code)
+
+for ev in srv.events(timeout=1.0):
+    if ev.type == peerova.CONNECTED:
+        print(&quot;peer&quot;, ev.peer, &quot;connected&quot;)
+    elif ev.type == peerova.MESSAGE:
+        srv.send(ev.peer, ev.data, channel=ev.channel, reliable=True)   # echo</code></pre></div><div class="panel" data-panel="java"><pre><code>// Java (JNI): peerova.jar + libpeerova_jni + libpeerova from the SDK
+try (Peerova.Server srv = Peerova.Server.start(&quot;{\&quot;port\&quot;:47000}&quot;);
+     Peerova.Client cli = Peerova.Client.connect(srv.ticket())) {
+    Peerova.Event ev = cli.poll(10000);          // CONNECTED
+    cli.send(ev.peer, &quot;hello&quot;, 0, true);
+    Peerova.Event m = srv.poll(5000);            // CONNECTED, then MESSAGE
+}</code></pre></div><div class="panel" data-panel="go"><pre><code>// Go package peerova-go from the SDK (cgo, links libpeerova)
+srv, _ := peerova.StartServer(`{&quot;port&quot;:47000}`)
+defer srv.Close()
+cli, _ := peerova.Connect(srv.Ticket(), &quot;&quot;)
+ev, _ := cli.PollWait(10 * time.Second)        // Connected
+cli.Send(ev.Peer, []byte(&quot;hello&quot;), 0, true)</code></pre></div><div class="panel" data-panel="c"><pre><code>#include &quot;peerova.h&quot;   /* libpeerova.so · peerova.dll · libpeerova.dylib */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    peerova_node* n = peerova_server_start(&quot;{\&quot;port\&quot;:47000,\&quot;license\&quot;:\&quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX\&quot;}&quot;);
+    if (!n) { fprintf(stderr, &quot;%s\n&quot;, peerova_last_error()); return 1; }
+    char ticket[1024];
+    peerova_ticket(n, ticket, sizeof ticket);
+    printf(&quot;peerova %s ticket: %s\n&quot;, peerova_version(), ticket);
+
+    peerova_event ev;
+    for (;;) {
+        if (peerova_poll_wait(n, &amp;ev, 100) == 1 &amp;&amp; ev.type == PEEROVA_EVENT_MESSAGE)
+            peerova_send(n, ev.peer, ev.channel, ev.data, ev.len, 1 /* reliable */);
+    }
+    peerova_free(n);
+}</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="enterprise">
+  <div class="wrap">
+    <div class="enterprise card">
+      <div>
+        <div class="eyebrow">Enterprise</div>
+        <h2><span lang="vi">Bảo mật cấp doanh nghiệp, không cần thiết bị VPN</span><span lang="en">Enterprise-grade security without a VPN appliance</span></h2>
+        <p class="text-2"><span lang="vi">Nối chi nhánh, nhân viên từ xa, đối tác tới dịch vụ nội bộ — với token theo port, audit log và dữ liệu không rời hạ tầng của bạn.</span><span lang="en">Connect branches, remote staff and partners to internal services — with per-port tokens, audit logs, and data that never leaves your infrastructure.</span></p>
+        <div class="hero-cta"><a class="btn btn-primary" href="/pricing#enterprise"><span lang="vi">Liên hệ Enterprise</span><span lang="en">Talk to us</span></a><a class="btn" href="/docs#enterprise-security"><span lang="vi">Tài liệu bảo mật</span><span lang="en">Security docs</span></a></div>
+      </div>
+      <ul class="ent-list"><li><b><span lang="vi">Mã hoá đầu-cuối</span><span lang="en">End-to-end encryption</span></b><span><span lang="vi">Mã hoá hiện đại đầu-cuối; không ai giả mạo được server của bạn.</span><span lang="en">Modern end-to-end encryption; nobody can impersonate your server.</span></span></li><li><b><span lang="vi">Dark server</span><span lang="en">Dark server</span></b><span><span lang="vi">Không cổng nào trả lời máy quét; gói chưa xác thực bị bỏ im lặng.</span><span lang="en">No port answers scanners; unauthenticated packets are silently dropped.</span></span></li><li><b><span lang="vi">Token truy cập ký, ngắn hạn, theo port</span><span lang="en">Signed, short-lived, per-port access tokens</span></b><span><span lang="vi">Cấp quyền theo người và theo dịch vụ, có thời hạn; tích hợp SSO/IdP của bạn.</span><span lang="en">Per-person, per-service access with expiry; integrates with your SSO/IdP.</span></span></li><li><b><span lang="vi">Allow-list & thu hồi khoá client</span><span lang="en">Client key allow-list & revocation</span></b><span><span lang="vi">Chỉ khoá client được duyệt mới vào; thu hồi tức thì.</span><span lang="en">Only approved client keys get in; revoke instantly.</span></span></li><li><b><span lang="vi">Audit log JSON</span><span lang="en">JSON audit log</span></b><span><span lang="vi">Mỗi kết nối: ai, khi nào, dịch vụ nào, bao nhiêu byte — đẩy thẳng vào SIEM.</span><span lang="en">Every connection: who, when, which service, bytes — straight into your SIEM.</span></span></li><li><b><span lang="vi">Chạy như service</span><span lang="en">Runs as a service</span></b><span><span lang="vi">systemd / Windows service, cấu hình bằng <code>peerova.json</code>.</span><span lang="en">systemd / Windows service with a <code>peerova.json</code> config file.</span></span></li><li><b><span lang="vi">Tự host máy chủ license</span><span lang="en">Self-hosted license authority</span></b><span><span lang="vi">Gói Enterprise: chạy authority trên hạ tầng của bạn (Node/VPS).</span><span lang="en">Enterprise plan: run the authority on your own infrastructure (Node/VPS).</span></span></li><li><b><span lang="vi">Mã hoá đầu-cuối trên mọi đường</span><span lang="en">End-to-end encrypted on every path</span></b><span><span lang="vi">Kể cả đường dự phòng tự động: chỉ chuyển gói đã mã hoá, không đọc được nội dung.</span><span lang="en">Including the automatic fallback route: it only forwards encrypted packets it cannot read.</span></span></li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span lang="vi">So sánh</span><span lang="en">Compare</span></div>
+      <h2><span lang="vi">Mở port vs relay vs Peerova</span><span lang="en">Port forwarding vs relay vs Peerova</span></h2>
+      <p class="text-2"><span lang="vi">Bảng so sánh trung thực — relay và mở port đều có chỗ mạnh.</span><span lang="en">An honest comparison — relays and port forwarding have their strengths.</span></p>
+    </div>
+    <div class="table-wrap"><table class="cmp cmp3">
+      <thead><tr><th></th><th><span lang="vi">Mở port truyền thống</span><span lang="en">Port forwarding</span></th><th><span lang="vi">Dịch vụ dùng relay</span><span lang="en">Relay-based service</span></th><th>Peerova</th></tr></thead>
+      <tbody><tr><td><span lang="vi">Cần cấu hình router</span><span lang="en">Router configuration</span></td><td><span lang="vi">Có, phải forward tay</span><span lang="en">Yes, manual forwarding</span></td><td><span lang="vi">Không</span><span lang="en">No</span></td><td><span lang="vi">Không: hoàn toàn tự động</span><span lang="en">No: fully automatic</span></td></tr><tr><td><span lang="vi">Port lộ ra Internet</span><span lang="en">Port exposed to the Internet</span></td><td><span lang="vi">Mở công khai, ai cũng quét thấy</span><span lang="en">Public; any scanner sees it</span></td><td><span lang="vi">Không (server nằm sau relay)</span><span lang="en">No (server sits behind the relay)</span></td><td><span lang="vi">Dark: không trả lời gói thiếu ticket, quét port không thấy gì</span><span lang="en">Dark: no reply without a ticket; scans see nothing</span></td></tr><tr><td><span lang="vi">Chạy sau CGNAT (4G, nhiều gói cáp quang)</span><span lang="en">Works behind CGNAT (4G, many fibre plans)</span></td><td><span lang="vi">Không</span><span lang="en">No</span></td><td><span lang="vi">Có</span><span lang="en">Yes</span></td><td><span lang="vi">Có: đi thẳng khi được, nếu không thì đường dự phòng tự động</span><span lang="en">Yes: direct when possible, otherwise the automatic fallback route</span></td></tr><tr><td><span lang="vi">Độ trễ</span><span lang="en">Latency</span></td><td><span lang="vi">Thấp nhất (đường thẳng)</span><span lang="en">Lowest (direct path)</span></td><td><span lang="vi">+10–80 ms (đi vòng qua relay)</span><span lang="en">+10–80 ms (detour via relay)</span></td><td><span lang="vi">Thấp nhất khi đi thẳng</span><span lang="en">Lowest on the direct path</span></td></tr><tr><td><span lang="vi">Chi phí vận hành</span><span lang="en">Running cost</span></td><td><span lang="vi">0</span><span lang="en">0</span></td><td><span lang="vi">Theo CCU / băng thông</span><span lang="en">Per CCU / bandwidth</span></td><td><span lang="vi">≈ 0 băng thông khi đi thẳng; chỉ thuê license</span><span lang="en">≈ 0 bandwidth on the direct path; license only</span></td></tr><tr><td><span lang="vi">Mã hoá</span><span lang="en">Encryption</span></td><td><span lang="vi">Tuỳ game (thường không)</span><span lang="en">Up to the game (often none)</span></td><td><span lang="vi">Thường chỉ tới relay</span><span lang="en">Often only up to the relay</span></td><td><span lang="vi">Mã hoá đầu-cuối hiện đại</span><span lang="en">Modern end-to-end encryption</span></td></tr><tr><td><span lang="vi">Ẩn IP server</span><span lang="en">Server IP hidden</span></td><td><span lang="vi">Lộ hoàn toàn</span><span lang="en">Fully exposed</span></td><td><span lang="vi">Ẩn sau relay</span><span lang="en">Hidden behind the relay</span></td><td><span lang="vi">Một phần: ticket riêng không chứa IP; IP chỉ lộ cho client đã có ticket và đã xác thực</span><span lang="en">Partly: private ticket has no IP; only authenticated ticket holders learn it</span></td></tr><tr><td><span lang="vi">Chống DDoS dung lượng lớn</span><span lang="en">Volumetric DDoS</span></td><td><span lang="vi">Không</span><span lang="en">No</span></td><td><span lang="vi">Relay hấp thụ</span><span lang="en">Absorbed by the relay</span></td><td><span lang="vi">Người lạ không thấy server; client đã được phép kết nối thẳng thì biết IP</span><span lang="en">Strangers cannot see the server; authorized direct clients learn its IP</span></td></tr><tr><td><span lang="vi">Giao thức</span><span lang="en">Protocols</span></td><td><span lang="vi">Mọi</span><span lang="en">Any</span></td><td><span lang="vi">Thường chỉ SDK riêng</span><span lang="en">Often the vendor SDK only</span></td><td><span lang="vi">Mọi: TCP (HTTP/HTTPS/WS/SSH…) + UDP (game, QUIC, voice) + SDK</span><span lang="en">Any: TCP (HTTP/HTTPS/WS/SSH…) + UDP (game, QUIC, voice) + SDK</span></td></tr></tbody>
+    </table></div>
+    <p class="center small"><a href="/docs#comparison"><span lang="vi">Bảng đầy đủ + hạn chế thật của P2P →</span><span lang="en">Full table + the real limits of P2P →</span></a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head"><div class="eyebrow">FAQ</div><h2><span lang="vi">Câu hỏi thường gặp</span><span lang="en">Frequently asked questions</span></h2></div>
+    <div class="faq-list"><details class=""><summary><span lang="vi">Có phải cấu hình gì để kết nối qua mạng khó không?</span><span lang="en">Do I need to configure anything for difficult networks?</span></summary><div><div lang="vi">Không. Kết nối hoàn toàn tự động: thử đường thẳng trước, nếu bị chặn thì dùng đường dự phòng tự động (vẫn mã hoá đầu-cuối) và tự quay lại đường thẳng khi có thể. Không cần mở port, không cần chỉnh router.</div><div lang="en">No. Connecting is fully automatic: the direct path first, an automatic encrypted fallback route if it is blocked, and back to direct automatically when possible. No open ports, no router changes.</div></div></details><details class=""><summary><span lang="vi">Peerova có cần VPS hay máy chủ trung gian không?</span><span lang="en">Do I need a VPS or an intermediary server?</span></summary><div><div lang="vi">Không. Máy chạy dịch vụ (máy nhà, máy văn phòng, server thuê, thiết bị IoT) chạy <code>peerova server --expose …</code>. Website Peerova chỉ giúp hai máy tìm thấy nhau lúc bắt đầu; dữ liệu mã hoá đầu-cuối đi thẳng giữa hai máy (hoặc qua đường dự phòng tự động khi mạng chặn kết nối thẳng).</div><div lang="en">No. The machine running your service (home box, office server, rented server, IoT device) runs <code>peerova server --expose …</code>. The Peerova website only helps the two machines find each other when a connection starts; end-to-end encrypted data flows directly between them (or over the automatic fallback route when a network blocks direct connections).</div></div></details><details class=""><summary><span lang="vi">Có chống DDoS không? Người chơi có biết IP máy chủ không?</span><span lang="en">Is there DDoS protection? Do players learn the server IP?</span></summary><div><div lang="vi"><p>Bật <b>Ẩn IP máy chủ</b> (<code>--hide-ip</code>, có ở gói Pro, Studio, Enterprise và bản dùng thử): người chơi không bao giờ biết IP thật của máy chủ, mọi lưu lượng đi qua đường mã hoá tự động — độ trễ cao hơn một chút. Kẻ phá không có địa chỉ để tấn công.</p><p>Khi không bật, Peerova kết nối thẳng để có độ trễ thấp nhất; khi đó người chơi đã được phép kết nối sẽ thấy IP máy chủ, nhưng người lạ thì không: máy chủ không mở cổng nào và bỏ qua mọi kết nối không hợp lệ.</p></div><div lang="en"><p>Turn on <b>Hide server IP</b> (<code>--hide-ip</code>, included in Pro, Studio, Enterprise and the free trial): players never learn the server's real IP and all traffic goes through the automatic encrypted route, with slightly higher latency. Attackers have no address to hit.</p><p>Without it, Peerova connects directly for the lowest latency; authorized players then see the server IP, but strangers do not: the server opens no ports and ignores every unauthorized connection.</p></div></div></details><details class=""><summary><span lang="vi">Làm sao cấm người chơi phá game?</span><span lang="en">How do I ban a player who ruins the game?</span></summary><div><div lang="vi"><p>Mỗi người chơi có một địa chỉ riêng, cố định — kể cả khi họ đổi mạng — nên lệnh cấm IP trong game hoạt động đúng cho từng người. Bạn cũng có thể cấm ngay ở Peerova: thêm địa chỉ của người đó vào file cấm (<code>--banned banned.txt</code>); có hiệu lực trong vài giây và người đó không kết nối lại được.</p></div><div lang="en"><p>Every player has their own stable address — even when they switch networks — so in-game IP bans work per player. You can also ban at the Peerova level: add the player's address to the ban file (<code>--banned banned.txt</code>); it takes effect within seconds and the player cannot reconnect.</p></div></div></details><details class="honest"><summary><span lang="vi">Mạng chặn kết nối thẳng thì sao?</span><span lang="en">What if a network blocks direct connections?</span></summary><div><div lang="vi"><p>Peerova luôn thử kết nối thẳng trước (IPv6, UPnP, xuyên NAT, TCP trực tiếp). Khi mạng chặn hết các đường đó — ví dụ mạng công ty khắt khe, hoặc NAT nhiều lớp (CGNAT) ở <b>cả hai</b> phía — Peerova tự chuyển sang <b>đường dự phòng tự động</b>. Dữ liệu vẫn mã hoá đầu-cuối: đường dự phòng chỉ chuyển gói đã mã hoá, không đọc được nội dung. Bạn không cần cấu hình router hay mở port.</p><p>Đường thẳng luôn được ưu tiên vì nhanh nhất: ngay khi đi thẳng được, Peerova tự quay lại đường thẳng. Đường dự phòng có thể thêm chút độ trễ.</p></div><div lang="en"><p>Peerova always tries a direct connection first (IPv6, UPnP, NAT traversal, direct TCP). When a network blocks all of them — e.g. strict corporate networks, or multi-layer NAT (CGNAT) on <b>both</b> sides — Peerova switches to the <b>automatic encrypted fallback route</b>. Data stays end-to-end encrypted: the fallback route only forwards encrypted packets and cannot read them. No router setup or open ports needed.</p><p>The direct path is always preferred because it is the fastest: as soon as it becomes possible, Peerova switches back automatically. The fallback route may add some latency.</p></div></div></details><details class=""><summary><span lang="vi">Peerova hỗ trợ những ứng dụng nào?</span><span lang="en">Which applications does Peerova support?</span></summary><div><div lang="vi">Mọi ứng dụng chạy trên TCP hoặc UDP: web và API (kể cả HTTPS, WebSocket), SSH, Remote Desktop, database, MQTT, VoIP, game… Có nhu cầu đặc biệt? Đội hỗ trợ và gói Enterprise sẽ giúp bạn thiết lập.</div><div lang="en">Any application over TCP or UDP: web and APIs (including HTTPS and WebSocket), SSH, Remote Desktop, databases, MQTT, VoIP, games… Special requirements? Our support team and the Enterprise plan will help you set it up.</div></div></details><details class=""><summary><span lang="vi">License hoạt động thế nào? Mất mạng thì sao?</span><span lang="en">How do licenses work offline?</span></summary><div><div lang="vi">License được kiểm tra định kỳ và tự gia hạn. Nếu tạm thời không kết nối được tới máy chủ license, server vẫn chạy bình thường tới 7 ngày. Không có key: chế độ dev miễn phí <span data-plan="dev.srv">1</span> server, 3<span data-plan="dev.ccu">3</span> kết nối đồng thời.</div><div lang="en">Licenses are checked periodically and renewed automatically. If the license server is temporarily unreachable, your server keeps running for up to 7 days. No key: free dev mode, <span data-plan="dev.srv">1</span> server, <span data-plan="dev.ccu">3</span> concurrent connections.</div></div></details><details class=""><summary><span lang="vi">Thanh toán bằng gì?</span><span lang="en">How can I pay?</span></summary><div><div lang="vi">Trong nước: chuyển khoản VietQR (tự kích hoạt khi tiền về). Quốc tế: thẻ qua Lemon Squeezy (USD). Doanh nghiệp: hợp đồng, hoá đơn, có thể tự host máy chủ license.</div><div lang="en">Vietnam: VietQR bank transfer (auto-activated when the money lands). International: card via Lemon Squeezy (USD). Enterprise: contract, invoicing, optional self-hosted license authority.</div></div></details><details class=""><summary><span lang="vi">Các bạn có thấy dữ liệu của tôi không?</span><span lang="en">Can you see my data?</span></summary><div><div lang="vi">Không. Dữ liệu được mã hoá đầu-cuối: thường đi thẳng giữa hai máy; khi phải dùng đường dự phòng tự động, đường này chỉ chuyển gói đã mã hoá và không đọc được nội dung. Chúng tôi chỉ nhận số liệu tổng hợp (số kết nối theo phương thức, CCU) để hiển thị thống kê.</div><div lang="en">No. Traffic is end-to-end encrypted: it normally goes directly between the two machines; when the automatic fallback route is needed, it only forwards encrypted packets it cannot read. We only receive aggregate counters (connections per method, CCU) for statistics.</div></div></details></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <h2><span lang="vi">Chạy server, đưa ticket, kết nối.</span><span lang="en">Run the server, share a ticket, connect.</span></h2>
+      <p class="text-2"><span lang="vi"><span data-plan="trial.days">14</span> ngày dùng thử, license tự tạo khi đăng ký.</span><span lang="en"><span data-plan="trial.days">14</span>-day trial, license key created automatically on signup.</span></p>
+      <div class="hero-cta"><a class="btn btn-primary btn-lg" href="/signup"><span lang="vi">Tạo tài khoản</span><span lang="en">Create account</span></a><a class="btn btn-lg" href="/pricing"><span lang="vi">Xem bảng giá</span><span lang="en">See pricing</span></a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

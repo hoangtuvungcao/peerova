@@ -1,0 +1,20 @@
+# Cron Worker for reminder emails. Secrets: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM
+#   npx wrangler secret put SMTP_PASS   (etc.)   — run inside web/worker/
+name = "peerova-cron"
+main = "cron.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["17 * * * *"]   # hourly
+
+[[d1_databases]]
+binding = "DB"
+database_name = "peerova"
+database_id = "d15e262a-cadf-449f-a069-20225374e110"
+
+[vars]
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = "465"
+SMTP_USER = "trong20843@gmail.com"
+MAIL_FROM = "Peerova <trong20843@gmail.com>"
+SITE_URL = "https://peerova.pages.dev"   # used for links inside emails

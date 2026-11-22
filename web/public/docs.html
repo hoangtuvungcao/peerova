@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Docs — Peerova">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài liệu — Peerova</title>
+<meta name="description" content="Peerova documentation: quickstart by use case, CLI reference, protocols, enterprise security, SDK, troubleshooting.">
+
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Docs — Peerova">
+<meta property="og:description" content="Peerova documentation: quickstart by use case, CLI reference, protocols, enterprise security, SDK, troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/docs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout">
+<nav class="docs-nav" aria-label="Docs"><h4><span lang="vi">Bắt đầu</span><span lang="en">Start</span></h4><a href="#quickstart"><span lang="vi">Bắt đầu nhanh</span><span lang="en">Quickstart</span></a><a href="#qs-web"><span lang="vi">· Web app / API</span><span lang="en">· Web app / API</span></a><a href="#qs-remote"><span lang="vi">· SSH / RDP</span><span lang="en">· SSH / RDP</span></a><a href="#qs-db"><span lang="vi">· Database</span><span lang="en">· Database</span></a><a href="#qs-iot"><span lang="vi">· IoT / CGNAT</span><span lang="en">· IoT / CGNAT</span></a><a href="#qs-game"><span lang="vi">· Game server</span><span lang="en">· Game server</span></a><a href="#install"><span lang="vi">Cài đặt & tải về</span><span lang="en">Install</span></a><a href="#how-it-works"><span lang="vi">Kết nối & bảo mật</span><span lang="en">Connectivity & security</span></a><a href="#dashboard"><span lang="vi">Dashboard</span><span lang="en">Dashboard</span></a><a href="#account-security"><span lang="vi">Bảo mật tài khoản & 2FA</span><span lang="en">Account security & 2FA</span></a><h4><span lang="vi">CLI</span><span lang="en">CLI</span></h4><a href="#cli"><span lang="vi">Tham chiếu CLI</span><span lang="en">CLI reference</span></a><a href="#config"><span lang="vi">File cấu hình</span><span lang="en">Config file</span></a><a href="#protocols"><span lang="vi">Giao thức hỗ trợ</span><span lang="en">Supported protocols</span></a><h4><span lang="vi">Mã kết nối & license</span><span lang="en">Connect codes & license</span></h4><a href="#game-servers"><span lang="vi">Máy chủ game</span><span lang="en">Game servers</span></a><a href="#connect-codes"><span lang="vi">Mã kết nối & dịch vụ</span><span lang="en">Connect codes & services</span></a><a href="#license-setup"><span lang="vi">License</span><span lang="en">License</span></a><h4><span lang="vi">Enterprise</span><span lang="en">Enterprise</span></h4><a href="#enterprise-security"><span lang="vi">Enterprise</span><span lang="en">Enterprise</span></a><a href="#access-tokens"><span lang="vi">· Token truy cập / SSO</span><span lang="en">· Access tokens / SSO</span></a><a href="#audit-log"><span lang="vi">· Audit log</span><span lang="en">· Audit log</span></a><a href="#service"><span lang="vi">· Chạy như service</span><span lang="en">· Run as a service</span></a><a href="#metrics"><span lang="vi">· Metrics</span><span lang="en">· Metrics</span></a><h4><span lang="vi">SDK (preview)</span><span lang="en">SDK (preview)</span></h4><a href="#sdk-abi"><span lang="vi">C ABI</span><span lang="en">C ABI</span></a><a href="#bindings"><span lang="vi">Nền tảng hỗ trợ</span><span lang="en">Supported platforms</span></a><a href="#sdk-csharp"><span lang="vi">C# / .NET</span><span lang="en">C# / .NET</span></a><a href="#sdk-unity"><span lang="vi">Unity</span><span lang="en">Unity</span></a><a href="#sdk-godot"><span lang="vi">Godot</span><span lang="en">Godot</span></a><a href="#sdk-unreal"><span lang="vi">Unreal / C++</span><span lang="en">Unreal / C++</span></a><a href="#sdk-python"><span lang="vi">Python</span><span lang="en">Python</span></a><a href="#sdk-java"><span lang="vi">Java / Kotlin</span><span lang="en">Java / Kotlin</span></a><a href="#sdk-other"><span lang="vi">Go, Node & khác</span><span lang="en">Go, Node & others</span></a><h4><span lang="vi">Trợ giúp</span><span lang="en">Help</span></h4><a href="#troubleshooting"><span lang="vi">Xử lý sự cố</span><span lang="en">Troubleshooting</span></a><a href="#faq"><span lang="vi">Câu hỏi thường gặp</span><span lang="en">FAQ</span></a></nav>
+<article class="doc">
+<h1><span lang="vi">Tài liệu Peerova</span><span lang="en">Peerova documentation</span></h1>
+<p class="text-2"><span lang="vi">Peerova là tunnel P2P trực tiếp + SDK cho mọi giao thức TCP/UDP. Client nối thẳng tới dịch vụ của bạn sau NAT qua đường truyền thẳng giữa hai máy, không mở port công khai, mã hoá đầu-cuối.</span><span lang="en">Peerova is a direct P2P tunnel + SDK for any TCP/UDP protocol. Clients reach your service behind NAT over a direct path between the two machines, with no public open ports, end-to-end encrypted.</span></p>
+
+<section id="quickstart">
+<h2><span lang="vi">Bắt đầu nhanh (5 phút)</span><span lang="en">Quickstart (5 minutes)</span></h2>
+<ol>
+<li><span lang="vi">Tải <code>peerova</code> cho máy chạy dịch vụ và máy client (<a href="/download">Tải về</a>).</span><span lang="en">Download <code>peerova</code> on the machine running your service and on the client (<a href="/download">Download</a>).</span></li>
+<li><span lang="vi">Chẩn đoán mạng cả hai máy:</span><span lang="en">Diagnose the network on both machines:</span> <pre><code>peerova doctor</code></pre></li>
+<li><span lang="vi">Tạo khoá định danh server (một lần, giữ bí mật):</span><span lang="en">Create the server identity key (once, keep it secret):</span> <pre><code>peerova keygen            # writes server.key</code></pre></li>
+<li><span lang="vi">Chạy server với license và các dịch vụ muốn expose:</span><span lang="en">Run the server with your license and the services to expose:</span> <pre><code>peerova server --license PVA-XXXXX-XXXXX-XXXXX-XXXXX --expose https:443
+# TICKET pvt_....   &lt;- give it to authorized clients</code></pre></li>
+<li><span lang="vi">Phía client:</span><span lang="en">On the client:</span> <pre><code>peerova client pvt_.... --forward tcp:8443=443
+# now open https://127.0.0.1:8443</code></pre></li>
+</ol>
+<div class="callout"><span lang="vi">Không có license? Bỏ <code>--license</code> để chạy dev mode miễn phí: <span data-plan="dev.srv">1</span> server, 3<span data-plan="dev.ccu">3</span> kết nối đồng thời.</span><span lang="en">No license? Omit <code>--license</code> for free dev mode: <span data-plan="dev.srv">1</span> server, <span data-plan="dev.ccu">3</span> concurrent connections.</span></div>
+
+<h3 id="qs-web"><span lang="vi">Web app / API (dev & staging)</span><span lang="en">Web app / API (dev & staging)</span></h3>
+<p><span lang="vi">Chia sẻ localhost/staging trực tiếp: HTTPS đi đầu-cuối, không subdomain công khai.</span><span lang="en">Share localhost/staging directly: HTTPS stays end-to-end, no public subdomain.</span></p>
+<pre><code>peerova server --expose tcp:3000 --expose tcp:443
+peerova client pvt_... --forward tcp:3000 --forward tcp:8443=443
+curl http://127.0.0.1:3000/api/health</code></pre>
+
+<h3 id="qs-remote"><span lang="vi">SSH / RDP cho văn phòng (không cần thiết bị VPN)</span><span lang="en">SSH / RDP for offices (no VPN appliance)</span></h3>
+<pre><code># backend/admin machine: access signing key (keeps access.key, prints &lt;ACCESS_KEY&gt;)
+peerova keygen --access --key access.key
+# office server: only accept tokens signed by that key
+peerova server --license $PEEROVA_LICENSE --access-key &lt;ACCESS_KEY&gt; \
+  --expose tcp:22 --expose tcp:3389 --expose udp:3389 --audit-log /var/log/peerova/audit.jsonl
+# issue an 8-hour SSH-only token for alice
+peerova token issue --access-key access.key --ports tcp:22 --ttl 8h --sub alice
+# alice
+peerova client pvt_... --access-token &lt;TOKEN&gt; --forward tcp:2222=22
+ssh -p 2222 alice@127.0.0.1</code></pre>
+
+<h3 id="qs-db"><span lang="vi">Database cho team từ xa</span><span lang="en">Databases for remote teams</span></h3>
+<pre><code>peerova server --license $PEEROVA_LICENSE --access-key &lt;ACCESS_KEY&gt; --expose tcp:5432 --expose tcp:6379
+peerova client pvt_... --access-token &lt;TOKEN&gt; --forward tcp:5432 --forward tcp:6379
+psql -h 127.0.0.1 -U app mydb</code></pre>
+
+<h3 id="qs-iot"><span lang="vi">IoT / thiết bị sau CGNAT (router 4G, camera)</span><span lang="en">IoT / devices behind CGNAT (4G routers, cameras)</span></h3>
+<pre><code># on the device (ARM build): RTSP + web UI
+peerova server --license $PEEROVA_LICENSE --expose tcp:554 --expose tcp:80
+# operator
+peerova client pvt_... --forward tcp:8554=554 --forward tcp:8080=80
+ffplay rtsp://127.0.0.1:8554/stream</code></pre>
+<p class="small text-2"><span lang="vi">Sau CGNAT: Peerova ưu tiên IPv6 (đa số mạng 4G VN có), sau đó website điểm hẹn + đục NAT.</span><span lang="en">Behind CGNAT Peerova prefers IPv6 (most VN mobile networks have it), then the website rendezvous + NAT punching.</span></p>
+
+<h3 id="qs-game">Game server</h3>
+<pre><code>peerova server --license $PEEROVA_LICENSE --expose udp:7777 --expose tcp:25565
+peerova client pvt_... --forward udp:7777 --forward tcp:25565</code></pre>
+<p class="small text-2"><span lang="vi">Hoặc nhúng SDK để không cần chạy CLI riêng — xem <a href="#sdk-abi">SDK</a>.</span><span lang="en">Or embed the SDK instead of running the CLI — see <a href="#sdk-abi">SDK</a>.</span></p>
+</section>
+
+<section id="install">
+<h2><span lang="vi">Cài đặt & tải về</span><span lang="en">Install & download</span></h2>
+<p><span lang="vi">Peerova là một file thực thi duy nhất cho Windows, Linux và macOS — không cần cài đặt hay dependency. Tải tại <a href="/download">trang Tải về</a>, đặt vào PATH rồi chạy <code>peerova doctor</code> để kiểm tra mạng.</span><span lang="en">Peerova is a single executable for Windows, Linux and macOS — no installer, no dependencies. Get it from the <a href="/download">Download page</a>, put it on your PATH and run <code>peerova doctor</code> to check your network.</span></p>
+</section>
+
+<section id="how-it-works">
+<h2><span lang="vi">Cách Peerova kết nối & bảo mật</span><span lang="en">How Peerova connects & stays secure</span></h2>
+<ul>
+<li><span lang="vi"><b>Không cần VPS.</b> Website Peerova chỉ giúp hai máy tìm thấy nhau lúc bắt đầu; sau đó dữ liệu đi thẳng giữa hai máy.</span><span lang="en"><b>No VPS needed.</b> The Peerova website only helps the two machines find each other when a connection starts; afterwards data flows directly between them.</span></li>
+<li><span lang="vi"><b>Mã hoá đầu-cuối</b> cho mọi kết nối. HTTPS/TLS của bạn vẫn giữ nguyên, không bị giải mã.</span><span lang="en"><b>End-to-end encryption</b> for every connection. Your own HTTPS/TLS stays intact and is never decrypted.</span></li>
+<li><span lang="vi"><b>Server không lộ cổng:</b> không cần mở port trên router; máy quét cổng không thấy dịch vụ nào. Chỉ người có ticket hoặc mã kết nối (và token, nếu bạn bật) mới vào được.</span><span lang="en"><b>No exposed ports:</b> no router port forwarding; port scanners see nothing. Only holders of the ticket or connect code (and a token, if you enable one) can connect.</span></li>
+<li><span lang="vi">Peerova tự chọn đường tốt nhất: IPv6, UPnP/NAT-PMP, xuyên NAT, hoặc TCP trực tiếp khi mạng chặn UDP.</span><span lang="en">Peerova picks the best path automatically: IPv6, UPnP/NAT-PMP, NAT traversal, or direct TCP when UDP is blocked.</span></li>
+<li><span lang="vi"><b>Đường dự phòng tự động:</b> khi mạng chặn mọi đường thẳng (mạng công ty khắt khe, NAT nhiều lớp (CGNAT) ở cả hai phía), Peerova tự chuyển sang đường dự phòng — vẫn mã hoá đầu-cuối, chỉ chuyển gói đã mã hoá. Bạn không cần cấu hình gì; đường thẳng luôn được ưu tiên vì nhanh nhất và Peerova tự quay lại đường thẳng khi có thể.</span><span lang="en"><b>Automatic encrypted fallback route:</b> when a network blocks every direct path (strict corporate networks, multi-layer NAT (CGNAT) on both sides), Peerova switches to its fallback route — still end-to-end encrypted, forwarding only encrypted packets. Nothing to configure; the direct path is always preferred because it is fastest, and Peerova switches back to it automatically when possible.</span></li>
+</ul>
+<div class="callout warn"><span lang="vi">Cần biết: khi kết nối thẳng, client được phép sẽ biết IP của server. Bật IPv6 hoặc UPnP phía server giúp đa số kết nối đi thẳng (nhanh nhất); phần còn lại tự đi đường dự phòng.</span><span lang="en">Good to know: on a direct connection an authorized client learns the server IP. Enabling IPv6 or UPnP on the server side lets most connections go direct (fastest); the rest use the fallback route automatically.</span></div>
+</section>
+
+<section id="dashboard">
+<h2><span lang="vi">Quản lý trong dashboard</span><span lang="en">Managing in the dashboard</span></h2>
+<ul>
+<li><span lang="vi">Xem và copy license key (key chỉ hiện một lần; mất thì bấm "Tạo key mới").</span><span lang="en">View and copy license keys (shown once; use "Regenerate key" if lost).</span></li>
+<li><span lang="vi">Xem các máy đang dùng license và thu hồi máy cũ khi đổi phần cứng.</span><span lang="en">See the machines using a license and revoke old ones when you change hardware.</span></li>
+<li><span lang="vi">Dịch vụ chia sẻ đang chạy và mã kết nối, biểu đồ sử dụng, đơn hàng & hoá đơn, gia hạn/nâng cấp, đổi mật khẩu.</span><span lang="en">Live shared services and connect codes, usage charts, orders & invoices, renew/upgrade, password change.</span></li>
+</ul>
+</section>
+
+<section id="account-security">
+<h2><span lang="vi">Bảo mật tài khoản</span><span lang="en">Account security</span></h2>
+<h3><span lang="vi">Xác thực 2 lớp (2FA)</span><span lang="en">Two-factor authentication (2FA)</span></h3>
+<ol>
+<li><span lang="vi">Vào <b>Dashboard → Hồ sơ → Xác thực 2 lớp</b>, bấm <b>Thiết lập 2FA</b>.</span><span lang="en">Go to <b>Dashboard → Profile → Two-factor authentication</b> and click <b>Set up 2FA</b>.</span></li>
+<li><span lang="vi">Quét mã QR bằng ứng dụng xác thực (Google Authenticator, Authy, 1Password, Bitwarden…) hoặc nhập khoá hiển thị.</span><span lang="en">Scan the QR code with an authenticator app (Google Authenticator, Authy, 1Password, Bitwarden…) or enter the key shown.</span></li>
+<li><span lang="vi">Nhập mã 6 số để xác nhận, rồi <b>lưu 10 mã khôi phục</b> — mỗi mã dùng được một lần nếu bạn mất điện thoại.</span><span lang="en">Enter the 6-digit code to confirm, then <b>save the 10 recovery codes</b> — each works once if you lose your phone.</span></li>
+</ol>
+<ul>
+<li><span lang="vi">Từ đó, mỗi lần đăng nhập cần thêm mã 6 số (hoặc một mã khôi phục). Nhập sai 5 lần liên tiếp sẽ tạm khoá 15 phút.</span><span lang="en">From then on every sign-in also needs the 6-digit code (or a recovery code). Five wrong codes in a row lock the second step for 15 minutes.</span></li>
+<li><span lang="vi">Tài khoản quản trị bắt buộc bật 2FA.</span><span lang="en">Admin accounts must use 2FA.</span></li>
+<li><span lang="vi">Tắt 2FA cần mật khẩu và một mã hợp lệ.</span><span lang="en">Disabling 2FA requires your password and a valid code.</span></li>
+</ul>
+<h3><span lang="vi">Thiết bị & cảnh báo</span><span lang="en">Devices & alerts</span></h3>
+<ul>
+<li><span lang="vi">Khi đăng nhập từ thiết bị hoặc địa chỉ IP mới, bạn nhận email cảnh báo kèm thời gian và IP.</span><span lang="en">Signing in from a new device or IP sends you an alert email with the time and IP.</span></li>
+<li><span lang="vi"><b>Hồ sơ → Thiết bị đang đăng nhập</b>: xem và đăng xuất từng thiết bị, hoặc <b>đăng xuất mọi thiết bị khác</b>.</span><span lang="en"><b>Profile → Signed-in devices</b>: review and sign out individual devices, or <b>sign out all other devices</b>.</span></li>
+<li><span lang="vi">Phiên đăng nhập tự hết hạn sau 7 ngày không hoạt động và tối đa 30 ngày.</span><span lang="en">Sessions end after 7 days of inactivity and after 30 days at most.</span></li>
+</ul>
+</section>
+
+<section id="cli">
+<h2><span lang="vi">Tham chiếu CLI</span><span lang="en">CLI reference</span></h2>
+<p class="small text-2"><span lang="vi">Chạy <code>peerova &lt;lệnh&gt; --help</code> để xem đầy đủ cho phiên bản bạn đang dùng.</span><span lang="en">Run <code>peerova &lt;command&gt; --help</code> for the exact options of your version.</span></p>
+<div class="table-wrap"><table>
+<thead><tr><th><span lang="vi">Lệnh</span><span lang="en">Command</span></th><th><span lang="vi">Cờ</span><span lang="en">Flag</span></th><th><span lang="vi">Mô tả</span><span lang="en">Description</span></th></tr></thead>
+<tbody><tr><td class="mono small">peerova doctor</td><td class="mono small"></td><td class="small"><span lang="vi">Kiểm tra mạng của máy và gợi ý cách cải thiện kết nối.</span><span lang="en">Checks your network and suggests how to improve connectivity.</span></td></tr><tr><td class="mono small">peerova verify</td><td class="mono small"></td><td class="small"><span lang="vi">Kiểm tra bản cài đặt Peerova.</span><span lang="en">Checks your Peerova installation.</span></td></tr><tr><td class="mono small">peerova server</td><td class="mono small">--expose PROTO:PORT</td><td class="small"><span lang="vi">Chia sẻ dịch vụ trên máy này; lặp lại cho nhiều cổng. PROTO: tcp, udp, http, https, ws, wss, ssh, rdp, grpc, quic, game.</span><span lang="en">Share a service on this machine; repeat for more ports. PROTO: tcp, udp, http, https, ws, wss, ssh, rdp, grpc, quic, game.</span></td></tr><tr><td class="mono small"></td><td class="mono small">--license PVA-…</td><td class="small"><span lang="vi">License key của bạn (lấy trong dashboard). Bỏ trống để dùng thử miễn phí <span data-plan="dev.srv">1</span> server, 3<span data-plan="dev.ccu">3</span> kết nối.</span><span lang="en">Your license key (from the dashboard). Leave it out for free use: <span data-plan="dev.srv">1</span> server, <span data-plan="dev.ccu">3</span> connections.</span></td></tr><tr><td class="mono small"></td><td class="mono small">--app PRJ --share &quot;Tên dịch vụ&quot; [--public]</td><td class="small"><span lang="vi">Nhận mã kết nối 6 ký tự để chia sẻ (xem <a href="#connect-codes">Mã kết nối</a>).</span><span lang="en">Get a 6-character connect code to share (see <a href="#connect-codes">Connect codes</a>).</span></td></tr><tr><td class="mono small"></td><td class="mono small">--banned banned.txt</td><td class="small"><span lang="vi">Cấm người chơi theo địa chỉ (mỗi dòng một địa chỉ, có hiệu lực trong vài giây).</span><span lang="en">Ban players by address (one per line, effective within seconds).</span></td></tr><tr><td class="mono small"></td><td class="mono small">--hide-ip</td><td class="small"><span lang="vi">Ẩn IP máy chủ với người chơi (chống DDoS; gói Pro trở lên và bản dùng thử).</span><span lang="en">Hide the server IP from players (anti-DDoS; Pro and above, and the trial).</span></td></tr><tr><td class="mono small"></td><td class="mono small">--workers N</td><td class="small"><span lang="vi">Giới hạn số nhân CPU máy chủ dùng (mặc định: tất cả).</span><span lang="en">Limit the CPU cores the server uses (default: all).</span></td></tr><tr><td class="mono small"></td><td class="mono small">--vpn [--vpn-allow tcp:8888,udp:8888]</td><td class="small"><span lang="vi">Mạng riêng ảo cho game; chỉ cho phép các cổng liệt kê (Windows, Linux).</span><span lang="en">Private network for games; only the listed ports are reachable (Windows, Linux).</span></td></tr><tr><td class="mono small">peerova client</td><td class="mono small">&lt;TICKET|MÃ&gt; --forward PROTO:LOCAL[=REMOTE]</td><td class="small"><span lang="vi">Kết nối tới dịch vụ đã chia sẻ và mở nó tại 127.0.0.1:LOCAL trên máy bạn.</span><span lang="en">Connect to a shared service and open it at 127.0.0.1:LOCAL on your machine.</span></td></tr></tbody></table></div>
+</section>
+
+<section id="config">
+<h2><span lang="vi">File cấu hình</span><span lang="en">Config file</span></h2>
+<p><span lang="vi"><code>peerova server --config peerova.json</code> — mọi cờ đều có khoá tương ứng. Phù hợp khi chạy như service.</span><span lang="en"><code>peerova server --config peerova.json</code> — every flag has a matching key. Ideal when running as a service.</span></p>
+<pre><code>{
+  &quot;license&quot;: &quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX&quot;,
+  &quot;expose&quot;: [&quot;https:443&quot;, &quot;ssh:22&quot;],
+  &quot;audit_log&quot;: &quot;/var/log/peerova/audit.jsonl&quot;
+}</code></pre>
+</section>
+
+<section id="protocols">
+<h2><span lang="vi">Giao thức</span><span lang="en">Protocols</span></h2>
+<p><span lang="vi">Peerova tunnel TCP stream và UDP datagram, nên mọi giao thức phía trên chạy nguyên vẹn. HTTPS/TLS không bao giờ bị giải mã.</span><span lang="en">Peerova tunnels TCP streams and UDP datagrams, so every protocol on top runs unchanged. HTTPS/TLS is never decrypted.</span></p>
+<div class="table-wrap"><table class="proto">
+<thead><tr><th><span lang="vi">Giao thức</span><span lang="en">Protocol</span></th><th>Transport</th><th><span lang="vi">Hỗ trợ</span><span lang="en">Supported</span></th><th><span lang="vi">Ghi chú</span><span lang="en">Notes</span></th></tr></thead>
+<tbody><tr><td><b>TCP (any app)</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Mọi ứng dụng TCP: <code>--expose tcp:PORT</code></span><span lang="en">Any TCP app: <code>--expose tcp:PORT</code></span></td></tr><tr><td><b>UDP (any app)</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Game, thoại, video, IoT</span><span lang="en">Games, voice, video, IoT</span></td></tr><tr><td><b>HTTP/1.1 · HTTP/2</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Không cần reverse proxy, Host header giữ nguyên</span><span lang="en">No reverse proxy, Host header untouched</span></td></tr><tr><td><b>HTTPS / TLS</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Đầu-cuối: Peerova không giải mã, chứng chỉ của bạn giữ nguyên</span><span lang="en">End-to-end: never decrypted, your certificate stays</span></td></tr><tr><td><b>WebSocket / WSS</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Kết nối dài, upgrade bình thường</span><span lang="en">Long-lived, normal upgrade</span></td></tr><tr><td><b>gRPC</b></td><td class="mono small">TCP (HTTP/2)</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Streaming hai chiều</span><span lang="en">Bidirectional streaming</span></td></tr><tr><td><b>QUIC / HTTP/3</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Forward UDP 443</span><span lang="en">Forward UDP 443</span></td></tr><tr><td><b>SSH · SFTP</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi"><code>--expose tcp:22</code></span><span lang="en"><code>--expose tcp:22</code></span></td></tr><tr><td><b>RDP · VNC</b></td><td class="mono small">TCP (+UDP)</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Remote Desktop mượt, kể cả qua mạng di động</span><span lang="en">Smooth Remote Desktop, even over mobile networks</span></td></tr><tr><td><b>MySQL · Postgres · Redis · MongoDB</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Giữ TLS của DB nếu có; không cần mở port DB ra Internet</span><span lang="en">Keep DB TLS if used; never expose the DB port publicly</span></td></tr><tr><td><b>MQTT</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">1883 / 8883 (TLS)</span><span lang="en">1883 / 8883 (TLS)</span></td></tr><tr><td><b>DNS</b></td><td class="mono small">UDP + TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Expose cả udp:53 và tcp:53</span><span lang="en">Expose both udp:53 and tcp:53</span></td></tr><tr><td><b>VoIP · SIP · RTP</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Âm thanh/hình ảnh thời gian thực</span><span lang="en">Real-time voice and video</span></td></tr><tr><td><b>FTP</b></td><td class="mono small">TCP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Hỗ trợ chế độ passive</span><span lang="en">Passive mode supported</span></td></tr><tr><td><b>Mọi giao thức IP (ping, FTP active, giao thức tuỳ biến)</b></td><td class="mono small">IP</td><td><span class="badge ok">✓ Windows · Linux</span></td><td class="small"><span lang="vi">Chế độ mạng riêng ảo: các máy kết nối như cùng một mạng LAN</span><span lang="en">Private network mode: machines connect as if on the same LAN</span></td></tr><tr><td><b>Game UDP</b></td><td class="mono small">UDP</td><td><span class="badge ok">✓</span></td><td class="small"><span lang="vi">Gói game, voice chat; CCU giới hạn theo gói</span><span lang="en">Game packets, voice; CCU per plan</span></td></tr></tbody></table></div>
+</section>
+
+
+
+
+
+
+
+
+
+
+<section id="enterprise-security">
+<h2><span lang="vi">Bảo mật Enterprise</span><span lang="en">Enterprise security</span></h2>
+<ul><li><b><span lang="vi">Mã hoá đầu-cuối</span><span lang="en">End-to-end encryption</span></b> — <span lang="vi">Mã hoá hiện đại đầu-cuối; không ai giả mạo được server của bạn.</span><span lang="en">Modern end-to-end encryption; nobody can impersonate your server.</span></li><li><b><span lang="vi">Dark server</span><span lang="en">Dark server</span></b> — <span lang="vi">Không cổng nào trả lời máy quét; gói chưa xác thực bị bỏ im lặng.</span><span lang="en">No port answers scanners; unauthenticated packets are silently dropped.</span></li><li><b><span lang="vi">Token truy cập ký, ngắn hạn, theo port</span><span lang="en">Signed, short-lived, per-port access tokens</span></b> — <span lang="vi">Cấp quyền theo người và theo dịch vụ, có thời hạn; tích hợp SSO/IdP của bạn.</span><span lang="en">Per-person, per-service access with expiry; integrates with your SSO/IdP.</span></li><li><b><span lang="vi">Allow-list & thu hồi khoá client</span><span lang="en">Client key allow-list & revocation</span></b> — <span lang="vi">Chỉ khoá client được duyệt mới vào; thu hồi tức thì.</span><span lang="en">Only approved client keys get in; revoke instantly.</span></li><li><b><span lang="vi">Audit log JSON</span><span lang="en">JSON audit log</span></b> — <span lang="vi">Mỗi kết nối: ai, khi nào, dịch vụ nào, bao nhiêu byte — đẩy thẳng vào SIEM.</span><span lang="en">Every connection: who, when, which service, bytes — straight into your SIEM.</span></li><li><b><span lang="vi">Chạy như service</span><span lang="en">Runs as a service</span></b> — <span lang="vi">systemd / Windows service, cấu hình bằng <code>peerova.json</code>.</span><span lang="en">systemd / Windows service with a <code>peerova.json</code> config file.</span></li><li><b><span lang="vi">Tự host máy chủ license</span><span lang="en">Self-hosted license authority</span></b> — <span lang="vi">Gói Enterprise: chạy authority trên hạ tầng của bạn (Node/VPS).</span><span lang="en">Enterprise plan: run the authority on your own infrastructure (Node/VPS).</span></li><li><b><span lang="vi">Mã hoá đầu-cuối trên mọi đường</span><span lang="en">End-to-end encrypted on every path</span></b> — <span lang="vi">Kể cả đường dự phòng tự động: chỉ chuyển gói đã mã hoá, không đọc được nội dung.</span><span lang="en">Including the automatic fallback route: it only forwards encrypted packets it cannot read.</span></li></ul>
+
+<h3 id="access-tokens"><span lang="vi">Token truy cập (theo người, theo port, có hạn)</span><span lang="en">Access tokens (per user, per port, expiring)</span></h3>
+<p><span lang="vi">Server chạy với <code>--access-key</code> chỉ chấp nhận token ký bởi khoá <code>access.key</code> tương ứng. Token mang <code>sub</code> (danh tính), danh sách port được phép và thời hạn. Tích hợp SSO/IdP: backend của bạn xác thực người dùng (OIDC/SAML…) rồi gọi <code>peerova token issue</code> (hoặc ký cùng định dạng) để cấp token ngắn hạn.</span><span lang="en">A server started with <code>--access-key</code> only accepts tokens signed by the matching <code>access.key</code>. Tokens carry a <code>sub</code> (identity), allowed ports and an expiry. SSO/IdP integration: your backend authenticates the user (OIDC/SAML…) and calls <code>peerova token issue</code> (or signs the same format) to hand out short-lived tokens.</span></p>
+<pre><code>peerova token issue --access-key access.key --ports tcp:443,udp:10000-10100 --ttl 8h --sub alice@corp.vn
+# -&gt; &lt;TOKEN&gt;   (give to the client: --access-token &lt;TOKEN&gt;)</code></pre>
+<p><span lang="vi">Thu hồi: token hết hạn tự động; để chặn ngay, xoay <code>--access-key</code> hoặc đưa khoá client vào danh sách thu hồi trong file cấu hình.</span><span lang="en">Revocation: tokens expire on their own; to cut access immediately rotate the <code>--access-key</code> or add the client key to the revocation list in the config file.</span></p>
+
+<h3 id="audit-log">Audit log</h3>
+<p><span lang="vi"><code>--audit-log audit.jsonl</code>: mỗi dòng là một sự kiện JSON, đẩy được vào SIEM (Elastic, Splunk, Loki…). Ví dụ (trường có thể mở rộng):</span><span lang="en"><code>--audit-log audit.jsonl</code>: one JSON event per line, ready for your SIEM (Elastic, Splunk, Loki…). Example (fields may be extended):</span></p>
+<pre><code>{&quot;ts&quot;:&quot;2026-11-01T09:12:44Z&quot;,&quot;event&quot;:&quot;connect&quot;,&quot;sub&quot;:&quot;alice@corp.vn&quot;,&quot;client_key&quot;:&quot;k7Q…&quot;,&quot;service&quot;:&quot;tcp:22&quot;,&quot;method&quot;:&quot;ipv6&quot;,&quot;remote&quot;:&quot;[2001:db8::5]:51123&quot;}
+{&quot;ts&quot;:&quot;2026-11-01T10:40:02Z&quot;,&quot;event&quot;:&quot;disconnect&quot;,&quot;sub&quot;:&quot;alice@corp.vn&quot;,&quot;service&quot;:&quot;tcp:22&quot;,&quot;bytes_in&quot;:1834221,&quot;bytes_out&quot;:99812,&quot;duration_s&quot;:5238}</code></pre>
+
+<h3 id="service"><span lang="vi">Chạy như service</span><span lang="en">Run as a service</span></h3>
+<p><b>Linux (systemd)</b> — <code>/etc/systemd/system/peerova.service</code></p>
+<pre><code>[Unit]
+Description=peerova server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/peerova server --config /etc/peerova/peerova.json
+Restart=always
+User=peerova
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/peerova
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre><code>systemctl enable --now peerova</code></pre>
+<p><b>Windows</b></p>
+<pre><code>sc.exe create peerova binPath= &quot;C:\peerova\peerova.exe server --config C:\peerova\peerova.json&quot; start= auto
+sc.exe start peerova</code></pre>
+
+<h3><span lang="vi">Lưu trú dữ liệu & tự host authority</span><span lang="en">Data residency & self-hosted authority</span></h3>
+<p><span lang="vi">Dữ liệu ứng dụng luôn mã hoá đầu-cuối, kể cả khi đi đường dự phòng tự động. Gói Enterprise có thể tự host máy chủ license trên hạ tầng của bạn.</span><span lang="en">Application data is always end-to-end encrypted, including on the automatic fallback route. Enterprise can self-host the license server on your own infrastructure.</span></p>
+<div class="callout warn"><span lang="vi">Cần biết: khi kết nối thẳng, client được phép biết IP server; khi mạng chặn kết nối thẳng, đường dự phòng tự động được dùng (vẫn mã hoá đầu-cuối).</span><span lang="en">Good to know: on direct connections an authorized client learns the server IP; when networks block direct connections the automatic fallback route is used (still end-to-end encrypted).</span></div>
+</section>
+
+<section id="license-setup">
+<h2><span lang="vi">License: kích hoạt & gia hạn</span><span lang="en">License: activate & renew</span></h2>
+<ol>
+<li><span lang="vi"><a href="/signup">Đăng ký</a> — bạn nhận ngay license dùng thử <span data-plan="trial.days">14</span> ngày. Key hiện <b>một lần</b>; hãy lưu lại (mất thì tạo key mới trong dashboard).</span><span lang="en"><a href="/signup">Sign up</a> — you get a <span data-plan="trial.days">14</span>-day trial license right away. The key is shown <b>once</b>; store it (if lost, regenerate it in the dashboard).</span></li>
+<li><span lang="vi">Dùng key: <code>peerova server --license PVA-…</code>, hoặc biến môi trường <code>PEEROVA_LICENSE</code>, hoặc trường <code>"license"</code> trong file cấu hình. Đừng commit key vào git.</span><span lang="en">Use the key: <code>peerova server --license PVA-…</code>, or the <code>PEEROVA_LICENSE</code> environment variable, or the <code>"license"</code> field of the config file. Never commit keys to git.</span></li>
+<li><span lang="vi">Gia hạn/nâng cấp trong dashboard (VietQR hoặc thẻ). Thời gian còn lại được cộng dồn.</span><span lang="en">Renew or upgrade in the dashboard (VietQR or card). Remaining time stacks.</span></li>
+</ol>
+<p><span lang="vi">Server vẫn chạy bình thường tới 7 ngày nếu tạm thời không kết nối được tới máy chủ license.</span><span lang="en">Servers keep running for up to 7 days if the license server is temporarily unreachable.</span></p>
+<div class="table-wrap"><table><thead><tr><th><span lang="vi">Thông báo</span><span lang="en">Message</span></th><th><span lang="vi">Cách xử lý</span><span lang="en">What to do</span></th></tr></thead><tbody>
+<tr><td><code>invalid_key</code></td><td><span lang="vi">Kiểm tra lại key, hoặc key đã được tạo mới.</span><span lang="en">Check the key, or it was regenerated.</span></td></tr>
+<tr><td><code>expired</code></td><td><span lang="vi">Gia hạn trong dashboard.</span><span lang="en">Renew in the dashboard.</span></td></tr>
+<tr><td><code>revoked</code></td><td><span lang="vi">License hoặc máy này đã bị thu hồi — kiểm tra dashboard.</span><span lang="en">The license or this machine was revoked — check the dashboard.</span></td></tr>
+<tr><td><code>server_limit</code></td><td><span lang="vi">Đã dùng hết số server của gói: thu hồi máy cũ hoặc nâng cấp.</span><span lang="en">All servers of the plan are in use: revoke an old machine or upgrade.</span></td></tr>
+</tbody></table></div>
+<p class="small text-2"><span lang="vi"><b>Enterprise:</b> có thể tự host máy chủ license trên hạ tầng của bạn — <a href="/pricing#enterprise">liên hệ</a>.</span><span lang="en"><b>Enterprise:</b> you can self-host the license server on your own infrastructure — <a href="/pricing#enterprise">contact us</a>.</span></p>
+</section>
+<section id="game-servers">
+<h2><span lang="vi">Máy chủ game</span><span lang="en">Game servers</span></h2>
+<h3><span lang="vi">Nhiều cổng, một mã kết nối</span><span lang="en">Many ports, one connect code</span></h3>
+<p><span lang="vi">Một lệnh <code>peerova server</code> chia sẻ được nhiều cổng và cả dải cổng; người chơi chỉ cần một ticket hoặc một mã kết nối.</span><span lang="en">One <code>peerova server</code> can share many ports and port ranges; players need just one ticket or connect code.</span></p>
+<pre><code>peerova server --expose tcp:8888 --expose udp:8888 --expose tcp:25565 --expose udp:27015-27030</code></pre>
+<h3><span lang="vi">Mỗi người chơi một địa chỉ riêng</span><span lang="en">Every player gets their own address</span></h3>
+<p><span lang="vi">Game thấy mỗi người chơi là một địa chỉ riêng, cố định — kể cả khi họ đổi mạng (Wi-Fi ↔ 4G). Nhờ vậy lệnh cấm IP và giới hạn theo IP trong game hoạt động đúng cho từng người.</span><span lang="en">Your game sees each player as their own stable address — even when they switch networks (Wi-Fi ↔ mobile). In-game IP bans and per-IP limits therefore work per player.</span></p>
+<h3><span lang="vi">Cấm người chơi</span><span lang="en">Banning players</span></h3>
+<p><span lang="vi">Thêm địa chỉ của người chơi (mỗi dòng một địa chỉ) vào file cấm. Có hiệu lực trong vài giây, người đó không kết nối lại được — không cần khởi động lại máy chủ.</span><span lang="en">Add the player's address (one per line) to the ban file. It takes effect within seconds and the player cannot reconnect — no server restart needed.</span></p>
+<pre><code>peerova server --expose udp:7777 --banned banned.txt</code></pre>
+<h3><span lang="vi">Ẩn IP máy chủ (chống DDoS)</span><span lang="en">Hide server IP (anti-DDoS)</span></h3>
+<p><span lang="vi">Người chơi không bao giờ biết IP thật của máy chủ: mọi lưu lượng đi qua đường mã hoá tự động, độ trễ cao hơn một chút. Có ở gói Pro, Studio, Enterprise và bản dùng thử. Trong SDK: tuỳ chọn <code>"hide_ip": true</code>.</span><span lang="en">Players never learn your server's real IP: all traffic goes through the automatic encrypted route, with slightly higher latency. Included in Pro, Studio, Enterprise and the free trial. In the SDK: the <code>"hide_ip": true</code> option.</span></p>
+<pre><code>peerova server --expose udp:7777 --hide-ip</code></pre>
+<h3><span lang="vi">Mạng riêng ảo cho game</span><span lang="en">Private network for games</span></h3>
+<p><span lang="vi">Người chơi và máy chủ ở chung một mạng LAN ảo; mỗi người chơi có một IP riêng cố định. Giới hạn chỉ cho phép đúng các cổng của game — phần còn lại của máy chủ không ai truy cập được. File cấm vẫn áp dụng. Hỗ trợ Windows và Linux; máy người chơi cần cấp quyền một lần (Administrator trên Windows).</span><span lang="en">Players and server share a private virtual LAN; each player gets a stable private IP. Allow only the game's ports — nothing else on the server is reachable. The ban file still applies. Windows and Linux; the player's device needs a one-time permission (Administrator on Windows).</span></p>
+<pre><code>peerova server --vpn --vpn-allow tcp:8888,udp:8888 --banned banned.txt</code></pre>
+<h3><span lang="vi">Máy chủ rất đông người chơi</span><span lang="en">Very large servers</span></h3>
+<p><span lang="vi">Máy chủ tự dùng tất cả nhân CPU; thêm <code>--workers N</code> để giới hạn số nhân. Trên Linux, với máy chủ rất đông người chơi, hãy nâng giới hạn bộ đệm UDP của hệ điều hành (chạy một lần với quyền quản trị, thêm vào <code>/etc/sysctl.conf</code> để giữ sau khi khởi động lại):</span><span lang="en">The server uses all CPU cores automatically; add <code>--workers N</code> to limit it. On Linux, for very large servers, raise the OS UDP buffer limit (run once with admin rights; add it to <code>/etc/sysctl.conf</code> to keep it after a reboot):</span></p>
+<pre><code>sysctl -w net.core.rmem_max=8388608 net.core.wmem_max=8388608</code></pre>
+</section>
+
+<section id="connect-codes">
+<h2><span lang="vi">Mã kết nối & dịch vụ chia sẻ</span><span lang="en">Connect codes & shared services</span></h2>
+<p><span lang="vi">Server có thể công bố một <b>dịch vụ chia sẻ</b> lên website và nhận <b>mã kết nối 6 ký tự</b> (vd. <code>K7Q2XD</code>). Người nhận chỉ cần mã thay cho ticket dài. Dữ liệu vẫn đi thẳng giữa hai máy. Mã tự hết hiệu lực khi server tắt.</span><span lang="en">A server can announce a <b>service / room</b> to the website and get a <b>6-character connect code</b> (e.g. <code>K7Q2XD</code>). Recipients use the code instead of a long ticket. Data still flows directly between the two machines. The code stops working when the server shuts down.</span></p>
+<div class="table-wrap"><table>
+<thead><tr><th><span lang="vi">Cờ server</span><span lang="en">Server flag</span></th><th><span lang="vi">Ý nghĩa</span><span lang="en">Meaning</span></th></tr></thead>
+<tbody>
+<tr><td class="mono small">--app prj_…</td><td class="small"><span lang="vi">App ID công khai (ID dự án trong dashboard).</span><span lang="en">Public app ID (the project ID in the dashboard).</span></td></tr>
+<tr><td class="mono small">--share "Tên dịch vụ"</td><td class="small"><span lang="vi">Tên dịch vụ chia sẻ (≤ 64 ký tự); bật mã kết nối. Bí danh cũ <code>--lobby</code> vẫn được chấp nhận.</span><span lang="en">Shared service name (≤ 64 chars); enables connect codes. The old alias <code>--lobby</code> is still accepted.</span></td></tr>
+<tr><td class="mono small">--public</td><td class="small"><span lang="vi">Hiện trong danh sách dịch vụ công khai <code>/connect?app=…</code> (không lộ ticket).</span><span lang="en">List it in the public directory <code>/connect?app=…</code> (ticket never shown).</span></td></tr>
+<tr><td class="mono small">--max N</td><td class="small"><span lang="vi">Số kết nối tối đa hiển thị (0 = không giới hạn hiển thị).</span><span lang="en">Maximum connections shown (0 = unlimited).</span></td></tr>
+<tr><td class="mono small">--mode M · --region VN · --tag T</td><td class="small"><span lang="vi">Phân loại để lọc: vd. web, api, ssh, db, game; khu vực; tối đa 8 tag.</span><span lang="en">Categories for filtering: e.g. web, api, ssh, db, game; region; up to 8 tags.</span></td></tr>
+</tbody></table></div>
+<h3><span lang="vi">Ví dụ theo use case</span><span lang="en">Examples by use case</span></h3>
+<pre><code># Demo web app / API (HTTPS end-to-end) for a client
+peerova server --app prj_xxx --share &quot;Demo web&quot; --expose https:443
+#   -&gt; connect code K7Q2XD
+peerova client K7Q2XD --forward tcp:8443=443          # open https://localhost:8443
+
+# SSH / RDP for staff (combine with --access-key for per-person tokens)
+peerova server --app prj_xxx --share &quot;Văn phòng HCM&quot; --mode ssh --expose ssh:22 --expose rdp:3389
+peerova client Q4M8ZP --forward tcp:2222=22 --forward tcp:3389
+
+# Database for a remote team
+peerova server --app prj_xxx --share &quot;Postgres staging&quot; --mode db --expose tcp:5432
+peerova client H2W9CK --forward tcp:5432
+
+# Game server in the public directory
+peerova server --app prj_xxx --share &quot;Server game VN&quot; --public --max 16 --mode game --region VN --expose udp:7777
+peerova client K7Q2XD --forward udp:7777</code></pre>
+<h3>SDK</h3>
+<p><span lang="vi">Cấu hình server (C ABI JSON, mọi binding; khoá <code>share</code>, bí danh <code>lobby</code>):</span><span lang="en">Server config (C ABI JSON, every binding; key <code>share</code>, alias <code>lobby</code>):</span></p>
+<pre><code>{&quot;port&quot;:47000,&quot;license&quot;:&quot;PVA-...&quot;,&quot;app&quot;:&quot;prj_xxx&quot;,
+ &quot;share&quot;:{&quot;name&quot;:&quot;Demo API&quot;,&quot;public&quot;:true,&quot;max&quot;:50,&quot;mode&quot;:&quot;api&quot;,&quot;region&quot;:&quot;VN&quot;}}</code></pre>
+<p><span lang="vi">Lấy mã bằng <code>peerova_room_code()</code> (Python: <code>srv.room_code</code>); client có thể truyền mã thay cho ticket vào <code>peerova_client_connect</code>.</span><span lang="en">Read the code with <code>peerova_room_code()</code> (Python: <code>srv.room_code</code>); clients may pass the code instead of a ticket to <code>peerova_client_connect</code>.</span></p>
+
+<p><a href="/connect"><span lang="vi">Trang nhập mã kết nối & danh sách dịch vụ công khai →</span><span lang="en">Connect-code page & public service directory →</span></a></p>
+</section>
+
+<section id="metrics">
+<h2><span lang="vi">Metrics (Prometheus)</span><span lang="en">Metrics (Prometheus)</span></h2>
+<pre><code>peerova server --license $PEEROVA_LICENSE --expose tcp:443 --metrics 127.0.0.1:9184
+curl http://127.0.0.1:9184/metrics</code></pre>
+<pre><code># HELP peerova_ccu Connected peers.
+# TYPE peerova_ccu gauge
+peerova_ccu 12
+peerova_max_ccu 200
+# TYPE peerova_connects_total counter
+peerova_connects_total{path=&quot;ipv6&quot;} 31
+peerova_connects_total{path=&quot;punched&quot;} 18
+# TYPE peerova_rejected_total counter
+peerova_rejected_total 1
+# TYPE peerova_dropped_unauthenticated_total counter
+peerova_dropped_unauthenticated_total 4096
+# TYPE peerova_failures_total counter
+peerova_failures_total 2</code></pre>
+<p class="small text-2"><span lang="vi">Bind vào 127.0.0.1 (hoặc mạng nội bộ) rồi cho Prometheus/Grafana Agent scrape. Bộ đếm byte (<code>peerova_bytes_*</code>) xuất hiện ở các phiên bản có hỗ trợ — kiểm tra output của bản bạn dùng.</span><span lang="en">Bind to 127.0.0.1 (or an internal network) and let Prometheus / Grafana Agent scrape it. Byte counters (<code>peerova_bytes_*</code>) appear in versions that support them — check your build's output.</span></p>
+</section>
+
+<section id="sdk-abi">
+<h2>SDK — C ABI</h2>
+<div class="notice"><b><span lang="vi">Tài liệu SDK cho lập trình viên</span><span lang="en">SDK documentation for developers</span></b> — <span lang="vi">hướng dẫn đầy đủ, tham chiếu C API và hướng dẫn riêng cho từng nền tảng (Unity, Godot, Unreal, C#, Java, Python, Node.js…).</span><span lang="en">the full guide, C API reference and a guide per platform (Unity, Godot, Unreal, C#, Java, Python, Node.js…).</span> <a class="btn btn-sm btn-primary" href="/developers"><span lang="vi">Mở tài liệu SDK</span><span lang="en">Open SDK docs</span></a></div>
+<p><span lang="vi">Mọi binding gọi cùng một C ABI (<code>peerova.h</code>). Có các cách tích hợp: thư viện native (mặc định), Java/Kotlin/Android, gói tích hợp sẵn cho ngôn ngữ không có FFI (Node.js, PHP, Lua…).</span><span lang="en">Every binding wraps the same C ABI (<code>peerova.h</code>). Integration options: the native library (default), Java/Kotlin/Android, ready-made packages for languages without FFI (Node.js, PHP, Lua…).</span></p>
+<pre><code>#include &quot;peerova.h&quot;   // libpeerova.so · peerova.dll · libpeerova.dylib (or the static lib)
+
+enum { PEEROVA_EVENT_CONNECTED = 1, PEEROVA_EVENT_DISCONNECTED = 2,
+       PEEROVA_EVENT_MESSAGE = 3, PEEROVA_EVENT_CONNECT_FAILED = 4 };
+typedef struct { int32_t type; uint32_t peer; uint8_t channel; uint8_t reliable;
+                 const uint8_t* data; uint32_t len; } peerova_event;
+
+peerova_node* peerova_server_start(const char* config_json);   // blocks until the ticket is ready (≤ ~3 s)
+peerova_node* peerova_client_connect(const char* ticket_or_code, const char* config_json);
+int32_t  peerova_ticket(peerova_node*, char* buf, int32_t buf_len);      // returns size incl. NUL
+int32_t  peerova_room_code(peerova_node*, char* buf, int32_t buf_len);   // 6-char code, 0 if none
+int32_t  peerova_send(peerova_node*, uint32_t peer, uint8_t channel,
+                      const uint8_t* data, uint32_t len, int32_t reliable); // unreliable max 1180 B
+int32_t  peerova_poll(peerova_node*, peerova_event* out);                 // 1 = event, 0 = none
+int32_t  peerova_poll_wait(peerova_node*, peerova_event* out, uint32_t timeout_ms);
+void     peerova_disconnect(peerova_node*, uint32_t peer);
+uint32_t peerova_peer_count(peerova_node*);
+void     peerova_free(peerova_node*);
+const char* peerova_last_error(void);
+const char* peerova_version(void);</code></pre>
+<p class="small text-2"><span lang="vi">Server config JSON: <code>port, key_file, license, private, token, max_ccu, upnp, tcp_fallback, rendezvous, app, share</code>. Client config: <code>token, timeout_ms, force_tcp</code>. Thư viện được tìm theo <code>PEEROVA_LIB</code> nếu đặt.</span><span lang="en">Server config JSON: <code>port, key_file, license, private, token, max_ccu, upnp, tcp_fallback, rendezvous, app, share</code>. Client config: <code>token, timeout_ms, force_tcp</code>. Bindings honour <code>PEEROVA_LIB</code> to locate the library.</span></p>
+<p class="small text-2"><span lang="vi">Lỗi trả về cho lập trình viên có mã lỗi ổn định (thông báo tiếng Anh) để xử lý trong code.</span><span lang="en">Errors for developers come with stable error codes (English messages) you can handle in code.</span></p>
+</section>
+
+<section id="bindings">
+<h2><span lang="vi">Nền tảng hỗ trợ</span><span lang="en">Supported platforms</span></h2>
+<p class="small text-2"><span lang="vi">TESTED = test round-trip đã chạy PASS trên máy build (Linux x86_64); compile-checked = biên dịch được nhưng chưa chạy trong engine/thiết bị thật; UNTESTED = chưa có toolchain để chạy.</span><span lang="en">TESTED = round-trip test passed on the build machine (Linux x86_64); compile-checked = builds but not yet run in the real engine/device; UNTESTED = toolchain not available yet.</span></p>
+<div class="table-wrap"><table>
+<thead><tr><th><span lang="vi">Ngôn ngữ / engine</span><span lang="en">Language / engine</span></th><th><span lang="vi">Cơ chế</span><span lang="en">Mechanism</span></th><th><span lang="vi">Trạng thái</span><span lang="en">Status</span></th></tr></thead>
+<tbody><tr><td>C / C++</td><td class="small mono">header</td><td><span class="badge ok"><span lang="vi">chạy được</span><span lang="en">runs</span></span></td></tr><tr><td>Python 3.8+</td><td class="small mono">ctypes</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>C# (.NET Standard 2.1 / .NET 6+)</td><td class="small mono">P/Invoke</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Unity 2021.3+ (com.peerova.sdk)</td><td class="small mono">P/Invoke + PeerovaBehaviour</td><td><span class="badge warn"><span lang="vi">compile-checked</span><span lang="en">compile-checked</span></span></td></tr><tr><td>Godot 4.2+ .NET (addons/peerova)</td><td class="small mono">P/Invoke + PeerovaNode</td><td><span class="badge warn"><span lang="vi">compile-checked</span><span lang="en">compile-checked</span></span></td></tr><tr><td>Unreal Engine 5</td><td class="small mono">plugin, UPeerovaSubsystem</td><td><span class="badge warn"><span lang="vi">core C++ TESTED, UE chưa chạy</span><span lang="en">core C++ TESTED, UE not run</span></span></td></tr><tr><td>Java 8+</td><td class="small mono">JNI</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Kotlin (JVM)</td><td class="small mono">JNI</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Android (NDK arm64/armv7/x86_64)</td><td class="small mono">JNI</td><td><span class="badge warn"><span lang="vi">compile-checked</span><span lang="en">compile-checked</span></span></td></tr><tr><td>Go 1.20+ (peerova-go)</td><td class="small mono">cgo</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Node.js ≥ 18</td><td class="small mono">package</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Electron (main / utilityProcess)</td><td class="small mono">package</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>Deno ≥ 1.38</td><td class="small mono">FFI (Deno.dlopen)</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>Bun ≥ 1.0</td><td class="small mono">native</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>Dart 3</td><td class="small mono">dart:ffi</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Flutter (Android / iOS / desktop)</td><td class="small mono">dart:ffi</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>Swift 5.7+ (iOS / macOS / Linux)</td><td class="small mono">C module CPeerova</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>Ruby 3.0+</td><td class="small mono">Fiddle</td><td><span class="badge "><span lang="vi">UNTESTED</span><span lang="en">UNTESTED</span></span></td></tr><tr><td>PHP 8.1+ (ext/ffi)</td><td class="small mono">FFI</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>PHP 8.1+ (no ext)</td><td class="small mono">package</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>LuaJIT 2.1 (LÖVE, OpenResty…)</td><td class="small mono">ffi.cdef</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Lua 5.1–5.4</td><td class="small mono">package</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr><tr><td>Any language (shell, Erlang, Perl…)</td><td class="small mono">package</td><td><span class="badge ok"><span lang="vi">TESTED</span><span lang="en">TESTED</span></span></td></tr></tbody></table></div>
+</section>
+<section id="sdk-csharp"><h2>C# / .NET</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p><pre><code>using Peerova;   // Peerova.cs from the SDK (.NET Standard 2.1 / .NET 6+)
+
+using var srv = Server.Start(new ServerConfig { Port = 47000, License = &quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX&quot; });
+Console.WriteLine(&quot;ticket: &quot; + srv.Ticket);
+
+while (true)
+{
+    if (srv.Poll(out Event ev, 100))
+    {
+        if (ev.Type == EventType.Connected) Console.WriteLine($&quot;peer {ev.Peer} connected&quot;);
+        if (ev.Type == EventType.Message)   srv.Send(ev.Peer, ev.Data, channel: ev.Channel, reliable: true); // echo
+    }
+}</code></pre></section>
+<section id="sdk-unity"><h2>Unity</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p>
+<p><span lang="vi">Chép <code>com.peerova.sdk</code> vào <code>Packages/</code> (hoặc Package Manager → Add package from disk), đặt native lib vào <code>Plugins/</code>.</span><span lang="en">Copy <code>com.peerova.sdk</code> into <code>Packages/</code> (or Package Manager → Add package from disk) and put the native libs into <code>Plugins/</code>.</span></p>
+<pre><code>using UnityEngine;
+using Peerova.Unity;   // UPM package com.peerova.sdk (C# binding of the C ABI)
+
+public class NetHost : MonoBehaviour
+{
+    void Start()
+    {
+        var net = gameObject.AddComponent&lt;PeerovaBehaviour&gt;();
+        net.OnHostStarted.AddListener(ticket =&gt; Debug.Log(&quot;ticket: &quot; + ticket));
+        net.OnMessage.AddListener((peer, ch, data, reliable) =&gt;
+            Debug.Log(System.Text.Encoding.UTF8.GetString(data)));
+        net.Host();            // or net.Join(ticketOrConnectCode)
+    }
+}
+// Note: write Peerova.Event / Peerova.EventType in full — UnityEngine has types with the same names.</code></pre></section>
+<section id="sdk-godot"><h2>Godot 4</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p><p><span lang="vi">Chép <code>addons/peerova</code> vào project (.NET), native lib vào <code>addons/peerova/bin/&lt;os&gt;/</code>, bật plugin, thêm node <b>PeerovaNode</b>.</span><span lang="en">Copy <code>addons/peerova</code> into a .NET project, native libs into <code>addons/peerova/bin/&lt;os&gt;/</code>, enable the plugin and add a <b>PeerovaNode</b>.</span></p><pre><code># addons/peerova (Godot 4.2+ .NET project) — add a PeerovaNode to the scene
+@onready var net = $PeerovaNode
+
+func _ready():
+    net.connect(&quot;Connected&quot;, func(peer): net.SendText(peer, &quot;hi&quot;, 0, true))
+    net.connect(&quot;Message&quot;, func(peer, ch, data, reliable): print(data.get_string_from_utf8()))
+    net.Join(ticket_or_connect_code)   # or net.Host()</code></pre></section>
+<section id="sdk-unreal"><h2>Unreal / C / C++</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p>
+<p><span lang="vi">Plugin Unreal với <code>UPeerovaSubsystem</code>; hoặc gọi trực tiếp C ABI:</span><span lang="en">The Unreal plugin with <code>UPeerovaSubsystem</code>; or call the C ABI directly:</span></p>
+<pre><code>#include &quot;peerova.h&quot;   /* libpeerova.so · peerova.dll · libpeerova.dylib */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    peerova_node* n = peerova_server_start(&quot;{\&quot;port\&quot;:47000,\&quot;license\&quot;:\&quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX\&quot;}&quot;);
+    if (!n) { fprintf(stderr, &quot;%s\n&quot;, peerova_last_error()); return 1; }
+    char ticket[1024];
+    peerova_ticket(n, ticket, sizeof ticket);
+    printf(&quot;peerova %s ticket: %s\n&quot;, peerova_version(), ticket);
+
+    peerova_event ev;
+    for (;;) {
+        if (peerova_poll_wait(n, &amp;ev, 100) == 1 &amp;&amp; ev.type == PEEROVA_EVENT_MESSAGE)
+            peerova_send(n, ev.peer, ev.channel, ev.data, ev.len, 1 /* reliable */);
+    }
+    peerova_free(n);
+}</code></pre></section>
+<section id="sdk-python"><h2>Python</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p><pre><code>import os, peerova   # ctypes binding; library via PEEROVA_LIB if needed
+
+srv = peerova.Server(port=47000, license=os.environ.get(&quot;PEEROVA_LICENSE&quot;, &quot;PVA-XXXXX-XXXXX-XXXXX-XXXXX&quot;),
+                     app=&quot;prj_xxx&quot;, share={&quot;name&quot;: &quot;Demo API&quot;, &quot;public&quot;: True, &quot;max&quot;: 50})
+print(&quot;ticket:&quot;, srv.ticket, &quot;connect code:&quot;, srv.room_code)
+
+for ev in srv.events(timeout=1.0):
+    if ev.type == peerova.CONNECTED:
+        print(&quot;peer&quot;, ev.peer, &quot;connected&quot;)
+    elif ev.type == peerova.MESSAGE:
+        srv.send(ev.peer, ev.data, channel=ev.channel, reliable=True)   # echo</code></pre></section>
+<section id="sdk-java"><h2>Java / Kotlin / Android</h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p><p><span lang="vi">Gói SDK có <code>peerova.jar</code> và <code>libpeerova_jni</code>; trên Android cần thư viện JNI cho từng ABI và quyền INTERNET.</span><span lang="en">The SDK ships <code>peerova.jar</code> and <code>libpeerova_jni</code>; on Android include the JNI library per ABI and the INTERNET permission.</span></p><pre><code>// Java (JNI): peerova.jar + libpeerova_jni + libpeerova from the SDK
+try (Peerova.Server srv = Peerova.Server.start(&quot;{\&quot;port\&quot;:47000}&quot;);
+     Peerova.Client cli = Peerova.Client.connect(srv.ticket())) {
+    Peerova.Event ev = cli.poll(10000);          // CONNECTED
+    cli.send(ev.peer, &quot;hello&quot;, 0, true);
+    Peerova.Event m = srv.poll(5000);            // CONNECTED, then MESSAGE
+}</code></pre></section>
+<section id="sdk-other"><h2><span lang="vi">Go, Node, Deno, Bun, Dart, Swift, Ruby, PHP, Lua…</span><span lang="en">Go, Node, Deno, Bun, Dart, Swift, Ruby, PHP, Lua…</span></h2><p><span class="badge warn">preview</span> <span lang="vi">API SDK đang ở bản preview và có thể thay đổi trước bản 1.0. CLI đã ổn định.</span><span lang="en">The SDK API is a preview and may change before 1.0. The CLI is stable.</span></p>
+<pre><code>// Go package peerova-go from the SDK (cgo, links libpeerova)
+srv, _ := peerova.StartServer(`{&quot;port&quot;:47000}`)
+defer srv.Close()
+cli, _ := peerova.Connect(srv.Ticket(), &quot;&quot;)
+ev, _ := cli.PollWait(10 * time.Second)        // Connected
+cli.Send(ev.Peer, []byte(&quot;hello&quot;), 0, true)</code></pre>
+<p><span lang="vi">Node.js/Electron, PHP và Lua có gói dùng ngay trong SDK — không cần biên dịch module native.</span><span lang="en">Node.js/Electron, PHP and Lua have ready-to-use packages in the SDK — no native module to compile.</span></p>
+<pre><code>import { Peerova } from &quot;peerova&quot;;          // Node.js package from the SDK
+const srv = await Peerova.server({ port: 47000 });
+srv.on(&quot;message&quot;, (peer, data) =&gt; console.log(data.toString()));
+const cli = await Peerova.client(srv.ticket);
+cli.on(&quot;connected&quot;, (peer) =&gt; cli.send(peer, &quot;hello&quot;, { channel: 0, reliable: true }));</code></pre>
+</section>
+
+
+
+
+
+
+
+<section id="troubleshooting">
+<h2><span lang="vi">Xử lý sự cố</span><span lang="en">Troubleshooting</span></h2>
+<p><span lang="vi">Bắt đầu bằng <code>peerova doctor</code> trên cả hai máy — lệnh này cho biết mạng của bạn và gợi ý cách cải thiện.</span><span lang="en">Start with <code>peerova doctor</code> on both machines — it describes your network and suggests improvements.</span></p>
+<h3><span lang="vi">Kết nối chậm hơn mong đợi</span><span lang="en">Connection slower than expected</span></h3>
+<p><span lang="vi">Khi mạng chặn kết nối thẳng, Peerova tự dùng đường dự phòng (vẫn mã hoá đầu-cuối) nên có thể chậm hơn một chút. Để đa số kết nối đi thẳng: <b>bật IPv6</b> và <b>UPnP</b> trên router phía máy chủ.</span><span lang="en">When a network blocks direct connections, Peerova automatically uses its fallback route (still end-to-end encrypted), which can be a little slower. To let most connections go direct: <b>enable IPv6</b> and <b>UPnP</b> on the router on the server side.</span></p>
+<h3><span lang="vi">Bật IPv6</span><span lang="en">Enable IPv6</span></h3>
+<p><span lang="vi">Vào trang quản trị router → WAN/IPv6 → bật IPv6. Các nhà mạng lớn tại Việt Nam đều hỗ trợ. Kiểm tra lại bằng <code>peerova doctor</code>.</span><span lang="en">Router admin → WAN/IPv6 → enable IPv6. Most ISPs support it. Re-check with <code>peerova doctor</code>.</span></p>
+<h3>UPnP</h3>
+<p><span lang="vi">Bật UPnP (hoặc NAT-PMP) trong router. Peerova chỉ dùng tạm thời và tự gỡ khi tắt.</span><span lang="en">Enable UPnP (or NAT-PMP) on the router. Peerova only uses it temporarily and cleans up on exit.</span></p>
+<h3><span lang="vi">Firewall trên máy</span><span lang="en">Firewall on the machine</span></h3>
+<p><span lang="vi">Cho phép <code>peerova</code> trong Windows Defender Firewall hoặc firewall của hệ điều hành. Không cần mở cổng trên router.</span><span lang="en">Allow <code>peerova</code> in Windows Defender Firewall or your OS firewall. No router port forwarding needed.</span></p>
+<h3><span lang="vi">Vẫn chưa được?</span><span lang="en">Still stuck?</span></h3>
+<p><span lang="vi">Gửi kết quả <code>peerova doctor</code> của cả hai máy cho đội hỗ trợ — chúng tôi sẽ giúp bạn.</span><span lang="en">Send the <code>peerova doctor</code> output from both machines to our support team — we will help.</span></p>
+</section>
+<section id="faq">
+<h2><span lang="vi">Câu hỏi thường gặp</span><span lang="en">FAQ</span></h2>
+<details><summary><span lang="vi">Tôi có cần VPS hay mở port không?</span><span lang="en">Do I need a VPS or open ports?</span></summary><div><div lang="vi">Không. Chạy <code>peerova server --expose …</code> trên máy có dịch vụ; client dùng ticket hoặc mã kết nối. Kết nối hoàn toàn tự động: đi thẳng trước, dự phòng tự động khi bị chặn.</div><div lang="en">No. Run <code>peerova server --expose …</code> on the machine with your service; clients use the ticket or connect code. Connecting is automatic: direct first, automatic fallback when blocked.</div></div></details>
+<details><summary><span lang="vi">Dữ liệu của tôi có đi qua máy chủ Peerova không?</span><span lang="en">Does my data pass through Peerova servers?</span></summary><div><div lang="vi">Dữ liệu luôn mã hoá đầu-cuối. Thường đi thẳng giữa hai máy; khi mạng chặn kết nối thẳng, đường dự phòng tự động chỉ chuyển gói đã mã hoá và không đọc được nội dung.</div><div lang="en">Data is always end-to-end encrypted. It normally flows directly between the two machines; when a network blocks that, the automatic fallback route only forwards encrypted packets it cannot read.</div></div></details>
+<details><summary><span lang="vi">Mạng chặn kết nối thẳng thì sao?</span><span lang="en">What if a network blocks direct connections?</span></summary><div><div lang="vi">Peerova tự chuyển sang đường dự phòng tự động, vẫn mã hoá đầu-cuối — không cần mở port hay chỉnh router. Đường thẳng luôn được thử trước vì nhanh nhất. Chỉ khi mạng chặn toàn bộ kết nối ra ngoài thì mới không kết nối được.</div><div lang="en">Peerova switches to its automatic encrypted fallback route — no open ports or router changes. The direct path is always tried first because it is fastest. Only a network that blocks all outbound connections stops it.</div></div></details>
+<details><summary><span lang="vi">Người chơi có biết IP máy chủ không? Có chống DDoS không?</span><span lang="en">Do players learn the server IP? Is there DDoS protection?</span></summary><div><div lang="vi">Mặc định, người chơi đã được phép sẽ biết IP máy chủ khi kết nối trực tiếp; người lạ không thấy máy chủ (không mở cổng). Bật <code>--hide-ip</code> (gói Pro, Studio, Enterprise và bản dùng thử) để người chơi không bao giờ biết IP thật: lưu lượng đi qua đường mã hoá tự động, độ trễ cao hơn một chút — xem <a href="#game-servers">Máy chủ game</a>.</div><div lang="en">By default an authorized player learns the server IP when connecting directly; strangers cannot see the server (no open ports). Turn on <code>--hide-ip</code> (Pro, Studio, Enterprise and the trial) so players never learn the real IP: traffic goes through the automatic encrypted route with slightly higher latency — see <a href="#game-servers">Game servers</a>.</div></div></details>
+</section>
+</article>
+</div>
+
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

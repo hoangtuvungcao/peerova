@@ -1,0 +1,6 @@
+tools/.layout-shots/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+data/

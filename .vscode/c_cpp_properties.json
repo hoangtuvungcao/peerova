@@ -1,0 +1,11 @@
+{
+  "configurations": [
+    {
+      "name": "peerova",
+      "includePath": ["${workspaceFolder}/crates/peerova-ffi/include", "${workspaceFolder}/**"],
+      "cStandard": "c11",
+      "cppStandard": "c++17"
+    }
+  ],
+  "version": 4
+}

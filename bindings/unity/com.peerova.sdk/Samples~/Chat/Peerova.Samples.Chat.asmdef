@@ -1,0 +1,5 @@
+{
+  "name": "Peerova.Samples.Chat",
+  "references": ["Peerova.Runtime"],
+  "autoReferenced": false
+}

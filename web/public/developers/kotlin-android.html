@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="vi" data-lang="vi" data-title-en="Kotlin / Android — Peerova SDK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotlin / Android — SDK Peerova</title>
+<meta name="description" content="Peerova SDK for Kotlin / Android: install, quick start, events, errors and troubleshooting.">
+<meta name="theme-color" content="#070A12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kotlin / Android — Peerova SDK">
+<meta property="og:description" content="Peerova SDK for Kotlin / Android: install, quick start, events, errors and troubleshooting.">
+<meta property="og:image" content="/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/developers/kotlin-android">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/devdocs.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap docs-layout dev-docs">
+<nav class="docs-nav" aria-label="Kotlin / Android — Peerova SDK"><h4><a href="/developers"><span lang="vi">← Lập trình viên</span><span lang="en">← Developers</span></a></h4><div lang="vi"><h4>Kotlin / Android</h4><a href="#chọn-cách-tích-hợp">Chọn cách tích hợp</a><a href="#yêu-cầu">Yêu cầu</a><a href="#đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</a><a href="#cài-đặt-trên-android">Cài đặt trên Android</a><a href="#bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</a><a href="#gửi-reliable-hay-unreliable">Gửi reliable hay unreliable</a><a href="#nhận-sự-kiện">Nhận sự kiện</a><a href="#quy-tắc-thread">Quy tắc thread</a><a href="#ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</a><a href="#xử-lý-lỗi">Xử lý lỗi</a><a href="#cấu-hình">Cấu hình</a><a href="#game-có-sẵn-chạy-peerova-ẩn-jvm-desktop">Game có sẵn: chạy peerova ẩn (JVM desktop)</a><a href="#máy-chủ-game">Máy chủ game</a><a href="#bảo-mật">Bảo mật</a><a href="#khắc-phục-sự-cố">Khắc phục sự cố</a><a href="#faq">FAQ</a><a href="#trạng-thái-kiểm-thử">Trạng thái kiểm thử</a></div><div lang="en"><h4>Kotlin / Android</h4><a href="#choosing-an-integration">Choosing an integration</a><a href="#requirements">Requirements</a><a href="#where-to-put-the-native-libraries">Where to put the native libraries</a><a href="#android-setup">Android setup</a><a href="#5-minute-quick-start">5-minute quick start</a><a href="#reliable-vs-unreliable">Reliable vs unreliable</a><a href="#receiving-events">Receiving events</a><a href="#threading-rules">Threading rules</a><a href="#disconnect-and-cleanup">Disconnect and cleanup</a><a href="#error-handling">Error handling</a><a href="#configuration">Configuration</a><a href="#existing-game-run-peerova-hidden-desktop-jvm">Existing game: run peerova hidden (desktop JVM)</a><a href="#game-servers">Game servers</a><a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq-1">FAQ</a><a href="#test-status">Test status</a></div></nav>
+<article class="doc mdoc">
+<header class="dev-head">
+<div class="eyebrow"><a href="/developers"><span lang="vi">Lập trình viên</span><span lang="en">Developers</span></a> / Kotlin / Android</div>
+<h1>Peerova cho Kotlin / Android</h1>
+<div class="hero-cta"><a class="btn btn-primary" id="dev-download" href="/download?sdk=java#sdk"><span lang="vi">Tải SDK cho nền tảng này</span><span lang="en">Download this SDK</span></a><a class="btn" href="/developers#guide"><span lang="vi">Hướng dẫn chung</span><span lang="en">Developer guide</span></a></div>
+</header>
+<section class="md-doc">
+
+<div lang="vi"><p>API Kotlin (<code>dev.peerova.kt</code>) cho Peerova: kết nối P2P trực tiếp, mã hoá đầu-cuối. Đây là lớp bọc trên binding JNI
+của Java trong <a href="/developers/java">Java</a> (<code>dev.peerova.Peerova</code> + <code>peerova_jni.c</code>). Cùng một mã chạy trên JVM
+(Kotlin desktop/server) và Android (API 21+).</p>
+<p>Khái niệm (server, client, ticket, connect code, channel, sự kiện) và toàn bộ C API: <a href="/developers">Developer Guide</a>.
+Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="chọn-cách-tích-hợp">Chọn cách tích hợp</h3>
+<ul><li><strong>Android:</strong> chỉ dùng SDK (tình huống 3/4 — game mới hoặc host trong game). Android không chạy được công cụ dòng lệnh <code>peerova</code>
+như process con, nên không có cách &quot;game có sẵn chạy peerova ẩn&quot; trên Android.</li><li><strong>Kotlin trên JVM desktop/server</strong> (Windows, Linux, macOS): dùng SDK như trên, hoặc — nếu game đã có code socket TCP/UDP — chạy
+<code>peerova client</code> ẩn rồi kết nối <code>127.0.0.1</code> (tình huống 2): xem <a href="#game-có-sẵn-chạy-peerova-ẩn-jvm-desktop">Game có sẵn: chạy peerova ẩn</a>.</li><li>Bảng đầy đủ 4 tình huống: <a href="/developers#1-chọn-cách-tích-hợp">Chọn cách tích hợp</a>.</li></ul>
+<p><strong>Người chơi không phải gõ gì:</strong> nhúng ticket vào app, hoặc tải ticket mới nhất từ URL của bạn khi khởi động; mã 6 ký tự chỉ
+dùng để mời bạn bè vào phòng do người chơi mở. Chi tiết: <a href="/developers#2-người-chơi-không-phải-gõ-gì">Người chơi không phải gõ gì</a>.</p>
+<pre><code>kotlin-android/
+├── test.sh                         test trên JVM (kotlinc + JDK)          → &quot;kotlin PASS: ...&quot;
+├── test/PeerovaKtTest.kt
+├── examples/ChatDemo.kt            ví dụ chat + đồng bộ vị trí (chạy trên JVM)
+└── peerova/                        module thư viện Android (chép hoặc include)
+    ├── build.gradle.kts            AGP + CMake + jniLibs + mã Java từ ../../java/src
+    ├── consumer-rules.pro          luật giữ lớp cho R8 (lớp Event được tạo từ JNI)
+    └── src/main/
+        ├── AndroidManifest.xml     quyền INTERNET
+        ├── kotlin/dev/peerova/kt/Peerova.kt       PeerovaServer / PeerovaClient / PeerovaEvent
+        ├── kotlin/dev/peerova/kt/PeerovaFlow.kt   coroutines (tuỳ chọn): eventFlow(), startAsync()
+        ├── cpp/CMakeLists.txt      build libpeerova_jni.so cho từng ABI, link với libpeerova.so có sẵn
+        └── jniLibs/&lt;abi&gt;/libpeerova.so            (bạn đặt vào, xem dưới)</code></pre>
+<h3 id="yêu-cầu">Yêu cầu</h3>
+<ul><li>Kotlin 1.8+ (đã kiểm tra với Kotlin 2.x), JVM 8+. Coroutines (<code>PeerovaFlow.kt</code>) cần <code>kotlinx-coroutines</code> 1.6+ (tuỳ chọn).</li><li>Android: minSdk 21, Android Gradle Plugin + NDK r23 trở lên nếu để Gradle build <code>libpeerova_jni.so</code> (cách A bên dưới).</li><li>Desktop/JVM: <code>java/peerova.jar</code> của gói SDK (một file, có sẵn thư viện native cho Windows x86_64 — kèm bản legacy cho Windows 7 /
+8.1 / Server 2012 — và Linux x86_64, tự giải nén vào thư mục cache của người dùng) + hai file <code>.kt</code>. Xem <a href="/developers/java">Java</a>.</li></ul>
+<h3 id="đặt-thư-viện-native-ở-đâu">Đặt thư viện native ở đâu</h3>
+<div class="table-wrap"><table><thead><tr><th>Nền tảng</th><th>Tệp</th><th>Vị trí</th></tr></thead><tbody><tr><td>Android</td><td><code>libpeerova.so</code> + <code>libpeerova_jni.so</code> cho từng ABI</td><td>liên hệ Peerova để nhận bản build Android. Đặt vào <code>src/main/jniLibs/&lt;abi&gt;/</code> (<code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>); APK cuối cùng chứa <code>lib/&lt;abi&gt;/libpeerova.so</code> và <code>lib/&lt;abi&gt;/libpeerova_jni.so</code></td></tr><tr><td>Linux / Windows x86_64 (JVM)</td><td>—</td><td>không cần đặt gì: có sẵn trong <code>peerova.jar</code>. Muốn tự đặt thư viện: xem <a href="/developers/java">Java</a>. <strong>Không</strong> cần <code>wintun.dll</code> (chỉ công cụ dòng lệnh <code>peerova</code> cần cho chế độ VPN)</td></tr><tr><td>macOS (JVM)</td><td><code>libpeerova.dylib</code> + <code>libpeerova_jni.dylib</code></td><td>liên hệ Peerova; trong app bundle đặt ở <code>Contents/Frameworks</code></td></tr><tr><td>iOS</td><td>—</td><td>Kotlin/JNI không dùng trên iOS; liên hệ Peerova (thư viện tĩnh <code>libpeerova.a</code>, binding Swift)</td></tr></tbody></table></div>
+<h3 id="cài-đặt-trên-android">Cài đặt trên Android</h3>
+<p><strong>Cách A — dùng module <code>:peerova</code> (Gradle build <code>libpeerova_jni.so</code> bằng CMake, cần NDK):</strong></p>
+<ol><li>Đặt <code>libpeerova.so</code> của từng ABI vào <code>bindings/kotlin-android/peerova/src/main/jniLibs/&lt;abi&gt;/</code>.
+Xoá ABI bạn không có khỏi <code>abiFilters</code> trong <code>peerova/build.gradle.kts</code>.</li><li>Include module:
+<pre><code class="language-kotlin">// settings.gradle.kts
+include(&quot;:peerova&quot;)
+project(&quot;:peerova&quot;).projectDir = file(&quot;&lt;thư mục SDK&gt;/bindings/kotlin-android/peerova&quot;)
+// app/build.gradle.kts
+dependencies { implementation(project(&quot;:peerova&quot;)) }</code></pre>
+<p>Nếu chép module ra khỏi gói SDK, truyền <code>-DPEEROVA_REPO=&lt;thư mục SDK&gt;</code> cho CMake (cần <code>bindings/java/peerova_jni.c</code> và <code>bindings/c/peerova.h</code>).</p></li></ol>
+<p><strong>Cách B — không cần NDK:</strong> đặt cả <code>libpeerova.so</code> và <code>libpeerova_jni.so</code> (bản build sẵn) vào
+<code>app/src/main/jniLibs/&lt;abi&gt;/</code>, chép <code>../java/src/dev/peerova/Peerova.java</code>, <code>../java/src/dev/peerova/NativeLoader.java</code> và hai file <code>.kt</code> vào app, thêm nội dung
+<code>peerova/consumer-rules.pro</code> vào luật R8 của app.</p>
+<p>Cả hai cách:</p>
+<ul><li>Quyền <code>android.permission.INTERNET</code> là bắt buộc (cách A tự gộp từ manifest của module; cách B tự thêm vào <code>AndroidManifest.xml</code>).</li><li>Luật R8/ProGuard: lớp <code>dev.peerova.Peerova$Event</code> được tạo từ mã C, phải giữ nguyên (<code>consumer-rules.pro</code>).</li><li><strong>Không</strong> gọi <code>PeerovaServer.start</code> hay <code>poll(timeout)</code> trên main thread (start chặn tới ~3 giây): dùng <code>startAsync</code>,
+<code>Dispatchers.IO</code> hoặc thread nền. <code>PeerovaClient.connect</code> với ticket trả về ngay; với connect code nó tra mã trên
+website Peerova (một request HTTPS) nên cũng phải gọi ngoài main thread.</li><li><code>CMakeLists.txt</code> link <code>libpeerova_jni.so</code> với căn trang 16 KB (yêu cầu cho app nhắm Android 15+).</li></ul>
+<h3 id="bắt-đầu-nhanh-5-phút">Bắt đầu nhanh (5 phút)</h3>
+<p>Server:</p>
+<pre><code class="language-kotlin">import dev.peerova.kt.*
+
+val srv = PeerovaServer.startAsync(mapOf(&quot;port&quot; to 47000, &quot;key_file&quot; to &quot;$filesDir/server.key&quot;))  // trong coroutine
+println(srv.ticket)                     // &quot;pvt_...&quot; — gửi cho client
+srv.startPolling(ContextCompat.getMainExecutor(context)) { ev -&gt;   // listener chạy trên UI thread
+    when (ev) {
+        is PeerovaEvent.Connected     -&gt; srv.send(ev.peer, &quot;chào&quot;)
+        is PeerovaEvent.Message       -&gt; Log.d(&quot;p2p&quot;, &quot;${ev.peer} ch${ev.channel}: ${ev.text}&quot;)
+        is PeerovaEvent.Disconnected  -&gt; Log.d(&quot;p2p&quot;, &quot;rời: ${ev.reason}&quot;)
+        is PeerovaEvent.ConnectFailed -&gt; {}
+    }
+}
+// ... srv.close() dừng vòng poll trước rồi giải phóng node</code></pre>
+<p>Trên Android, đặt <code>key_file</code> trong <code>filesDir</code> (thư mục làm việc của app không ghi được). Ticket ổn định với cùng <code>key_file</code>.</p>
+<p>Connect code: khởi động server với <code>&quot;app&quot;</code> (mã project trên website Peerova) và <code>&quot;share&quot;</code>, rồi đọc <code>srv.roomCode</code>
+định kỳ tới khi khác <code>null</code> (website cấp mã ngay sau khi server khởi động):</p>
+<pre><code class="language-kotlin">val srv = PeerovaServer.startAsync(mapOf(
+    &quot;app&quot; to &quot;prj_xxx&quot;,
+    &quot;share&quot; to mapOf(&quot;name&quot; to &quot;Phòng của Lan&quot;, &quot;public&quot; to true, &quot;max&quot; to 8)))
+val code: String? = srv.roomCode        // ví dụ &quot;K7Q2XD&quot;, hoặc null nếu chưa có</code></pre>
+<p>Client — truyền ticket <strong>hoặc</strong> connect code 6 ký tự:</p>
+<pre><code class="language-kotlin">lifecycleScope.launch {
+    val cli = withContext(Dispatchers.IO) { PeerovaClient.connect(ticketOrCode) }   // connect code: cần tra website
+    cli.eventFlow().collect { ev -&gt;                        // thu thập trên Main
+        when (ev) {
+            is PeerovaEvent.Connected     -&gt; cli.send(ev.peer, &quot;xin chào&quot;)
+            is PeerovaEvent.Message       -&gt; show(ev.text)
+            is PeerovaEvent.ConnectFailed -&gt; showError(ev.reason)
+            is PeerovaEvent.Disconnected  -&gt; {}
+        }
+    }
+}</code></pre>
+<p>Kết nối là tự động: thử kết nối trực tiếp trước; khi mạng chặn kết nối trực tiếp, Peerova tự dùng <strong>đường mã hoá tự động</strong> (vẫn mã hoá đầu-cuối).</p>
+<p>Ví dụ đầy đủ: <span class="mdoc-ref"><code>examples/ChatDemo.kt</code></span> (chat + đồng bộ vị trí 20 Hz, chạy trên JVM). Cách chạy ở đầu file.</p>
+<h3 id="gửi-reliable-hay-unreliable">Gửi reliable hay unreliable</h3>
+<p><code>send(peer, data, channel = 0, reliable = true)</code> — <code>channel</code> từ 0 đến 255; có overload cho <code>String</code> và <code>ByteArray</code>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code></th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Đảm bảo</td><td>tới nơi, đúng thứ tự trong cùng channel</td><td>có thể mất hoặc đảo thứ tự</td></tr><tr><td>Kích thước</td><td>có thể lớn</td><td>tối đa <strong>1180 byte</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>); lớn hơn bị từ chối</td></tr><tr><td>Dùng cho</td><td>chat, inventory, RPC, khối dữ liệu file</td><td>input, vị trí, trạng thái realtime kiểu voice — gói mới thay gói cũ</td></tr></tbody></table></div>
+<p>Các channel độc lập: một tin reliable bị chậm trên channel 0 không chặn channel 1.</p>
+<h3 id="nhận-sự-kiện">Nhận sự kiện</h3>
+<p><code>PeerovaEvent</code> là sealed class: <code>Connected(peer)</code>, <code>Message(peer, channel, reliable, data)</code> (+ <code>text</code>),
+<code>Disconnected(peer, reason)</code>, <code>ConnectFailed(reason)</code> (chỉ client). Payload là bản sao, giữ lại thoải mái. Ba cách nhận:</p>
+<ul><li><code>poll(timeoutMs)</code> / <code>events(idleMs)</code>: kéo thủ công (game loop: <code>poll()</code> không chặn mỗi frame).</li><li><code>startPolling(executor) { ev -&gt; }</code>: thread nền poll, gọi listener trên <code>executor</code> (Android: <code>ContextCompat.getMainExecutor(context)</code>).
+<code>close()</code> của node tự dừng vòng này.</li><li><code>eventFlow()</code> (coroutines): Flow lạnh, poll trên <code>Dispatchers.IO</code>, phát trong context của collector.</li></ul>
+<p>Chỉ dùng <strong>một</strong> cách cho mỗi node (sự kiện bị tiêu thụ khi đọc).</p>
+<h3 id="quy-tắc-thread">Quy tắc thread</h3>
+<p><code>send</code>, <code>poll</code>, <code>disconnect</code>, <code>peerCount</code> an toàn khi gọi từ nhiều thread. Chỉ một vòng poll cho mỗi node.
+Không bao giờ <code>close()</code> khi thread khác đang ở trong <code>poll</code>/<code>send</code>: huỷ coroutine đang collect <code>eventFlow()</code> trước khi <code>close()</code>
+(vòng <code>startPolling</code> thì <code>close()</code> tự dừng).</p>
+<h3 id="ngắt-kết-nối-và-dọn-dẹp">Ngắt kết nối và dọn dẹp</h3>
+<ul><li><code>disconnect(peer)</code> đóng một kết nối (sau đó có <code>Disconnected</code>).</li><li><code>close()</code> (hoặc <code>use { }</code>) ngắt mọi peer và giải phóng node; gọi nhiều lần không sao. Trên Android nên đóng trong <code>onDestroy</code>
+(hoặc khi <code>ViewModel.onCleared</code>). Sau khi đóng, mọi phương thức ném <code>IllegalStateException</code>.</li></ul>
+<h3 id="xử-lý-lỗi">Xử lý lỗi</h3>
+<ul><li>Lỗi native ném <code>PeerovaException</code> (= <code>dev.peerova.Peerova.PeerovaException</code>): <code>e.code</code> là mã lỗi ổn định (<code>Peerova.E_TOO_LARGE</code>,
+<code>E_UNKNOWN_PEER</code>, <code>E_CODE_NOT_FOUND</code>…, hằng số trong <code>dev.peerova.Peerova</code>; bảng đầy đủ: <a href="/developers#mã-lỗi">Mã lỗi</a>);
+<code>message</code> là văn bản tiếng Anh <code>&quot;E_NAME: ...&quot;</code>.</li><li><code>trySend(...)</code> trả <code>false</code> thay vì ném ngoại lệ.</li><li>Lỗi kết nối tới qua sự kiện <code>ConnectFailed(reason)</code>, không phải ngoại lệ. Mã lỗi: <code>ev.errorCode</code> (cũng có ở <code>Disconnected</code>), ví dụ
+<code>if (ev.errorCode == Peerova.E_TIMEOUT) …</code>.</li><li><code>UnsatisfiedLinkError</code> khi nạp lần đầu: thiếu <code>libpeerova.so</code>/<code>libpeerova_jni.so</code> cho ABI của thiết bị.</li></ul>
+<h3 id="cấu-hình">Cấu hình</h3>
+<p>Server (<code>PeerovaServer.start(map)</code> hoặc <code>start(json)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Khoá</th><th>Mặc định</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>cổng lắng nghe; <code>0</code> = cổng ngẫu nhiên</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>file khoá định danh server; cùng khoá ⇒ cùng ticket. Được tạo nếu chưa có</td></tr><tr><td><code>license</code></td><td>—</td><td>license key <code>PVA-...</code>. Không có: chế độ dev, tối đa 3 client</td></tr><tr><td><code>max_ccu</code></td><td>theo license</td><td>giới hạn số client đồng thời</td></tr><tr><td><code>token</code></td><td>—</td><td>bí mật chung; client phải gửi đúng <code>token</code> mới được vào</td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>tự mở cổng trên router qua UPnP</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>ticket riêng tư: ticket không chứa địa chỉ IP của server</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử</td></tr><tr><td><code>app</code></td><td>—</td><td>mã project trên website Peerova (cần cho connect code)</td></tr><tr><td><code>share</code></td><td>—</td><td>map <code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code>: thông tin đăng lên website để nhận connect code</td></tr></tbody></table></div>
+<p>Client (<code>PeerovaClient.connect(ticket, map)</code>): <code>token</code> (phải khớp server), <code>timeout_ms</code> (mặc định <code>20000</code>), <code>key_file</code> (tuỳ chọn:
+file danh tính client, tạo nếu chưa có, thư mục phải tồn tại — Android: <code>&quot;$filesDir/peerova-client.key&quot;</code>; desktop: thư mục dữ liệu ứng dụng,
+ví dụ <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Giữ file thì người chơi giữ cùng danh tính và cùng địa chỉ ổn định trên server giữa các lần
+chạy; chặn theo địa chỉ chỉ có tác dụng khi họ còn giữ file này, muốn chắc chắn hãy dùng tài khoản / token).</p>
+<h3 id="game-có-sẵn-chạy-peerova-ẩn-jvm-desktop">Game có sẵn: chạy peerova ẩn (JVM desktop)</h3>
+<p><strong>Chỉ cho Kotlin trên JVM desktop/server — không dùng được trên Android.</strong> Khi game đã có code socket TCP/UDP và người chơi
+<strong>không được phải chạy gì</strong>: phát hành <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) kèm game (lấy từ <code>lib/&lt;nền tảng&gt;/</code> của gói SDK).
+Game chạy <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (JVM không mở cửa sổ console trên
+Windows), đọc output (UTF-8) từng dòng, coi là <strong>sẵn sàng</strong> khi một dòng chứa chuỗi ASCII <code>server port</code> (công cụ in <code>✔ ĐÃ KẾT NỐI …</code> rồi
+<code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, mỗi <code>--forward</code> một dòng), rồi code socket cũ kết nối <code>127.0.0.1:8888</code>. Thất bại khi process
+thoát trước (mã thoát <code>1</code>, dòng bắt đầu bằng <code>lỗi:</code>) hoặc quá 30 giây (process bị dừng). Process bị dừng khi JVM thoát.
+Cách này không cần <code>peerova.jar</code>. (Bản Kotlin của đoạn Java trong hướng dẫn; đã chạy thử trên Linux.)</p>
+<pre><code class="language-kotlin">// PeerovaTunnel.kt — Kotlin on a desktop JVM (Windows/Linux/macOS), not Android.
+// Runs the bundled `peerova` CLI and waits until the local port is open.
+// The JVM starts console programs without a console window on Windows.
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+class PeerovaTunnel : AutoCloseable {
+    private var proc: Process? = null
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    fun start(
+        exe: String, ticket: String, forward: String, keyFile: File, timeoutMs: Long = 30_000,
+        log: (String) -&gt; Unit = { println(&quot;[peerova] $it&quot;) },
+    ): Boolean {
+        keyFile.absoluteFile.parentFile.mkdirs()                       // the --key folder must exist
+        val p = ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.path)
+            .redirectErrorStream(true)                                 // stdout + stderr in one stream
+            .start()
+        proc = p
+        Runtime.getRuntime().addShutdownHook(Thread { close() })
+
+        val ready = CountDownLatch(1)
+        thread(isDaemon = true, name = &quot;peerova-output&quot;) {
+            try {
+                p.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { line -&gt;
+                    log(line)
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (&quot;server port&quot; in line) ready.countDown()
+                }
+            } catch (_: IOException) { }
+        }
+
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!p.isAlive || System.currentTimeMillis() &gt; deadline) { close(); return false }
+        }
+        return true
+    }
+
+    val isAlive: Boolean get() = proc?.isAlive == true
+
+    override fun close() { proc?.takeIf { it.isAlive }?.destroyForcibly()?.waitFor(2, TimeUnit.SECONDS) }
+}</code></pre>
+<pre><code class="language-kotlin">// Usage (desktop JVM)
+val win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;)
+val appData = if (win) System.getenv(&quot;APPDATA&quot;) else System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;
+val key = File(appData, &quot;MyGame/peerova-client.key&quot;)
+val exe = if (win) &quot;peerova\\peerova.exe&quot; else &quot;peerova/peerova&quot;   // next to your game
+
+val tunnel = PeerovaTunnel()
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888)      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;)
+}</code></pre>
+<ul><li>Linux/macOS: file <code>peerova</code> phải có quyền chạy (<code>chmod +x</code>). Thư mục chứa <code>--key</code> phải tồn tại (code trên tự tạo).</li><li>Nếu cổng 8888 có thể đang bận trên máy người chơi, chọn cổng local khác: <code>tcp:38888=8888</code>.</li><li>Tuỳ chọn khác của <code>peerova client</code>: <code>--reconnect</code>, <code>--token SECRET</code>, <code>--bind IP</code>.</li><li><code>peerova stdio</code> <strong>không</strong> mở cổng local (nó là SDK message dạng JSON lines), nên không dùng cho cách này.</li><li>Chi tiết: <a href="/developers#4-game-tự-chạy-peerova-ẩn-người-chơi-không-chạy-gì">Game tự chạy peerova ẩn</a>.</li></ul>
+<h3 id="máy-chủ-game">Máy chủ game</h3>
+<p>Nhiều cổng trong một process (<code>--expose</code> lặp lại), tách Remote Desktop cho admin và game công khai thành các process riêng, mỗi người
+chơi một địa chỉ <code>127.a.b.c</code> riêng + cấm bằng <code>--banned</code>, ẩn IP máy chủ (<code>--hide-ip</code> / <code>&quot;hide_ip&quot; to true</code>), chế độ VPN:
+<a href="/developers#7-tính-năng-máy-chủ-game">Tính năng máy chủ game</a>.</p>
+<h3 id="bảo-mật">Bảo mật</h3>
+<ul><li><code>server.key</code> là danh tính của server: ai có file này có thể giả làm server của bạn. Giữ bí mật, <strong>không commit</strong> vào git;
+trên Android để trong <code>filesDir</code> (không phải bộ nhớ ngoài).</li><li>Ticket và connect code không phải bí mật: cứ nhúng vào app hoặc chia sẻ cho client.</li><li><code>token</code> và <code>license</code> là bí mật: không nhúng vào APK phát hành công khai nếu không cần.</li><li>Toàn bộ dữ liệu được mã hoá đầu-cuối.</li></ul>
+<h3 id="khắc-phục-sự-cố">Khắc phục sự cố</h3>
+<ul><li>Chẩn đoán mạng: chạy <code>peerova doctor</code> bằng công cụ dòng lệnh <code>peerova</code> (trong <code>lib/&lt;nền tảng&gt;/</code> của gói SDK) trên máy tính cùng mạng.</li><li><code>UnsatisfiedLinkError: dlopen failed: library &quot;libpeerova.so&quot; not found</code>: thiếu file trong <code>jniLibs/&lt;abi&gt;/</code> cho ABI của thiết bị
+(emulator thường là <code>x86_64</code>), hoặc tên file sai.</li><li>Ứng dụng đứng hình/ANR: đang gọi <code>start</code> hoặc <code>poll(timeout)</code> trên main thread.</li><li><code>ConnectFailed</code> sau khoảng 20 giây (timeout): server chưa chạy, ticket/code sai, <code>token</code> không khớp, hoặc thiếu quyền <code>INTERNET</code>.</li><li>Client thứ 4 bị từ chối: server đang ở chế độ dev (không có <code>license</code>), tối đa 3 client.</li><li><code>PeerovaException</code> khi gửi unreliable: payload vượt 1180 byte — chia nhỏ hoặc gửi reliable.</li></ul>
+<h3 id="faq">FAQ</h3>
+<ul><li><strong>Người chơi có phải gõ mã không?</strong> Không. Nhúng ticket vào app hoặc tải từ URL của bạn; mã 6 ký tự chỉ để mời bạn bè.</li><li><strong>Trên Android có chạy <code>peerova client</code> ẩn được không?</strong> Không — Android không chạy được công cụ dòng lệnh như process con; dùng SDK.</li><li><strong>Ticket có phải bí mật không?</strong> Không; <code>server.key</code>, <code>license</code>, <code>token</code> mới là bí mật.</li><li><strong>Kết nối không được?</strong> Chạy <code>peerova doctor</code> trên máy tính cùng mạng. Thêm: <a href="/developers#15-khắc-phục-sự-cố">Khắc phục sự cố</a> · <a href="/developers#16-faq">FAQ</a>.</li></ul>
+<h3 id="trạng-thái-kiểm-thử">Trạng thái kiểm thử</h3>
+<ul><li>Test JVM (<code>./test.sh</code>): PASS (Kotlin 2.x, JDK 21, kotlinx-coroutines 1.9).</li><li>Android: binding Java/Kotlin đã chạy round-trip trong process trên emulator Android 16 x86_64 (qua <code>app_process</code>).
+Build Gradle/AGP đầy đủ của module chưa được kiểm thử.</li></ul></div>
+<div lang="en"><p>Kotlin API (<code>dev.peerova.kt</code>) for Peerova: direct P2P connections, end-to-end encrypted. It wraps the Java JNI binding
+in <a href="/developers/java">Java</a> (<code>dev.peerova.Peerova</code> + <code>peerova_jni.c</code>). The same code runs on the JVM (desktop/server Kotlin)
+and on Android (API 21+).</p>
+<p>Concepts (server, client, ticket, connect code, channels, events) and the full C API: <a href="/developers">Developer Guide</a>.
+Website: <a href="/" rel="noopener"><span class="site-origin" data-origin="">https://…</span></a></p>
+<h3 id="choosing-an-integration">Choosing an integration</h3>
+<ul><li><strong>Android:</strong> SDK only (scenarios 3/4 — new game or host-in-game). Android can&#39;t run the <code>peerova</code> command-line tool as a child
+process, so the &quot;existing game runs peerova hidden&quot; pattern is not available on Android.</li><li><strong>Kotlin on a desktop/server JVM</strong> (Windows, Linux, macOS): use the SDK as well, or — if the game already has TCP/UDP socket code —
+start <code>peerova client</code> hidden and connect to <code>127.0.0.1</code> (scenario 2): see <a href="#existing-game-run-peerova-hidden-desktop-jvm">Existing game: run peerova hidden</a>.</li><li>All 4 scenarios: <a href="/developers#1-choosing-an-integration">Choosing an integration</a>.</li></ul>
+<p><strong>Players never type anything:</strong> embed the ticket in the app, or fetch the latest ticket from your own URL at startup; 6-character
+codes are only for inviting friends to player-hosted rooms. Details: <a href="/developers#2-players-never-type-anything">Players never type anything</a>.</p>
+<pre><code>kotlin-android/
+├── test.sh                         JVM test (kotlinc + JDK)          → &quot;kotlin PASS: ...&quot;
+├── test/PeerovaKtTest.kt
+├── examples/ChatDemo.kt            chat + position-sync example (runs on the JVM)
+└── peerova/                        Android library module (copy or include it)
+    ├── build.gradle.kts            AGP + CMake + jniLibs + Java sources from ../../java/src
+    ├── consumer-rules.pro          R8 keep rules for the JNI-constructed Event class
+    └── src/main/
+        ├── AndroidManifest.xml     INTERNET permission
+        ├── kotlin/dev/peerova/kt/Peerova.kt       PeerovaServer / PeerovaClient / PeerovaEvent
+        ├── kotlin/dev/peerova/kt/PeerovaFlow.kt   optional coroutines: eventFlow(), startAsync()
+        ├── cpp/CMakeLists.txt      builds libpeerova_jni.so per ABI, links the prebuilt libpeerova.so
+        └── jniLibs/&lt;abi&gt;/libpeerova.so            (you provide it, see below)</code></pre>
+<h3 id="requirements">Requirements</h3>
+<ul><li>Kotlin 1.8+ (tested with Kotlin 2.x), JVM 8+. Coroutines (<code>PeerovaFlow.kt</code>) need <code>kotlinx-coroutines</code> 1.6+ (optional).</li><li>Android: minSdk 21, Android Gradle Plugin + NDK r23 or newer if Gradle builds <code>libpeerova_jni.so</code> (option A below).</li><li>Desktop/JVM: the SDK package&#39;s <code>java/peerova.jar</code> (a single file with the native libraries for Windows x86_64 — plus a legacy build
+for Windows 7 / 8.1 / Server 2012 — and Linux x86_64, auto-extracted to a per-user cache directory) + the two <code>.kt</code> files. See <a href="/developers/java">Java</a>.</li></ul>
+<h3 id="where-to-put-the-native-libraries">Where to put the native libraries</h3>
+<div class="table-wrap"><table><thead><tr><th>Platform</th><th>Files</th><th>Location</th></tr></thead><tbody><tr><td>Android</td><td><code>libpeerova.so</code> + <code>libpeerova_jni.so</code> per ABI</td><td>contact Peerova for Android builds. Put them in <code>src/main/jniLibs/&lt;abi&gt;/</code> (<code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>); the final APK contains <code>lib/&lt;abi&gt;/libpeerova.so</code> and <code>lib/&lt;abi&gt;/libpeerova_jni.so</code></td></tr><tr><td>Linux / Windows x86_64 (JVM)</td><td>—</td><td>nothing to place: included in <code>peerova.jar</code>. To place the libraries yourself see <a href="/developers/java">Java</a>. <code>wintun.dll</code> is <strong>not</strong> needed (only the <code>peerova</code> command-line tool needs it, for VPN mode)</td></tr><tr><td>macOS (JVM)</td><td><code>libpeerova.dylib</code> + <code>libpeerova_jni.dylib</code></td><td>contact Peerova; inside an app bundle put them in <code>Contents/Frameworks</code></td></tr><tr><td>iOS</td><td>—</td><td>Kotlin/JNI is not used on iOS; contact Peerova (static library <code>libpeerova.a</code>, Swift binding)</td></tr></tbody></table></div>
+<h3 id="android-setup">Android setup</h3>
+<p><strong>Option A — use the <code>:peerova</code> module (Gradle builds <code>libpeerova_jni.so</code> with CMake, needs the NDK):</strong></p>
+<ol><li>Put each ABI&#39;s <code>libpeerova.so</code> in <code>bindings/kotlin-android/peerova/src/main/jniLibs/&lt;abi&gt;/</code>.
+Remove ABIs you do not have from <code>abiFilters</code> in <code>peerova/build.gradle.kts</code>.</li><li>Include the module:
+<pre><code class="language-kotlin">// settings.gradle.kts
+include(&quot;:peerova&quot;)
+project(&quot;:peerova&quot;).projectDir = file(&quot;&lt;SDK dir&gt;/bindings/kotlin-android/peerova&quot;)
+// app/build.gradle.kts
+dependencies { implementation(project(&quot;:peerova&quot;)) }</code></pre>
+<p>If you copy the module out of the SDK package, pass <code>-DPEEROVA_REPO=&lt;SDK dir&gt;</code> to CMake (it needs <code>bindings/java/peerova_jni.c</code> and <code>bindings/c/peerova.h</code>).</p></li></ol>
+<p><strong>Option B — no NDK:</strong> put both prebuilt <code>libpeerova.so</code> and <code>libpeerova_jni.so</code> in <code>app/src/main/jniLibs/&lt;abi&gt;/</code>,
+copy <code>../java/src/dev/peerova/Peerova.java</code>, <code>../java/src/dev/peerova/NativeLoader.java</code> and the two <code>.kt</code> files into your app, and add the contents of
+<code>peerova/consumer-rules.pro</code> to your app&#39;s R8 rules.</p>
+<p>Either way:</p>
+<ul><li>The <code>android.permission.INTERNET</code> permission is required (option A merges it from the module manifest; with option B add it to your <code>AndroidManifest.xml</code>).</li><li>R8/ProGuard: <code>dev.peerova.Peerova$Event</code> is constructed from C code and must be kept (<code>consumer-rules.pro</code>).</li><li><strong>Do not</strong> call <code>PeerovaServer.start</code> or <code>poll(timeout)</code> on the main thread (start blocks up to ~3 s): use <code>startAsync</code>,
+<code>Dispatchers.IO</code> or a background thread. <code>PeerovaClient.connect</code> with a ticket returns immediately; with a connect
+code it looks the code up on the Peerova website (one HTTPS request), so call it off the main thread too.</li><li><code>CMakeLists.txt</code> links <code>libpeerova_jni.so</code> with 16 KB page alignment (required for apps targeting Android 15+).</li></ul>
+<h3 id="5-minute-quick-start">5-minute quick start</h3>
+<p>Server:</p>
+<pre><code class="language-kotlin">import dev.peerova.kt.*
+
+val srv = PeerovaServer.startAsync(mapOf(&quot;port&quot; to 47000, &quot;key_file&quot; to &quot;$filesDir/server.key&quot;))  // in a coroutine
+println(srv.ticket)                     // &quot;pvt_...&quot; — give it to clients
+srv.startPolling(ContextCompat.getMainExecutor(context)) { ev -&gt;   // listener runs on the UI thread
+    when (ev) {
+        is PeerovaEvent.Connected     -&gt; srv.send(ev.peer, &quot;welcome&quot;)
+        is PeerovaEvent.Message       -&gt; Log.d(&quot;p2p&quot;, &quot;${ev.peer} ch${ev.channel}: ${ev.text}&quot;)
+        is PeerovaEvent.Disconnected  -&gt; Log.d(&quot;p2p&quot;, &quot;left: ${ev.reason}&quot;)
+        is PeerovaEvent.ConnectFailed -&gt; {}
+    }
+}
+// ... srv.close() stops the poll loop first, then frees the node</code></pre>
+<p>On Android, put <code>key_file</code> in <code>filesDir</code> (the process working directory is not writable). The ticket is stable for the same <code>key_file</code>.</p>
+<p>Connect code: start the server with <code>&quot;app&quot;</code> (your project id from the Peerova website) and <code>&quot;share&quot;</code>, then read
+<code>srv.roomCode</code> periodically until it is non-null (the website assigns it shortly after the server starts):</p>
+<pre><code class="language-kotlin">val srv = PeerovaServer.startAsync(mapOf(
+    &quot;app&quot; to &quot;prj_xxx&quot;,
+    &quot;share&quot; to mapOf(&quot;name&quot; to &quot;Lan&#39;s room&quot;, &quot;public&quot; to true, &quot;max&quot; to 8)))
+val code: String? = srv.roomCode        // e.g. &quot;K7Q2XD&quot;, or null if not available yet</code></pre>
+<p>Client — pass the ticket <strong>or</strong> the 6-character connect code:</p>
+<pre><code class="language-kotlin">lifecycleScope.launch {
+    val cli = withContext(Dispatchers.IO) { PeerovaClient.connect(ticketOrCode) }   // a code needs a website lookup
+    cli.eventFlow().collect { ev -&gt;                        // collected on Main
+        when (ev) {
+            is PeerovaEvent.Connected     -&gt; cli.send(ev.peer, &quot;hello&quot;)
+            is PeerovaEvent.Message       -&gt; show(ev.text)
+            is PeerovaEvent.ConnectFailed -&gt; showError(ev.reason)
+            is PeerovaEvent.Disconnected  -&gt; {}
+        }
+    }
+}</code></pre>
+<p>Connections are automatic: direct first; when a network blocks direct connections Peerova uses the <strong>automatic encrypted route</strong> (still end-to-end encrypted).</p>
+<p>Complete example: <span class="mdoc-ref"><code>examples/ChatDemo.kt</code></span> (chat + 20 Hz position sync, runs on the JVM). How to run is at the top of the file.</p>
+<h3 id="reliable-vs-unreliable">Reliable vs unreliable</h3>
+<p><code>send(peer, data, channel = 0, reliable = true)</code> — <code>channel</code> is 0 to 255; overloads for <code>String</code> and <code>ByteArray</code>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>reliable = true</code></th><th><code>reliable = false</code></th></tr></thead><tbody><tr><td>Guarantee</td><td>delivered, in order within the channel</td><td>may be lost or reordered</td></tr><tr><td>Size</td><td>can be large</td><td>at most <strong>1180 bytes</strong> (<code>MAX_UNRELIABLE_PAYLOAD</code>); larger is rejected</td></tr><tr><td>Use for</td><td>chat, inventory, RPCs, file chunks</td><td>inputs, positions, voice-like realtime state — newer packets replace older ones</td></tr></tbody></table></div>
+<p>Channels are independent: a delayed reliable message on channel 0 does not block channel 1.</p>
+<h3 id="receiving-events">Receiving events</h3>
+<p><code>PeerovaEvent</code> is a sealed class: <code>Connected(peer)</code>, <code>Message(peer, channel, reliable, data)</code> (+ <code>text</code>),
+<code>Disconnected(peer, reason)</code>, <code>ConnectFailed(reason)</code> (client only). Payloads are copies and may be kept. Three ways to receive:</p>
+<ul><li><code>poll(timeoutMs)</code> / <code>events(idleMs)</code>: pull manually (game loop: non-blocking <code>poll()</code> each frame).</li><li><code>startPolling(executor) { ev -&gt; }</code>: a background thread polls and calls the listener on <code>executor</code> (Android: <code>ContextCompat.getMainExecutor(context)</code>).
+The node&#39;s <code>close()</code> stops this loop.</li><li><code>eventFlow()</code> (coroutines): cold Flow, polls on <code>Dispatchers.IO</code>, emits in the collector&#39;s context.</li></ul>
+<p>Use only <strong>one</strong> of them per node (events are consumed when read).</p>
+<h3 id="threading-rules">Threading rules</h3>
+<p><code>send</code>, <code>poll</code>, <code>disconnect</code>, <code>peerCount</code> are safe to call from multiple threads. One poll loop per node.
+Never <code>close()</code> while another thread is inside <code>poll</code>/<code>send</code>: cancel the coroutine collecting <code>eventFlow()</code> before <code>close()</code>
+(a <code>startPolling</code> loop is stopped by <code>close()</code> itself).</p>
+<h3 id="disconnect-and-cleanup">Disconnect and cleanup</h3>
+<ul><li><code>disconnect(peer)</code> closes one connection (a <code>Disconnected</code> follows).</li><li><code>close()</code> (or <code>use { }</code>) disconnects all peers and frees the node; calling it twice is fine. On Android close it in <code>onDestroy</code>
+(or <code>ViewModel.onCleared</code>). After closing, every method throws <code>IllegalStateException</code>.</li></ul>
+<h3 id="error-handling">Error handling</h3>
+<ul><li>Native failures throw <code>PeerovaException</code> (= <code>dev.peerova.Peerova.PeerovaException</code>): <code>e.code</code> is a stable error code (<code>Peerova.E_TOO_LARGE</code>,
+<code>E_UNKNOWN_PEER</code>, <code>E_CODE_NOT_FOUND</code>, ..., constants in <code>dev.peerova.Peerova</code>; full table: <a href="/developers#error-codes">Error codes</a>);
+<code>message</code> is English text <code>&quot;E_NAME: ...&quot;</code>.</li><li><code>trySend(...)</code> returns <code>false</code> instead of throwing.</li><li>Connection failures arrive as a <code>ConnectFailed(reason)</code> event, not as an exception. Error code: <code>ev.errorCode</code> (also on <code>Disconnected</code>), e.g.
+<code>if (ev.errorCode == Peerova.E_TIMEOUT) …</code>.</li><li><code>UnsatisfiedLinkError</code> on first load: <code>libpeerova.so</code>/<code>libpeerova_jni.so</code> missing for the device&#39;s ABI.</li></ul>
+<h3 id="configuration">Configuration</h3>
+<p>Server (<code>PeerovaServer.start(map)</code> or <code>start(json)</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>port</code></td><td><code>47000</code></td><td>listen port; <code>0</code> = random port</td></tr><tr><td><code>key_file</code></td><td><code>&quot;server.key&quot;</code></td><td>server identity key file; same key ⇒ same ticket. Created if missing</td></tr><tr><td><code>license</code></td><td>—</td><td><code>PVA-...</code> license key. Without it: dev mode, max 3 clients</td></tr><tr><td><code>max_ccu</code></td><td>from license</td><td>cap on concurrent clients</td></tr><tr><td><code>token</code></td><td>—</td><td>shared secret; clients must present the same <code>token</code></td></tr><tr><td><code>upnp</code></td><td><code>true</code></td><td>open the port on the router via UPnP</td></tr><tr><td><code>private</code></td><td><code>false</code></td><td>private ticket: the ticket does not contain the server&#39;s IP addresses</td></tr><tr><td><code>hide_ip</code></td><td><code>false</code></td><td>Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial</td></tr><tr><td><code>app</code></td><td>—</td><td>project id from the Peerova website (needed for connect codes)</td></tr><tr><td><code>share</code></td><td>—</td><td>map <code>{&quot;name&quot;,&quot;public&quot;,&quot;max&quot;,&quot;mode&quot;,&quot;region&quot;}</code>: listing published on the website to get a connect code</td></tr></tbody></table></div>
+<p>Client (<code>PeerovaClient.connect(ticket, map)</code>): <code>token</code> (must match the server), <code>timeout_ms</code> (default <code>20000</code>), <code>key_file</code> (optional:
+the client identity file, created if missing, the folder must exist — Android: <code>&quot;$filesDir/peerova-client.key&quot;</code>; desktop: the user&#39;s
+app-data folder, e.g. <code>&quot;&lt;appdata&gt;/&lt;game&gt;/peerova-client.key&quot;</code>. Keeping it keeps the player&#39;s identity and the same stable address on the
+server across runs; banning by address works per player only while they keep that file — accounts / tokens are the robust way).</p>
+<h3 id="existing-game-run-peerova-hidden-desktop-jvm">Existing game: run peerova hidden (desktop JVM)</h3>
+<p><strong>Kotlin on a desktop/server JVM only — not available on Android.</strong> When the game already has TCP/UDP socket code and players
+<strong>must not run anything</strong>: ship <code>peerova.exe</code> (Windows) / <code>peerova</code> (Linux, macOS) with the game (from the SDK package&#39;s <code>lib/&lt;platform&gt;/</code>).
+The game starts <code>peerova client &lt;TICKET&gt; --forward tcp:8888 --key &lt;appdata&gt;/&lt;game&gt;/peerova-client.key</code> (the JVM opens no console window
+on Windows), reads the output (UTF-8) line by line, treats it as <strong>ready</strong> when a line contains the ASCII text <code>server port</code> (the tool prints
+<code>✔ ĐÃ KẾT NỐI …</code> (&quot;connected&quot;) then <code>✔ Tcp 127.0.0.1:8888 → server port 8888</code>, once per <code>--forward</code>), then the existing socket code connects
+to <code>127.0.0.1:8888</code>. It fails if the process exits first (exit code <code>1</code>, a line starting with <code>lỗi:</code> = &quot;error:&quot;) or after 30 seconds (the
+process is killed). The process is killed when the JVM exits. <code>peerova.jar</code> is not needed for this. (A Kotlin version of the guide&#39;s
+Java snippet; tested on Linux.)</p>
+<pre><code class="language-kotlin">// PeerovaTunnel.kt — Kotlin on a desktop JVM (Windows/Linux/macOS), not Android.
+// Runs the bundled `peerova` CLI and waits until the local port is open.
+// The JVM starts console programs without a console window on Windows.
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+class PeerovaTunnel : AutoCloseable {
+    private var proc: Process? = null
+
+    /** Returns true once the forwarded port is open on 127.0.0.1; false on failure or timeout. */
+    fun start(
+        exe: String, ticket: String, forward: String, keyFile: File, timeoutMs: Long = 30_000,
+        log: (String) -&gt; Unit = { println(&quot;[peerova] $it&quot;) },
+    ): Boolean {
+        keyFile.absoluteFile.parentFile.mkdirs()                       // the --key folder must exist
+        val p = ProcessBuilder(exe, &quot;client&quot;, ticket, &quot;--forward&quot;, forward, &quot;--key&quot;, keyFile.path)
+            .redirectErrorStream(true)                                 // stdout + stderr in one stream
+            .start()
+        proc = p
+        Runtime.getRuntime().addShutdownHook(Thread { close() })
+
+        val ready = CountDownLatch(1)
+        thread(isDaemon = true, name = &quot;peerova-output&quot;) {
+            try {
+                p.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { line -&gt;
+                    log(line)
+                    // &quot;✔ Tcp 127.0.0.1:8888 → server port 8888&quot; = connected and the local port is open
+                    if (&quot;server port&quot; in line) ready.countDown()
+                }
+            } catch (_: IOException) { }
+        }
+
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (!ready.await(100, TimeUnit.MILLISECONDS)) {
+            if (!p.isAlive || System.currentTimeMillis() &gt; deadline) { close(); return false }
+        }
+        return true
+    }
+
+    val isAlive: Boolean get() = proc?.isAlive == true
+
+    override fun close() { proc?.takeIf { it.isAlive }?.destroyForcibly()?.waitFor(2, TimeUnit.SECONDS) }
+}</code></pre>
+<pre><code class="language-kotlin">// Usage (desktop JVM)
+val win = System.getProperty(&quot;os.name&quot;).startsWith(&quot;Windows&quot;)
+val appData = if (win) System.getenv(&quot;APPDATA&quot;) else System.getProperty(&quot;user.home&quot;) + &quot;/.local/share&quot;
+val key = File(appData, &quot;MyGame/peerova-client.key&quot;)
+val exe = if (win) &quot;peerova\\peerova.exe&quot; else &quot;peerova/peerova&quot;   // next to your game
+
+val tunnel = PeerovaTunnel()
+if (tunnel.start(exe, &quot;pvt_...&quot;, &quot;tcp:8888&quot;, key)) {
+    connectToGameServer(&quot;127.0.0.1&quot;, 8888)      // your existing socket code, unchanged
+} else {
+    showError(&quot;Could not reach the server&quot;)
+}</code></pre>
+<ul><li>Linux/macOS: the <code>peerova</code> file must be executable (<code>chmod +x</code>). The <code>--key</code> folder must exist (the code above creates it).</li><li>If port 8888 may be in use on the player&#39;s machine, pick another local port: <code>tcp:38888=8888</code>.</li><li>Other <code>peerova client</code> options: <code>--reconnect</code>, <code>--token SECRET</code>, <code>--bind IP</code>.</li><li><code>peerova stdio</code> does <strong>not</strong> open local ports (it is the message SDK as JSON lines), so it doesn&#39;t fit this pattern.</li><li>Details: <a href="/developers#4-the-game-runs-peerova-hidden-players-run-nothing">The game runs peerova hidden</a>.</li></ul>
+<h3 id="game-servers">Game servers</h3>
+<p>Several ports from one process (repeat <code>--expose</code>), Remote Desktop for admins and the public game as separate processes, a separate
+<code>127.a.b.c</code> address per player + bans with <code>--banned</code>, hiding the server IP (<code>--hide-ip</code> / <code>&quot;hide_ip&quot; to true</code>), VPN mode:
+<a href="/developers#7-game-server-features">Game-server features</a>.</p>
+<h3 id="security">Security</h3>
+<ul><li><code>server.key</code> is the server&#39;s identity: anyone with this file can impersonate your server. Keep it secret, <strong>do not commit</strong> it;
+on Android keep it in <code>filesDir</code> (not external storage).</li><li>The ticket and connect code are not secrets: embed them in the app or share them with clients.</li><li><code>token</code> and <code>license</code> are secrets: do not embed them in a publicly distributed APK unless required.</li><li>All traffic is end-to-end encrypted.</li></ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<ul><li>Network diagnosis: run <code>peerova doctor</code> with the <code>peerova</code> command-line tool (in the SDK package&#39;s <code>lib/&lt;platform&gt;/</code>) on a computer on the same network.</li><li><code>UnsatisfiedLinkError: dlopen failed: library &quot;libpeerova.so&quot; not found</code>: the file is missing from <code>jniLibs/&lt;abi&gt;/</code> for the device&#39;s ABI
+(emulators are usually <code>x86_64</code>), or misnamed.</li><li>UI freezes / ANR: <code>start</code> or <code>poll(timeout)</code> is being called on the main thread.</li><li><code>ConnectFailed</code> after about 20 seconds (timeout): server not running, wrong ticket/code, <code>token</code> mismatch, or missing <code>INTERNET</code> permission.</li><li>The 4th client is refused: the server is in dev mode (no <code>license</code>), max 3 clients.</li><li><code>PeerovaException</code> on an unreliable send: payload larger than 1180 bytes — split it or send it reliably.</li></ul>
+<h3 id="faq-1">FAQ</h3>
+<ul><li><strong>Do players need to type a code?</strong> No. Embed the ticket in the app or fetch it from your URL; 6-character codes are only for inviting friends.</li><li><strong>Can I run <code>peerova client</code> hidden on Android?</strong> No — Android can&#39;t run the command-line tool as a child process; use the SDK.</li><li><strong>Is the ticket a secret?</strong> No; <code>server.key</code>, <code>license</code> and <code>token</code> are.</li><li><strong>Can&#39;t connect?</strong> Run <code>peerova doctor</code> on a computer on the same network. More: <a href="/developers#15-troubleshooting">Troubleshooting</a> · <a href="/developers#16-faq-1">FAQ</a>.</li></ul>
+<h3 id="test-status">Test status</h3>
+<ul><li>JVM test (<code>./test.sh</code>): PASS (Kotlin 2.x, JDK 21, kotlinx-coroutines 1.9).</li><li>Android: the Java/Kotlin binding ran an in-process round trip on an Android 16 x86_64 emulator (via <code>app_process</code>).
+A full Gradle/AGP build of the module has not been tested yet.</li></ul></div>
+</section>
+</article>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>
