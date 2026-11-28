@@ -31,8 +31,8 @@
 <li><b>Tài khoản:</b> email, tên (tuỳ chọn), mật khẩu đã băm PBKDF2. Cookie phiên đăng nhập HttpOnly.</li>
 <li><b>License:</b> chỉ lưu SHA-256 của key, machine id, hostname, phiên bản, IP lúc kích hoạt license (chống lạm dụng).</li>
 <li><b>Telemetry:</b> số đếm tổng hợp (CCU, số kết nối theo phương thức, số lỗi). <b>Không</b> có nội dung dữ liệu game.</li>
-<li><b>Thanh toán:</b> mã đơn, số tiền, mã giao dịch từ cổng thanh toán. Chúng tôi không lưu số thẻ.</li>
-<li><b>Chia sẻ:</b> không bán dữ liệu. Chỉ chia sẻ với cổng thanh toán khi bạn chọn thanh toán.</li>
+<li><b>Kích hoạt:</b> mã lịch sử kích hoạt, gói và thời gian. Chứng từ thanh toán cũ (nếu có) được giữ để đối soát; chúng tôi không lưu số thẻ.</li>
+<li><b>Chia sẻ:</b> không bán dữ liệu. Các gói hiện tại đều miễn phí và không cần chuyển dữ liệu tới cổng thanh toán để kích hoạt.</li>
 <li><b>Xoá dữ liệu:</b> email cho chúng tôi để xoá tài khoản.</li>
 </ul></div>
 <div lang="en">
@@ -40,8 +40,8 @@
 <li><b>Account:</b> email, optional name, PBKDF2-hashed password. HttpOnly session cookie.</li>
 <li><b>Licenses:</b> we store only the SHA-256 of keys, plus machine id, hostname, version and IP at license activation (abuse prevention).</li>
 <li><b>Telemetry:</b> aggregate counters (CCU, connections per method, failures). <b>No</b> game payload data.</li>
-<li><b>Payments:</b> order code, amount, provider transaction id. We never store card numbers.</li>
-<li><b>Sharing:</b> we do not sell data. Payment providers only receive what is needed when you pay.</li>
+<li><b>Activations:</b> activation record code, plan and timestamp. Legacy payment records, if any, are retained for reconciliation. We never store card numbers.</li>
+<li><b>Sharing:</b> we do not sell data. Current plans are free and activation does not require sending data to a payment provider.</li>
 <li><b>Deletion:</b> email us to delete your account.</li>
 </ul></div>
 </div></section>

@@ -14,14 +14,13 @@ const msg = $('#form-msg');
     $('#go').classList.remove('hidden');
     return;
   }
-  if (r.data.trial) {
+  if (r.data.license) {
     // The plaintext key is shown exactly once, on the dashboard; kept only in this tab's sessionStorage.
-    try { sessionStorage.setItem('peerova_new_key', JSON.stringify({ license_id: r.data.trial.license_id, key: r.data.trial.key })); } catch { /* ignore */ }
+    try { sessionStorage.setItem('peerova_new_key', JSON.stringify({ license_id: r.data.license.license_id || r.data.license.id, key: r.data.license.key })); } catch { /* ignore */ }
   }
   msg.className = 'form-msg ok';
-  const days = r.data.trial ? Math.max(1, Math.round((r.data.trial.expires_at - Date.now() / 1000) / 86400)) : 0;
-  msg.textContent = r.data.trial
-    ? tr(`Email đã được xác nhận. Bản dùng thử ${days} ngày đã sẵn sàng — đang mở bảng điều khiển…`, `Email verified. Your ${days}-day trial is ready — opening the dashboard…`)
+  msg.textContent = r.data.license
+    ? tr('Email đã được xác nhận. License miễn phí đã sẵn sàng — đang mở bảng điều khiển…', 'Email verified. Your free license is ready — opening the dashboard…')
     : tr('Email đã được xác nhận. Đang mở bảng điều khiển…', 'Email verified. Opening the dashboard…');
   $('#go').classList.remove('hidden');
   setTimeout(() => { location.href = '/dashboard'; }, 1500);

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { sendMail, mailConfig, dotStuff, encodeHeaderWord, quotedPrintable, buildMessage } from '../src/mail.js';
 import { connectSmtpNode } from '../server/smtp-node.mjs';
 import { startFakeSmtp, decodeHeader, header, parts } from './fake-smtp.mjs';
-import { makeApp } from './helpers.mjs';
+import { historicalOrder, makeApp } from './helpers.mjs';
+import { templates } from '../src/emails.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 const DAY = 86400;
@@ -124,10 +125,11 @@ test('transactional emails: welcome (no full key), order, payment, key regenerat
     assert.match(decodeHeader(header(m.raw, 'Subject')), /Welcome/);
     assert.ok(!m.raw.includes(s.key) && !txt.includes(s.key), 'full license key never emailed');
     assert.ok(txt.includes(s.key.slice(-5)));
-    const o = (await s.u('POST', '/api/v1/orders', { body: { license_id: s.licenseId, plan: 'pro', months: 1, currency: 'VND' } })).data.order;
-    await app.flush();
-    txt = parts(smtp.messages.at(-1).raw)[0].body;
-    assert.ok(txt.includes(`PEEROVA ${o.code}`) && txt.includes('img.vietqr.io'));
+    assert.ok(!/14.day trial|14 ngày|dùng thử/i.test(txt), 'welcome promises permanent free access');
+    const o = (await historicalOrder(app, s, { plan: 'pro' })).order;
+    const view = await s.u('GET', `/api/v1/orders/${o.code}`);
+    const legacyMail = templates.orderCreated({ order: o, payment: view.data.payment, site: 'https://peerova.test' });
+    assert.ok(legacyMail.text.includes(`PEEROVA ${o.code}`) && legacyMail.text.includes('img.vietqr.io'), 'historical payment instructions remain available');
     await app.call('POST', '/api/v1/pay/sepay/webhook', { headers: { authorization: 'Apikey sepay-test-key' }, body: { id: 991, transferType: 'in', transferAmount: 129000, content: `PEEROVA ${o.code}` } });
     await app.flush();
     m = smtp.messages.at(-1);

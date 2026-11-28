@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeApp, mid } from './helpers.mjs';
+import { historicalOrder, makeApp, mid } from './helpers.mjs';
 
 const DAY = 86400;
 const now = () => Math.floor(Date.now() / 1000);
@@ -33,7 +33,7 @@ test('profile update, change password (other sessions dropped), notifications', 
 test('invoice: owner and admin can read, others cannot', async () => {
   const app = await makeApp({ INVOICE_SELLER_NAME: 'PEEROVA Co.' });
   const s = await app.signup('buyer@game.vn');
-  const o = (await s.u('POST', '/api/v1/orders', { body: { license_id: s.licenseId, plan: 'indie', months: 1, currency: 'VND' } })).data.order;
+  const o = (await historicalOrder(app, s)).order;
   const inv = await s.u('GET', `/api/v1/orders/${o.code}/invoice`);
   assert.equal(inv.status, 200);
   assert.equal(inv.data.seller.name, 'PEEROVA Co.');
@@ -63,7 +63,9 @@ test('admin users: create, detail/read-only view, suspend, reset link, delete', 
   let r = await admin.u('POST', '/api/v1/admin/users', { body: { email: 'new@studio.vn', name: 'New', with_trial: true } });
   assert.equal(r.status, 201);
   assert.match(r.data.reset_url, /^https:\/\/peerova\.test\/reset\?token=/);
-  assert.match(r.data.trial_key, /^PVA-/);
+  assert.equal(r.data.trial_key, null);
+  assert.match(r.data.license_key, /^PVA-/);
+  assert.equal(r.data.license.plan, 'dev');
   const newId = r.data.user.id;
   // reset link sets a password once
   const token = new URL(r.data.reset_url).searchParams.get('token');
@@ -118,41 +120,42 @@ test('admin machines: view activations, kick frees the slot, revoke blocks', asy
   assert.equal((await lease(app, user.key, mid(3))).status, 200);
 });
 
-test('admin plans editor is stored in DB and drives pricing + orders', async () => {
+test('admin plans editor stores limits and availability while all prices stay zero', async () => {
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
-  let r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { vnd: 250000, usd: 10, srv: 4 } } } });
+  let r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { vnd: 0, usd: 0, srv: 4 } } } });
   assert.equal(r.status, 200);
-  assert.equal(r.data.plans.indie.vnd, 250000);
+  assert.equal(r.data.plans.indie.vnd, 0);
   r = await app.call('GET', '/api/v1/plans');
   assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.equal(r.data.plans.indie.vnd, 250000);
+  assert.equal(r.data.plans.indie.vnd, 0);
   assert.equal(r.data.plans.indie.srv, 4);
-  assert.equal(r.data.plans.studio.vnd, 399000, 'untouched plans keep defaults');
-  assert.equal(r.data.plans.pro.vnd, 129000);
-  r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { ccu: 250 }, pro: { vnd: 140000 } } } });
+  assert.equal(r.data.plans.studio.vnd, 0, 'untouched plans stay free');
+  assert.equal(r.data.plans.pro.vnd, 0);
+  r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { ccu: 250 }, pro: { ccu: 1400 } } } });
   assert.equal(r.status, 200);
-  assert.equal(r.data.plans.indie.vnd, 250000, 'a partial edit preserves the earlier price');
-  assert.equal(r.data.plans.indie.usd, 10);
+  assert.equal(r.data.plans.indie.vnd, 0, 'a partial edit keeps free pricing');
+  assert.equal(r.data.plans.indie.usd, 0);
   assert.equal(r.data.plans.indie.srv, 4);
   assert.equal(r.data.plans.indie.ccu, 250);
   r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { ccu: 300 } } } });
-  assert.equal(r.data.plans.pro.vnd, 140000, 'a later edit preserves another plan override');
+  assert.equal(r.data.plans.pro.ccu, 1400, 'a later edit preserves another plan override');
   const user = await app.signup('p@game.vn');
   const o = await user.u('POST', '/api/v1/orders', { body: { license_id: user.licenseId, plan: 'indie', months: 12, currency: 'USD' } });
-  assert.equal(o.data.order.amount, 10000);
+  assert.equal(o.data.order.amount, 0);
+  assert.equal(o.data.payment, null);
   assert.equal((await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { vnd: -5 } } } })).status, 400);
   assert.equal((await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { hacker: { vnd: 1 } } } })).status, 400);
   r = await admin.u('POST', '/api/v1/admin/plans', { body: { reset: true } });
-  assert.equal(r.data.plans.indie.vnd, 49000);
+  assert.equal(r.data.plans.indie.vnd, 0);
 });
 
 test('admin plan edits reject malformed prices and preserve explicit zero', async () => {
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
   const url = '/api/v1/admin/plans';
-  assert.equal((await admin.u('POST', url, { body: { plans: { indie: { vnd: 50000, usd: 3 } } } })).status, 200);
-  for (const vnd of [null, '', ' ', false, true, [], {}, -1, 0.5]) {
+  assert.equal((await admin.u('POST', url, { body: { plans: { indie: { vnd: 0, usd: 0, srv: 4 } } } })).status, 200);
+  for (const vnd of [null, '', ' ', false, true, [], {}, -1, 0.5, 1, 50000]) {
     const r = await admin.u('POST', url, { body: { plans: { indie: { vnd } } } });
     assert.equal(r.status, 400, `reject ${JSON.stringify(vnd)}`);
     assert.equal(r.data.error, 'bad_plans');
@@ -161,12 +164,12 @@ test('admin plan edits reject malformed prices and preserve explicit zero', asyn
   assert.equal((await admin.u('POST', url, { body: { plans: null } })).status, 400);
   assert.equal((await admin.u('POST', url, { body: { plans: { indie: { buyable: 'false' } } } })).status, 400);
   let r = await app.call('GET', '/api/v1/plans');
-  assert.equal(r.data.plans.indie.vnd, 50000, 'failed saves leave the prior valid price intact');
+  assert.equal(r.data.plans.indie.vnd, 0, 'failed saves leave the zero price intact');
   const etag = r.headers.get('etag');
-  r = await admin.u('POST', url, { body: { plans: { indie: { vnd: 0, usd: 0 } } } });
+  r = await admin.u('POST', url, { body: { plans: { indie: { vnd: 0, usd: 0, srv: 5 } } } });
   assert.equal(r.status, 200);
   r = await app.call('GET', '/api/v1/plans', { headers: { 'if-none-match': etag } });
-  assert.equal(r.status, 200, 'the old ETag cannot conceal a new admin price');
+  assert.equal(r.status, 200, 'the old ETag cannot conceal new capacity limits');
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.equal(r.data.plans.indie.vnd, 0);
   assert.equal(r.data.plans.indie.usd, 0);
@@ -176,8 +179,9 @@ test('admin orders: filter by provider/status, refund with note shortens license
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
   const user = await app.signup('pay@game.vn');
-  const o = (await user.u('POST', '/api/v1/orders', { body: { license_id: user.licenseId, plan: 'indie', months: 1, currency: 'VND' } })).data.order;
-  const o2 = (await user.u('POST', '/api/v1/orders', { body: { license_id: user.licenseId, plan: 'indie', months: 1, currency: 'VND' } })).data.order;
+  await app.DB.prepare("UPDATE licenses SET plan = 'trial', expires_at = ? WHERE id = ?").bind(now() - 1, user.licenseId).run();
+  const o = (await historicalOrder(app, user)).order;
+  const o2 = (await historicalOrder(app, user)).order;
   await app.call('POST', '/api/v1/pay/sepay/webhook', { headers: { authorization: 'Apikey sepay-test-key' }, body: { id: 77, transferType: 'in', transferAmount: 49000, content: `PEEROVA ${o.code}` } });
   await admin.u('POST', `/api/v1/admin/orders/${o2.code}/mark-paid`, { body: {} });
   let r = await admin.u('GET', '/api/v1/admin/orders?provider=sepay');

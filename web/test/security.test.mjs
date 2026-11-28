@@ -70,7 +70,7 @@ test('§11 lobby: dev mode is private-only, max ≤ 3, resolves ≤ 10/hour; lic
   const l = await up({ public: true, max: 500, players: 120 }, `Lease ${lease}`);
   assert.equal(l.data.mode, 'licensed');
   const row = await app.DB.prepare('SELECT players, max, public FROM lobbies WHERE code = ?').bind(l.data.code).first();
-  assert.deepEqual([row.players, row.max, row.public], [50, 50, 1]);
+  assert.deepEqual([row.players, row.max, row.public], [3, 3, 1], 'a public licensed room still honors the Dev tier capacity');
 });
 
 test('password pepper: new hashes are v2; legacy v1 upgrades transparently on login; v2 needs the pepper', async () => {

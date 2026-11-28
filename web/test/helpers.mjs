@@ -80,8 +80,8 @@ export async function makeApp(extraEnv = {}) {
     if (!verify) return { u, key: null, licenseId: null, data: r.data, userId: r.data.user.id };
     const v = await verifyEmail(r.data.user.id, email);
     const me = await u('GET', '/api/v1/me');
-    const data = { ...r.data, trial: v.trial, user: { ...r.data.user, ...me.data.user } };
-    const out = { u, key: v.trial.key, licenseId: v.trial.license_id, data, userId: r.data.user.id };
+    const data = { ...r.data, license: v.license, trial: v.trial, user: { ...r.data.user, ...me.data.user } };
+    const out = { u, key: v.license.key, licenseId: v.license.license_id, data, userId: r.data.user.id };
     // Admins must have 2FA before the admin API answers: enrol automatically in tests.
     if (String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).includes(email.toLowerCase())) out.totp = await enable2fa(u);
     return out;
@@ -101,7 +101,7 @@ export async function makeApp(extraEnv = {}) {
 
 export const mid = (n) => n.toString(16).padStart(32, 'a');
 
-/** For tests against the HTTP adapter: verifies `email` through POST /api/v1/auth/verify; returns the trial. */
+/** For tests against the HTTP adapter: verify email and return its permanent starter license. */
 export async function verifyOverHttp(DB, base, email) {
   const u = await DB.prepare('SELECT id FROM users WHERE email = ?').bind(email.toLowerCase()).first();
   const token = 'test-verify-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
@@ -109,5 +109,18 @@ export async function verifyOverHttp(DB, base, email) {
   await DB.prepare('INSERT INTO email_tokens (id, user_id, email, expires_at, used, created_at) VALUES (?, ?, ?, ?, 0, ?)')
     .bind(await C.sha256Hex(token), u.id, email.toLowerCase(), now + 3600, now).run();
   const r = await fetch(base + '/api/v1/auth/verify', { method: 'POST', headers: { 'content-type': 'application/json', 'x-peerova-csrf': '1' }, body: JSON.stringify({ token }) });
-  return (await r.json()).trial;
+  return (await r.json()).license;
+}
+
+/** A pending order issued before all plans became free; new checkout never creates these. */
+export async function historicalOrder(app, buyer, { plan = 'indie', months = 1, currency = 'VND', amount } = {}) {
+  const old = { indie: { VND: 49000, USD: 200 }, pro: { VND: 129000, USD: 500 }, studio: { VND: 399000, USD: 1600 } };
+  const n = (await app.DB.prepare('SELECT COUNT(*) AS n FROM orders').first()).n;
+  const code = String(80000000 + n);
+  const total = amount ?? old[plan][currency] * (months === 12 ? 10 : months);
+  await app.DB.prepare('INSERT INTO orders (code, user_id, license_id, plan, months, currency, amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(code, buyer.userId, buyer.licenseId, plan, months, currency, total, 'pending', Math.floor(Date.now() / 1000)).run();
+  const response = await buyer.u('GET', `/api/v1/orders/${code}`);
+  if (response.status !== 200) throw new Error('historical order failed ' + JSON.stringify(response.data));
+  return response.data;
 }

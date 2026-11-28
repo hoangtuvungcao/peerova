@@ -1,6 +1,6 @@
 # Peerova web — website + máy chủ license
 
-Website song ngữ (VI mặc định / EN) + hệ thống bán/thuê license cho Peerova (trước đây tên p2pt): đăng ký, dùng thử 14 ngày, cấp **lease Ed25519** cho core Rust, dashboard khách hàng, trang quản trị, thanh toán (VietQR/SePay/PayOS, Lemon Squeezy).
+Website song ngữ (VI mặc định / EN) + hệ thống license miễn phí cho Peerova (trước đây tên p2pt): đăng ký, xác minh email, kích hoạt mọi gói với giá 0đ, cấp **lease Ed25519** cho core Rust, dashboard khách hàng và trang quản trị. Các cổng VietQR/SePay/PayOS, Lemon Squeezy được giữ để đối soát thanh toán lịch sử.
 
 - Không framework, **không dependency runtime, không build step**: HTML/CSS/JS thuần + WebCrypto.
 - Chạy trên **Cloudflare Pages + Pages Functions + D1**, và chạy y hệt trên **VPS bằng Node ≥ 20** (`server/node-server.mjs`).
@@ -184,8 +184,8 @@ Gmail giới hạn khoảng **500 email/ngày**; khi chạy thật nên dùng h�
 - Cloudflare: `npx wrangler pages secret put SMTP_PASS` (và các biến còn lại).
 - Kiểm tra thật (gửi **một** email tới chính `SMTP_USER`): `node tools/send-test-mail.mjs`, hoặc nút **Gửi email thử** ở trang Admin.
 
-Email được gửi: quên mật khẩu (`/forgot`, link một lần 30 phút, phản hồi luôn giống nhau — không lộ email nào có tài khoản), chào mừng + thông tin dùng thử (chỉ 5 ký tự cuối của key),
-đơn hàng + hướng dẫn chuyển khoản, xác nhận thanh toán + link hoá đơn, nhắc hạn 7/3/1 ngày và hết hạn (chống gửi trùng bằng bảng `sent_notifications`),
+Email được gửi: quên mật khẩu (`/forgot`, link một lần 30 phút, phản hồi luôn giống nhau — không lộ email nào có tài khoản), chào mừng + thông tin gói miễn phí (chỉ 5 ký tự cuối của key),
+xác nhận thanh toán lịch sử + link hoá đơn, nhắc hạn 7/3/1 ngày và hết hạn cho license cũ có thời hạn (chống gửi trùng bằng bảng `sent_notifications`),
 cảnh báo bảo mật (đổi mật khẩu, tạo key mới). Không cấu hình SMTP thì mọi tính năng vẫn chạy, chỉ không gửi email.
 
 **Lịch nhắc hạn:** Node chạy mỗi giờ (`setInterval`). Pages Functions không có Cron → deploy Worker nhỏ `web/worker/` (`[triggers] crons = ["17 * * * *"]`,
@@ -207,7 +207,7 @@ Dashboard có tab **Dịch vụ chia sẻ** (tự làm mới 5 giây, biểu đ�
 
 ## Gói mặc định
 
-Dev 1/3 miễn phí · Trial 14 ngày 1/50 · Indie 2/200 199.000đ/$8 · **Pro 5/1.000 549.000đ/$22** · Studio 15/5.000 1.690.000đ/$69 · Enterprise liên hệ (từ 6.900.000đ/$279). Năm = 10 tháng. Admin sửa được trong trang Bảng giá (lưu DB).
+Từ 28/11/2026, **tất cả gói đều 0đ / $0**, không giới hạn thời gian: Dev 1/3 · Indie 2/200 · Pro 5/1.000 · Studio 15/5.000 · Enterprise 100/10.000 (server/CCU mỗi server). Đã bỏ trial 14 ngày. Xác minh email cấp key Dev miễn phí; người dùng chọn gói khác trong dashboard để kích hoạt ngay, không chuyển khoản/thẻ. Admin vẫn sửa hạn mức và trạng thái sẵn sàng; giá luôn là 0 dù DB hoặc biến môi trường còn giá cũ. Dữ liệu thanh toán lịch sử được giữ nguyên. License miễn phí dùng `expires_at=253402300799`; lease xác thực vẫn có hạn 7 ngày như cũ.
 
 ## Bảo mật (tóm tắt)
 

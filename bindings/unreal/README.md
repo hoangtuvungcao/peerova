@@ -170,7 +170,7 @@ Dùng `PeerovaCore.h` trực tiếp: gọi `node.poll(ev, 0)` trong vòng lặp 
 | `token` | bí mật chung mà client phải gửi kèm |
 | `upnp` | xin router mở cổng, mặc định `true` |
 | `private` | ticket không chứa địa chỉ IP (chia sẻ ticket không lộ địa chỉ host), mặc định `false`. Khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật sự dùng `hide_ip` |
-| `hide_ip` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử. Mặc định `false` |
+| `hide_ip` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise. Mặc định `false` |
 | `key_file` | file khoá danh tính, mặc định `Saved/Peerova/server.key`. Cùng khoá ⇒ cùng ticket |
 | `app`, `share` | mã kết nối 6 ký tự: `app` = project id trên website Peerova, `share` = `{"name","public","max","mode","region"}` |
 
@@ -425,7 +425,7 @@ nhiều máy chủ (`peerova ticket merge`): [§2 của hướng dẫn](../DEVEL
 - **Client thứ 4 bị từ chối**: host đang ở chế độ dev (tối đa 3 client) — thêm `license`.
 - **`Send` unreliable trả `false`**: payload > 1180 byte; dùng reliable hoặc chia nhỏ.
 - **Không gửi được tới peer có id âm**: bạn đang lọc `Peer >= 0` — id âm là hợp lệ (xem phần Peer id).
-- **Host thất bại khi bật `hide_ip`**: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).
+- **Host thất bại khi bật `hide_ip`**: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise).
 - **`UPeerovaTunnelComponent` báo `OnFailed`**: xem log `[peerova]` — ticket sai, máy chủ không tới được, cổng local đang bận
   (đổi `--forward udp:17777=7777` và `ClientTravel("127.0.0.1:17777")`), hoặc không tìm thấy `peerova.exe` cạnh binary.
 
@@ -622,7 +622,7 @@ Using `PeerovaCore.h` directly: call `node.poll(ev, 0)` in your tick loop until 
 | `token` | shared secret clients must present |
 | `upnp` | ask the router to open the port, default `true` |
 | `private` | the ticket contains no IP addresses (sharing it does not reveal the host's address), default `false`. On a direct connection players still see the IP — use `hide_ip` to really hide it |
-| `hide_ip` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial. Default `false` |
+| `hide_ip` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans. Default `false` |
 | `key_file` | identity key file, default `Saved/Peerova/server.key`. Same key ⇒ same ticket |
 | `app`, `share` | 6-character connect code: `app` = project id from the Peerova website, `share` = `{"name","public","max","mode","region"}` |
 
@@ -878,7 +878,7 @@ hiding the server IP, VPN mode — see [guide §7](../DEVELOPER-GUIDE.md#7-game-
 - **Unreliable `Send` returns `false`**: payload > 1180 bytes; send it reliable or split it.
 - **Can't send to a peer with a negative id**: you are filtering on `Peer >= 0` — negative ids are valid (see
   Peer ids).
-- **Host fails with `hide_ip`**: your plan does not include hiding the IP (Pro/Studio/Enterprise or the trial).
+- **Host fails with `hide_ip`**: your plan does not include hiding the IP (Pro/Studio/Enterprise).
 - **`UPeerovaTunnelComponent` fires `OnFailed`**: check the `[peerova]` log lines — wrong ticket, server unreachable, local port in use
   (use `--forward udp:17777=7777` and `ClientTravel("127.0.0.1:17777")`), or `peerova.exe` is not next to the binary.
 

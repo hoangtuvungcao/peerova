@@ -75,7 +75,7 @@ test('CSRF: mutations need JSON content type + custom header + same origin', asy
   assert.match(r.data.license.key, /^PVA-/);
   const d = await u('GET', '/api/v1/dashboard');
   assert.equal(d.data.projects.length, 2);
-  assert.equal(d.data.projects[1].licenses[0].plan, 'none');
+  assert.equal(d.data.projects[1].licenses[0].plan, 'dev');
 });
 
 test('admin endpoints are admin-only', async () => {

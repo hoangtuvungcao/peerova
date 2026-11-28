@@ -201,7 +201,7 @@ Server (`Server.start(json)`, `json` có thể `null`):
 | `token` | — | bí mật chung; client phải gửi đúng `token` mới được vào |
 | `upnp` | `true` | tự mở cổng trên router qua UPnP |
 | `private` | `false` | ticket riêng tư: ticket không chứa địa chỉ IP của server |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise |
 | `app` | — | mã project trên website Peerova (cần cho connect code) |
 | `share` | — | `{"name":"...","public":true,"max":16,"mode":"...","region":"VN"}`: thông tin đăng lên website để nhận connect code |
 
@@ -519,7 +519,7 @@ Server (`Server.start(json)`, `json` may be `null`):
 | `token` | — | shared secret; clients must present the same `token` |
 | `upnp` | `true` | open the port on the router via UPnP |
 | `private` | `false` | private ticket: the ticket does not contain the server's IP addresses |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans |
 | `app` | — | project id from the Peerova website (needed for connect codes) |
 | `share` | — | `{"name":"...","public":true,"max":16,"mode":"...","region":"VN"}`: listing published on the website to get a connect code |
 

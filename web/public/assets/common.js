@@ -208,7 +208,7 @@ function header() {
   const links = el('nav', { class: 'nav-links', id: 'nav-links' },
     NAV.map(([href, vi, en]) => { const on = location.pathname === href || (href === '/developers' && location.pathname.startsWith('/developers/')); return el('a', { href, class: on ? 'active' : null, 'aria-current': on ? 'page' : null }, ...bi(vi, en)); }),
     el('a', { href: '/login', class: 'mobile-only', id: 'm-login' }, ...bi('Đăng nhập', 'Log in')),
-    el('a', { href: '/signup', class: 'mobile-only', id: 'm-cta' }, el('span', { lang: 'vi' }, 'Dùng thử ', trialSpan(), ' ngày'), el('span', { lang: 'en' }, 'Start free trial')));
+    el('a', { href: '/signup', class: 'mobile-only', id: 'm-cta' }, ...bi('Bắt đầu miễn phí', 'Get started free')));
   const account = el('div', { class: 'nav-right' },
     el('button', { class: 'icon-btn', type: 'button', title: 'Tiếng Việt / English', on: { click: () => setLang(lang() === 'vi' ? 'en' : 'vi') } },
       el('span', { lang: 'vi' }, 'EN'), el('span', { lang: 'en' }, 'VI')),
@@ -216,7 +216,7 @@ function header() {
       el('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
         el('circle', { cx: 12, cy: 12, r: 4.2 }), el('path', { d: 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4' }))),
     el('a', { class: 'btn btn-ghost btn-sm', href: '/login', id: 'nav-login' }, ...bi('Đăng nhập', 'Log in')),
-    el('a', { class: 'btn btn-primary btn-sm', href: '/signup', id: 'nav-cta' }, el('span', { lang: 'vi' }, 'Dùng thử ', trialSpan(), ' ngày'), el('span', { lang: 'en' }, 'Start free trial')),
+    el('a', { class: 'btn btn-primary btn-sm', href: '/signup', id: 'nav-cta' }, ...bi('Bắt đầu miễn phí', 'Get started free')),
     el('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': 'Menu', 'aria-controls': 'nav-links', 'aria-expanded': 'false',
       on: { click: (e) => setMenu(!links.classList.contains('open'), e.currentTarget) } }, '☰'));
   function setMenu(open, btnEl) {
@@ -278,7 +278,6 @@ export async function bindPlans(root = document, data = null) {
   }
   if (d && d.contact) for (const a of root.querySelectorAll('[data-site="contact_email"]')) { a.textContent = d.contact; if (a.tagName === 'A') a.setAttribute('href', `mailto:${d.contact}`); }
 }
-const trialSpan = () => el('span', { 'data-plan': 'trial.days' }, '14');
 
 export function initChrome({ checkSession = true } = {}) {
   const h = $('#site-header');

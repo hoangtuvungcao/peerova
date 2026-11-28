@@ -168,7 +168,7 @@ Server (`peerova_server_start`, JSON, có thể `NULL`):
 | `token` | — | Mật khẩu chung client phải gửi kèm. |
 | `upnp` | `true` | Thử mở cổng trên router qua UPnP. |
 | `private` | `false` | Ticket không chứa địa chỉ IP của server (khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật sự dùng `hide_ip`). |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử. |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise. |
 | `app` | — | Project id trên website Peerova (`prj_...`), cần để có mã kết nối. |
 | `share` | — | `{"name":"...","public":true,"max":16,"mode":"...","region":"VN"}` — thông tin hiển thị cho mã kết nối; `public` = hiện trong danh sách phòng công khai. |
 
@@ -438,7 +438,7 @@ Người chơi không bao giờ phải gõ ticket hay mã: nhúng ticket vào ga
 - **Client thứ 4 bị từ chối (`E_CCU_LIMIT`)**: server đang ở chế độ dev (không có license) chỉ nhận tối đa 3 client.
 - **`peerova_send` unreliable trả lỗi (`E_TOO_LARGE`)**: message lớn hơn 1180 byte — chia nhỏ hoặc gửi reliable.
 - **`E_IO`**: thư mục chứa `key_file` không tồn tại hoặc không ghi được.
-- **Server không khởi động khi bật `hide_ip`**: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).
+- **Server không khởi động khi bật `hide_ip`**: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise).
 - **`PeerovaTunnel::start` trả `false`**: xem các dòng log (`onLog`) — ticket sai, máy chủ không tới được, hoặc cổng local đang bận (đổi `tcp:38888=8888`).
 
 ### FAQ
@@ -611,7 +611,7 @@ Server (`peerova_server_start`, JSON, may be `NULL`):
 | `token` | — | Shared secret clients must present. |
 | `upnp` | `true` | Try to open the port on the router via UPnP. |
 | `private` | `false` | The ticket does not contain the server's IP addresses (on a direct connection players still see the IP — use `hide_ip` to really hide it). |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial. |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans. |
 | `app` | — | Project id from the Peerova website (`prj_...`), needed for a connect code. |
 | `share` | — | `{"name":"...","public":true,"max":16,"mode":"...","region":"VN"}` — listing details for the connect code; `public` = shown in the public room list. |
 
@@ -882,7 +882,7 @@ hiding the server IP, VPN mode — see [guide §7](../DEVELOPER-GUIDE.md#7-game-
 - **The 4th client is rejected (`E_CCU_LIMIT`)**: the server runs in dev mode (no license), which accepts at most 3 clients.
 - **Unreliable `peerova_send` fails (`E_TOO_LARGE`)**: the message is larger than 1180 bytes — split it or send it reliably.
 - **`E_IO`**: the folder of `key_file` does not exist or is not writable.
-- **The server does not start with `hide_ip`**: your plan does not include hiding the IP (Pro/Studio/Enterprise or the trial).
+- **The server does not start with `hide_ip`**: your plan does not include hiding the IP (Pro/Studio/Enterprise).
 - **`PeerovaTunnel::start` returns `false`**: look at the log lines (`onLog`) — wrong ticket, server unreachable, or the local port is in use (try `tcp:38888=8888`).
 
 ### FAQ

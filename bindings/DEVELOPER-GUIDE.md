@@ -823,7 +823,7 @@ người cố tình xoá file sẽ có địa chỉ mới. Muốn cấm chắc c
 ```sh
 peerova server --expose udp:7777 --hide-ip          # SDK: {"hide_ip": true}
 ```
-Mọi người chơi kết nối qua đường mã hoá tự động. Có ở gói Pro, Studio, Enterprise và bản dùng thử; với gói khác (hoặc không có license) máy chủ
+Mọi người chơi kết nối qua đường mã hoá tự động. Có ở gói Pro, Studio, Enterprise; với gói khác (hoặc không có license) máy chủ
 không khởi động và báo cần nâng cấp gói. Lưu ý: `--private` / `"private": true` chỉ bỏ IP khỏi ticket — khi kết nối trực tiếp người chơi vẫn biết IP; muốn giấu thật sự hãy dùng `--hide-ip`.
 
 ### 7.5 Chế độ mạng riêng ảo (VPN) cho game
@@ -950,7 +950,7 @@ Server:
 | `token` | — | Bí mật chung; client phải gửi đúng `token` mới vào được. |
 | `upnp` | `true` | Thử mở port trên router (UPnP/NAT-PMP). |
 | `private` | `false` | Ticket không chứa địa chỉ IP của server. |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Client kết nối qua đường mã hoá tự động. Gói Pro/Studio/Enterprise và bản dùng thử. |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Client kết nối qua đường mã hoá tự động. Gói Pro/Studio/Enterprise. |
 | `app` | — | Project id trên website — cần để có connect code. |
 | `share` | — | `{"name":"Phòng của Nam","public":false,"max":8,"mode":"coop","region":"VN"}` — thông tin hiển thị kèm connect code; `public` = hiện trong danh sách phòng công khai. |
 
@@ -1024,7 +1024,7 @@ Client:
 | Ticket đổi mỗi lần chạy | Server tạo `key_file` mới (đường dẫn tạm hoặc khác thư mục làm việc). Dùng đường dẫn tuyệt đối cố định. |
 | `E_IO` | Thư mục chứa `key_file` không tồn tại, không có quyền ghi, hoặc file hỏng. |
 | `E_TOO_LARGE` | Gói unreliable > 1180 byte — dùng reliable hoặc chia nhỏ. |
-| Máy chủ không khởi động khi bật `hide_ip` / `--hide-ip` | Gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử, và `license` hợp lệ). |
+| Máy chủ không khởi động khi bật `hide_ip` / `--hide-ip` | Gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise, và `license` hợp lệ). |
 | `peerova client` báo không mở được cổng | Cổng local đang bị chương trình khác dùng — chọn cổng khác: `--forward tcp:38888=8888`. |
 | Game không thấy người chơi riêng biệt (`127.0.0.1` cho mọi người) | Game server phải chạy cùng máy với `peerova server` và đích `--expose` là `127.0.0.1` (mặc định); hỗ trợ Windows và Linux. |
 | Không tìm thấy thư viện | Đặt `libpeerova.so` / `peerova.dll` / `libpeerova.dylib` đúng chỗ (xem README của binding) hoặc biến môi trường `PEEROVA_LIB` (binding nào hỗ trợ có ghi rõ). |
@@ -1861,7 +1861,7 @@ that file — someone who deletes it on purpose gets a new address. For robust b
 ```sh
 peerova server --expose udp:7777 --hide-ip          # SDK: {"hide_ip": true}
 ```
-All players connect through the automatic encrypted route. Included in Pro, Studio, Enterprise and the trial; on other plans (or without
+All players connect through the automatic encrypted route. Included in Pro, Studio, Enterprise; on other plans (or without
 a license) the server refuses to start and asks you to upgrade. Note: `--private` / `"private": true` only removes IPs from the ticket —
 on a direct connection players still learn the IP; to really hide it use `--hide-ip`.
 
@@ -1991,7 +1991,7 @@ Server:
 | `token` | — | Shared secret; clients must present the same `token`. |
 | `upnp` | `true` | Try to open a port on the router (UPnP/NAT-PMP). |
 | `private` | `false` | The ticket carries no server IP addresses. |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Clients connect through the automatic encrypted route. Pro/Studio/Enterprise plans and the trial. |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Clients connect through the automatic encrypted route. Pro/Studio/Enterprise plans. |
 | `app` | — | Project id from the website — required for a connect code. |
 | `share` | — | `{"name":"Nam's room","public":false,"max":8,"mode":"coop","region":"VN"}` — info shown with the connect code; `public` = listed in the public room list. |
 
@@ -2065,7 +2065,7 @@ Client:
 | The ticket changes on every run | The server creates a new `key_file` each time (temp path or different working directory). Use a fixed absolute path. |
 | `E_IO` | The `key_file` folder doesn't exist, isn't writable, or the file is corrupted. |
 | `E_TOO_LARGE` | Unreliable packet over 1180 bytes — send it reliably or split it. |
-| The server won't start with `hide_ip` / `--hide-ip` | Your plan doesn't include hiding the IP (needs Pro/Studio/Enterprise or the trial, and a valid `license`). |
+| The server won't start with `hide_ip` / `--hide-ip` | Your plan doesn't include hiding the IP (needs Pro/Studio/Enterprise, and a valid `license`). |
 | `peerova client` can't open the local port | Another program uses it — pick another port: `--forward tcp:38888=8888`. |
 | The game doesn't see separate players (`127.0.0.1` for everyone) | The game server must run on the same machine as `peerova server` with the `--expose` target on `127.0.0.1` (the default); Windows and Linux. |
 | Library not found | Put `libpeerova.so` / `peerova.dll` / `libpeerova.dylib` where the binding's README says, or set `PEEROVA_LIB` (where supported). |

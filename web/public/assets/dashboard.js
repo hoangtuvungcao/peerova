@@ -1,5 +1,4 @@
-import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead, loadPlans } from './common.js?v=20261128';
-import { planAmount } from './plan-prices.js';
+import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead, loadPlans } from './common.js?v=20261128-free1';
 import { lineChart, stackedBars, dataTable, sparkline } from './charts.js';
 import { qrSvg } from './qr.js';
 import { adminEntry } from './adminlink.js';
@@ -8,7 +7,9 @@ initChrome();
 const app = $('#app');
 let state = null;
 
-const PLAN_NAMES = { trial: 'Trial', indie: 'Indie', pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', dev: 'Dev', none: '—' };
+const PLAN_NAMES = { indie: 'Indie', pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', dev: 'Dev', none: '—' };
+const planName = (plan) => plan === 'trial' ? tr('Gói cũ', 'Legacy') : PLAN_NAMES[plan] || plan;
+const licenseExpiry = (value) => value >= 253402300799 ? tr('Không giới hạn thời gian', 'No expiry') : fmtDate(value);
 
 function licenseStatus(l, now) {
   if (l.status === 'revoked') return ['bad', bi('Đã thu hồi', 'Revoked')];
@@ -64,14 +65,14 @@ function licenseBlock(l, now) {
   const acts = el('div', {});
   return el('div', { class: 'lic' },
     el('div', { class: 'lic-top' },
-      el('div', {}, el('span', { class: 'badge accent' }, PLAN_NAMES[l.plan] || l.plan), ' ', el('span', { class: `badge ${cls}` }, ...label),
+      el('div', {}, el('span', { class: 'badge accent' }, planName(l.plan)), ' ', el('span', { class: `badge ${cls}` }, ...label),
         el('div', { class: 'mono small muted' }, `PVA-•••••-•••••-•••••-${l.key_hint}`)),
       el('div', { class: 'actions' },
         el('button', { class: 'btn btn-sm', type: 'button', on: { click: () => toggleActivations(l, acts) } }, ...bi('Server', 'Servers')),
         el('button', { class: 'btn btn-sm', type: 'button', on: { click: () => regenerate(l) } }, ...bi('Tạo key mới', 'Regenerate key')),
-        el('button', { class: 'btn btn-sm btn-primary', type: 'button', on: { click: () => upgradeModal(l) } }, ...(['indie', 'pro', 'studio'].includes(l.plan) ? bi('Gia hạn / nâng cấp', 'Renew / upgrade') : bi('Nâng cấp', 'Upgrade'))))),
+        el('button', { class: 'btn btn-sm btn-primary', type: 'button', on: { click: () => upgradeModal(l) } }, ...bi('Chọn gói miễn phí', 'Choose free plan')))),
     el('div', { class: 'kv' },
-      el('div', {}, el('b', {}, ...bi('Hết hạn', 'Expires')), el('span', {}, l.plan === 'none' ? '—' : fmtDate(l.expires_at))),
+      el('div', {}, el('b', {}, ...bi('Hết hạn', 'Expires')), el('span', {}, l.plan === 'none' ? '—' : licenseExpiry(l.expires_at))),
       el('div', {}, el('b', {}, ...bi('Server đang dùng', 'Servers in use')), el('span', {}, `${l.active_servers} / ${l.srv}`)),
       el('div', {}, el('b', {}, 'CCU / server'), el('span', {}, fmtNum(l.ccu))),
       el('div', {}, el('b', {}, 'License ID'), el('span', { class: 'mono small' }, l.id))),
@@ -79,132 +80,83 @@ function licenseBlock(l, now) {
     acts);
 }
 
-// ------------------------------------------------------------------ checkout
-function paymentView(order, p, close) {
-  const box = el('div', {});
-  const status = el('p', { class: 'small muted' }, ...bi('Đang chờ thanh toán… trang sẽ tự cập nhật.', 'Waiting for payment… this updates automatically.'));
-  box.append(el('h3', {}, ...bi(`Đơn hàng #${order.code}`, `Order #${order.code}`)),
-    el('p', {}, `${PLAN_NAMES[order.plan]} · ${order.months} ${tr('tháng', order.months > 1 ? 'months' : 'month')} · `, el('b', {}, fmtMoney(order.amount, order.currency))));
-  if (p.method === 'bank_transfer') {
-    if (p.qr_url) box.append(el('img', { class: 'qr', src: p.qr_url, alt: 'VietQR', width: 280, height: 280 }));
-    box.append(el('div', { class: 'kv' },
-      p.bank_id ? el('div', {}, el('b', {}, ...bi('Ngân hàng', 'Bank')), el('span', {}, p.bank_id)) : null,
-      p.account ? el('div', {}, el('b', {}, ...bi('Số tài khoản', 'Account')), el('span', { class: 'mono' }, p.account)) : null,
-      p.account_name ? el('div', {}, el('b', {}, ...bi('Chủ TK', 'Name')), el('span', {}, p.account_name)) : null,
-      el('div', {}, el('b', {}, ...bi('Số tiền', 'Amount')), el('span', {}, fmtMoney(p.amount, 'VND'))),
-      el('div', {}, el('b', {}, ...bi('Nội dung CK', 'Transfer note')), el('span', { class: 'mono' }, p.content))),
-    el('p', { class: 'small text-2' }, ...bi('Ghi ĐÚNG nội dung chuyển khoản để hệ thống tự kích hoạt.', 'Use EXACTLY this transfer note so it activates automatically.')),
-    el('button', { class: 'btn btn-sm', type: 'button', on: { click: () => copyText(p.content) } }, ...bi('Copy nội dung', 'Copy note')));
-    if (p.payos && p.payos.checkout_url) box.append(' ', el('a', { class: 'btn btn-sm btn-primary', href: p.payos.checkout_url, rel: 'noopener' }, ...bi('Thanh toán qua PayOS', 'Pay with PayOS')));
-  } else if (p.method === 'redirect') {
-    box.append(el('a', { class: 'btn btn-primary btn-lg', href: p.url, rel: 'noopener' }, ...bi('Thanh toán bằng thẻ (Lemon Squeezy)', 'Pay by card (Lemon Squeezy)')));
-  } else {
-    box.append(el('div', { class: 'callout' }, ...bi(`Cổng thanh toán chưa được cấu hình. Liên hệ chúng tôi kèm mã đơn ${p.content || order.code} để thanh toán thủ công.`,
-      `Payment gateway not configured. Contact us with order code ${p.content || order.code} to pay manually.`)));
-  }
-  box.append(status);
-  const timer = setInterval(async () => {
-    if (!document.body.contains(box)) return clearInterval(timer);
-    const r = await api('GET', `/api/v1/orders/${order.code}`);
-    if (r.ok && r.data.order.status === 'paid') {
-      clearInterval(timer);
-      status.className = 'form-msg ok';
-      status.replaceChildren(...bi('✓ Đã nhận thanh toán, license đã được gia hạn!', '✓ Payment received, license extended!'));
-      load(false);
-      setTimeout(close, 2500);
-    }
-  }, 5000);
-  return box;
-}
-
+// ------------------------------------------------------------------ free activation
 async function upgradeModal(l, preset = {}) {
-  const content = el('div', {}, el('p', { role: 'status' }, ...bi('Đang tải giá mới nhất…', 'Loading the latest prices…')));
+  const content = el('div', {}, el('p', { role: 'status' }, ...bi('Đang tải các gói…', 'Loading plans…')));
   const close = modal(content);
   const config = await loadPlans();
   if (!document.body.contains(content)) return;
   const plans = config && config.plans;
-  const available = ['indie', 'pro', 'studio'].filter((k) => plans && plans[k] && plans[k].buyable === true);
+  const available = ['dev', 'indie', 'pro', 'studio', 'enterprise'].filter((k) => plans && plans[k] && (k === 'dev' || plans[k].buyable !== false));
   if (!available.length) {
-    content.replaceChildren(el('h3', {}, ...bi('Chưa tải được bảng giá', 'Pricing unavailable')),
-      el('p', { class: 'form-msg err', role: 'alert' }, ...bi('Vui lòng tải lại trước khi tạo đơn thanh toán.', 'Please reload prices before creating an order.')),
+    content.replaceChildren(el('h3', {}, ...bi('Chưa tải được các gói', 'Plans unavailable')),
+      el('p', { class: 'form-msg err', role: 'alert' }, ...bi('Vui lòng tải lại trước khi kích hoạt.', 'Please reload plans before activating.')),
       el('div', { class: 'actions' }, el('button', { class: 'btn btn-primary', type: 'button', on: { click: () => { close(); upgradeModal(l, preset); } } }, ...bi('Thử lại', 'Retry')),
         el('button', { class: 'btn', type: 'button', on: { click: close } }, ...bi('Đóng', 'Close'))));
     return;
   }
-  content.replaceChildren();
   const planSel = el('select', { id: 'up-plan' }, available.map((k) => el('option', { value: k }, `${PLAN_NAMES[k]} — ${plans[k].srv} server · ${fmtNum(plans[k].ccu)} CCU`)));
-  const monthsSel = el('select', { id: 'up-months' }, [1, 3, 6, 12].map((m) => el('option', { value: m }, m === 12 ? tr('12 tháng (trả 10)', '12 months (pay 10)') : `${m} ${tr('tháng', m > 1 ? 'months' : 'month')}`)));
-  const curSel = el('select', { id: 'up-cur' }, el('option', { value: 'VND' }, 'VND — VietQR'), el('option', { value: 'USD' }, 'USD — card'));
   if (available.includes(preset.plan)) planSel.value = preset.plan;
-  if ([1, 3, 6, 12].includes(Number(preset.months))) monthsSel.value = String(preset.months);
-  if (['VND', 'USD'].includes(preset.currency)) curSel.value = preset.currency;
-  const total = el('div', { class: 'price' });
-  const calc = () => {
-    const amount = planAmount(plans[planSel.value], curSel.value, +monthsSel.value);
-    total.textContent = amount === null ? '—' : fmtMoney(amount, curSel.value);
-    go.disabled = !(amount > 0);
-    msg.textContent = amount > 0 ? '' : tr('Giá chưa khả dụng. Vui lòng thử lại sau.', 'Price unavailable. Please try again later.');
-    msg.className = amount > 0 ? 'form-msg' : 'form-msg err';
-  };
-  [planSel, monthsSel, curSel].forEach((s) => s.addEventListener('change', calc));
-  const msg = el('div', { class: 'form-msg' });
+  else if (available.includes(l.plan)) planSel.value = l.plan;
+  const msg = el('div', { class: 'form-msg', role: 'alert' });
+  let busy = false;
+  const valid = () => available.includes(planSel.value);
+  const update = () => { go.disabled = busy || !valid(); };
   const go = el('button', { class: 'btn btn-primary', type: 'button', on: { click: async () => {
-    if (!(planAmount(plans[planSel.value], curSel.value, +monthsSel.value) > 0)) return;
-    go.disabled = true;
-    const r = await api('POST', '/api/v1/orders', { license_id: l.id, plan: planSel.value, months: +monthsSel.value, currency: curSel.value });
-    calc();
-    if (!r.ok) { msg.className = 'form-msg err'; msg.textContent = errText(r.data && r.data.error); return; }
-    content.replaceChildren(paymentView(r.data.order, r.data.payment, close));
-    load(false);
-  } } }, ...bi('Tạo đơn & thanh toán', 'Create order & pay'));
-  content.append(
-    el('h3', {}, ...bi('Nâng cấp / gia hạn license', 'Upgrade / renew license')),
+    if (busy || !valid()) return;
+    busy = true; update(); msg.textContent = '';
+    const r = await api('POST', '/api/v1/orders', { license_id: l.id, plan: planSel.value, months: 1, currency: 'VND' });
+    busy = false; update();
+    if (!r.ok || !(r.data && (r.data.activated === true || r.data.free === true || (r.data.order?.status === 'paid' && r.data.order?.amount === 0)))) {
+      msg.className = 'form-msg err';
+      msg.textContent = !r.ok ? errText(r.data && r.data.error) : tr('Chưa xác nhận được kích hoạt. Vui lòng thử lại.', 'Activation could not be confirmed. Please retry.');
+      return;
+    }
+    close();
+    toast(tr('Đã kích hoạt gói miễn phí, không giới hạn thời gian.', 'Free plan activated with no expiry.'));
+    await load(false);
+  } } }, ...bi('Kích hoạt miễn phí', 'Activate free'));
+  planSel.addEventListener('change', update);
+  content.replaceChildren(
+    el('h3', {}, ...bi('Chọn gói miễn phí', 'Choose a free plan')),
     el('p', { class: 'small muted mono' }, l.id),
     el('div', { class: 'field' }, el('label', { for: 'up-plan' }, ...bi('Gói', 'Plan')), planSel),
-    el('div', { class: 'row' }, el('div', { class: 'field' }, el('label', { for: 'up-months' }, ...bi('Thời hạn', 'Term')), monthsSel),
-      el('div', { class: 'field' }, el('label', { for: 'up-cur' }, ...bi('Tiền tệ', 'Currency')), curSel)),
-    total,
-    el('p', { class: 'small text-2' }, ...bi('Gói trả phí còn hạn: thời gian được cộng dồn. Đang dùng thử/hết hạn: tính từ lúc thanh toán.', 'Active paid plan: time stacks. Trial/expired: starts when paid.')),
+    el('div', { class: 'price' }, fmtMoney(0, 'VND')),
+    el('p', { class: 'small text-2' }, ...bi('Tất cả các gói đều miễn phí và không giới hạn thời gian. Gói mới áp dụng ngay trên license hiện tại.', 'Every plan is free with no expiry. Your selected plan applies immediately to this license.')),
     msg,
     el('div', { class: 'actions' }, go, el('button', { class: 'btn', type: 'button', on: { click: close } }, ...bi('Huỷ', 'Cancel'))));
-  calc();
+  update();
 }
 
 // ------------------------------------------------------------------ orders + usage
 function ordersCard(orders) {
-  const statusBadge = (st) => el('span', { class: 'badge ' + (st === 'paid' ? 'ok' : st === 'pending' ? 'warn' : st === 'refunded' ? 'bad' : '') },
-    ...({ paid: bi('Đã trả', 'Paid'), pending: bi('Chờ thanh toán', 'Pending'), cancelled: bi('Đã huỷ', 'Cancelled'), refunded: bi('Đã hoàn tiền', 'Refunded') }[st] || [st]));
-  return el('div', { class: 'card', id: 'orders' }, el('h2', {}, ...bi('Đơn hàng & hoá đơn', 'Orders & invoices')),
-    rtable([['Mã', 'Code'], ['Gói', 'Plan'], ['Thời hạn', 'Term'], ['Số tiền', 'Amount'], ['Trạng thái', 'Status'], ['Ngày tạo', 'Created'], ['Ngày trả', 'Paid'], ''],
+  const statusBadge = (o) => el('span', { class: 'badge ' + (o.status === 'paid' ? 'ok' : o.status === 'pending' ? 'warn' : o.status === 'refunded' ? 'bad' : '') },
+    ...(o.status === 'paid' && o.amount === 0 ? bi('Đã kích hoạt', 'Activated') : ({ paid: bi('Đã hoàn tất', 'Completed'), pending: bi('Chờ xử lý', 'Pending'), cancelled: bi('Đã huỷ', 'Cancelled'), refunded: bi('Đã hoàn tiền', 'Refunded') }[o.status] || [o.status])));
+  return el('div', { class: 'card', id: 'orders' }, el('h2', {}, ...bi('Lịch sử kích hoạt', 'Activation history')),
+    rtable([['Mã', 'Code'], ['Gói', 'Plan'], ['Số tiền', 'Amount'], ['Trạng thái', 'Status'], ['Ngày tạo', 'Created'], ['Hoàn tất', 'Completed'], ''],
       orders.map((o) => [
-        el('span', { class: 'mono' }, o.code), PLAN_NAMES[o.plan] || o.plan, `${o.months} ${tr('tháng', 'mo')}`,
-        fmtMoney(o.amount, o.currency), statusBadge(o.status), fmtDate(o.created_at), o.paid_at ? fmtDate(o.paid_at) : '—',
-        o.status === 'pending' ? [
-          el('button', { class: 'btn btn-sm btn-primary', type: 'button', on: { click: async () => {
-            const r = await api('GET', `/api/v1/orders/${o.code}`);
-            if (r.ok && r.data.payment) { const content = el('div', {}); const close = modal(content); content.append(paymentView(r.data.order, r.data.payment, close)); }
-          } } }, ...bi('Thanh toán', 'Pay')),
-          el('button', { class: 'btn btn-sm', type: 'button', on: { click: async () => { const r = await api('POST', `/api/v1/orders/${o.code}/cancel`); if (r.ok) load(false); } } }, ...bi('Huỷ', 'Cancel'))]
-          : el('a', { class: 'btn btn-sm', href: `/invoice?code=${encodeURIComponent(o.code)}` }, ...bi('Hoá đơn', 'Invoice')),
-      ]), { empty: tr('Chưa có đơn hàng nào.', 'No orders yet.') }));
+        el('span', { class: 'mono' }, o.code), planName(o.plan),
+        fmtMoney(o.amount, o.currency), statusBadge(o), fmtDate(o.created_at), o.paid_at ? fmtDate(o.paid_at) : '—',
+        o.amount > 0 && o.status !== 'pending' ? el('a', { class: 'btn btn-sm', href: `/invoice?code=${encodeURIComponent(o.code)}` }, ...bi('Chứng từ cũ', 'Legacy receipt')) : '',
+      ]), { empty: tr('Chưa có lịch sử kích hoạt.', 'No activations yet.') }));
 }
 
 function notificationsBar(list) {
-  if (!list.length) return null;
+  const visible = list.filter((n) => n.type !== 'pending_orders');
+  if (!visible.length) return null;
   const text = (n) => {
     switch (n.type) {
-      case 'expired': return bi(`License ${n.license_id} đã hết hạn — server còn chạy tới ${fmtDate(n.grace_until)} (ân hạn), sau đó về chế độ dev.`, `License ${n.license_id} expired — servers keep running until ${fmtDate(n.grace_until)} (grace), then fall back to dev mode.`);
-      case 'expiring': return bi(`License ${n.license_id} hết hạn sau ${n.days_left} ngày (${fmtDate(n.expires_at)}).`, `License ${n.license_id} expires in ${n.days_left} day(s) (${fmtDate(n.expires_at)}).`);
-      case 'server_limit_reached': return bi(`License ${n.license_id} đã dùng hết ${n.used}/${n.srv} server. Thu hồi máy cũ hoặc nâng cấp.`, `License ${n.license_id} uses all ${n.used}/${n.srv} servers. Revoke an old machine or upgrade.`);
-      case 'pending_orders': return bi(`Bạn có ${n.count} đơn hàng chờ thanh toán.`, `You have ${n.count} order(s) awaiting payment.`);
+      case 'expired': return bi(`License cũ ${n.license_id} đã hết hạn. Chọn một gói miễn phí để tiếp tục.`, `Legacy license ${n.license_id} expired. Choose a free plan to continue.`);
+      case 'expiring': return bi(`License cũ ${n.license_id} sắp hết hạn. Bạn có thể chuyển sang gói miễn phí không giới hạn thời gian.`, `Legacy license ${n.license_id} expires soon. You can activate a free plan with no expiry.`);
+      case 'server_limit_reached': return bi(`License ${n.license_id} đã dùng hết ${n.used}/${n.srv} server. Thu hồi máy cũ hoặc chọn gói miễn phí có giới hạn cao hơn.`, `License ${n.license_id} uses all ${n.used}/${n.srv} servers. Revoke an old machine or choose a free plan with higher limits.`);
       default: return [n.type];
     }
   };
   const lic = (id) => state.projects.flatMap((p) => p.licenses).find((l) => l.id === id);
-  return el('div', { class: 'notifs', role: 'status' }, list.map((n) => el('div', { class: `notif ${n.level}` }, el('span', {}, ...text(n)),
-    (n.type === 'expired' || n.type === 'expiring') && lic(n.license_id)
-      ? el('button', { class: 'btn btn-sm btn-primary', type: 'button', on: { click: () => upgradeModal(lic(n.license_id), { plan: ['indie', 'pro', 'studio'].includes(n.plan) ? n.plan : 'indie' }) } }, ...bi('Gia hạn ngay', 'Renew now'))
-      : n.type === 'pending_orders' ? el('a', { class: 'btn btn-sm', href: '#orders', on: { click: (e) => { e.preventDefault(); const t = document.getElementById('tab-orders'); if (t) t.click(); } } }, ...bi('Xem', 'View')) : null)));
+  return el('div', { class: 'notifs', role: 'status' }, visible.map((n) => el('div', { class: `notif ${n.level}` }, el('span', {}, ...text(n)),
+    ['expired', 'expiring', 'server_limit_reached'].includes(n.type) && lic(n.license_id)
+      ? el('button', { class: 'btn btn-sm btn-primary', type: 'button', on: { click: () => upgradeModal(lic(n.license_id), { plan: ['indie', 'pro', 'studio', 'enterprise'].includes(n.plan) ? n.plan : 'indie' }) } }, ...bi('Kích hoạt miễn phí', 'Activate free'))
+      : null)));
 }
 
 async function securityCard(user) {
@@ -425,7 +377,7 @@ async function load(showKey = true) {
     { id: 'licenses', label: ['License & server', 'Licenses & servers'] },
     { id: 'rooms', label: ['Dịch vụ chia sẻ', 'Shared services'] },
     { id: 'usage', label: ['Sử dụng', 'Usage'] },
-    { id: 'orders', label: ['Đơn hàng', 'Orders'] },
+    { id: 'orders', label: ['Lịch sử kích hoạt', 'Activation history'] },
     { id: 'profile', label: ['Hồ sơ', 'Profile'] },
   ];
   const shell = tabShell(TABS, (id) => renderTab(id, shell.body), 'Dashboard');
@@ -436,7 +388,7 @@ async function load(showKey = true) {
   const verifyBanner = state.user.email_verified === false
     ? el('div', { class: 'notice', id: 'verify-banner' },
       el('b', {}, ...bi('Xác nhận email của bạn', 'Verify your email')), ' ',
-      ...bi(`Chúng tôi đã gửi link xác nhận tới ${state.user.email}. Cần xác nhận để bắt đầu dùng thử, mua gói hoặc dùng quyền quản trị.`, `We sent a verification link to ${state.user.email}. Verification is needed to start the trial, buy a plan or use admin rights.`), ' ',
+      ...bi(`Chúng tôi đã gửi link xác nhận tới ${state.user.email}. Cần xác nhận để kích hoạt license miễn phí hoặc dùng quyền quản trị.`, `We sent a verification link to ${state.user.email}. Verification is needed to activate a free license or use admin rights.`), ' ',
       el('button', { class: 'btn btn-sm', type: 'button', on: { click: async (e) => {
         e.currentTarget.disabled = true;
         const r = await api('POST', '/api/v1/auth/verify/resend', {});
@@ -447,9 +399,9 @@ async function load(showKey = true) {
   shell.select(shell.active);
 
   const q = new URLSearchParams(location.search);
-  if (q.get('upgrade') && showKey) {
+  if ((q.get('activate') || q.get('upgrade')) && showKey) {
     const lic = state.projects.flatMap((p) => p.licenses)[0];
-    if (lic) upgradeModal(lic, { plan: q.get('upgrade'), months: +q.get('months') || 1, currency: q.get('currency') || 'VND' });
+    if (lic) upgradeModal(lic, { plan: q.get('activate') || q.get('upgrade') });
     history.replaceState(null, '', '/dashboard');
   }
 }

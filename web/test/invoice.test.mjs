@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeApp } from './helpers.mjs';
+import { historicalOrder, makeApp } from './helpers.mjs';
 
 const css = readFileSync(new URL('../public/assets/style.css', import.meta.url), 'utf8');
 const hex = (h) => { const v = h.replace('#', ''); const n = v.length === 3 ? v.split('').map((x) => x + x).join('') : v; return [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16)); };
@@ -41,7 +41,7 @@ test('invoice: item row text contrasts with its background in every theme (fixed
 test('invoice API: plan limits for the line item, seller contact fields, payment method', async () => {
   const app = await makeApp({ CONTACT_EMAIL: 'billing@peerova.test', INVOICE_SELLER_PHONE: '+84 28 0000 0000' });
   const s = await app.signup('inv@peerova.test');
-  const o = (await s.u('POST', '/api/v1/orders', { body: { license_id: s.licenseId, plan: 'studio', months: 3, currency: 'VND' } })).data.order;
+  const o = (await historicalOrder(app, s, { plan: 'studio', months: 3 })).order;
   let r = await s.u('GET', `/api/v1/orders/${o.code}/invoice`);
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.item, { srv: 15, ccu: 5000 });

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../src/crypto.js';
 import { payosSignString } from '../src/app.js';
-import { makeApp } from './helpers.mjs';
+import { historicalOrder, makeApp } from './helpers.mjs';
 
 const DAY = 86400;
 const now = () => Math.floor(Date.now() / 1000);
@@ -10,14 +10,15 @@ const now = () => Math.floor(Date.now() / 1000);
 async function setup(currency = 'VND', plan = 'indie', months = 1) {
   const app = await makeApp();
   const s = await app.signup(`buyer-${currency}-${months}@game.vn`);
-  const r = await s.u('POST', '/api/v1/orders', { body: { license_id: s.licenseId, plan, months, currency } });
-  assert.equal(r.status, 201, JSON.stringify(r.data));
-  return { app, ...s, order: r.data.order, payment: r.data.payment };
+  // This fixture predates free enrollment and still has a finite trial license.
+  await app.DB.prepare("UPDATE licenses SET plan = 'trial', expires_at = ? WHERE id = ?").bind(now() + 14 * DAY, s.licenseId).run();
+  const { order, payment } = await historicalOrder(app, s, { plan, months, currency });
+  return { app, ...s, order, payment };
 }
 
 const lic = (app, id) => app.DB.prepare('SELECT * FROM licenses WHERE id = ?').bind(id).first();
 
-test('order creation: VND gives VietQR, USD gives Lemon Squeezy redirect; yearly = 10x', async () => {
+test('historical pending orders retain VND VietQR and USD payment instructions', async () => {
   const { order, payment } = await setup('VND', 'indie', 1);
   assert.equal(order.amount, 49000);
   assert.equal(payment.content, `PEEROVA ${order.code}`);
@@ -28,11 +29,10 @@ test('order creation: VND gives VietQR, USD gives Lemon Squeezy redirect; yearly
   assert.equal(new URL(y.payment.url).searchParams.get('checkout[custom][order_code]'), y.order.code);
   const bad = await y.u('POST', '/api/v1/orders', { body: { license_id: y.licenseId, plan: 'trial', months: 1, currency: 'VND' } });
   assert.equal(bad.status, 400);
-  assert.equal((await y.u('POST', '/api/v1/orders', { body: { license_id: y.licenseId, plan: 'enterprise', months: 1, currency: 'USD' } })).status, 400, 'enterprise is contact-only');
-  const pro = await y.u('POST', '/api/v1/orders', { body: { license_id: y.licenseId, plan: 'pro', months: 1, currency: 'VND' } });
-  assert.equal(pro.status, 201); assert.equal(pro.data.order.amount, 129000);
-  const proY = await y.u('POST', '/api/v1/orders', { body: { license_id: y.licenseId, plan: 'pro', months: 12, currency: 'USD' } });
-  assert.equal(proY.data.order.amount, 500 * 10);
+  const pro = await historicalOrder(y.app, y, { plan: 'pro' });
+  assert.equal(pro.order.amount, 129000);
+  const proY = await historicalOrder(y.app, y, { plan: 'pro', months: 12, currency: 'USD' });
+  assert.equal(proY.order.amount, 500 * 10);
 });
 
 async function payosBody(key, data) {
@@ -136,7 +136,7 @@ test('paid plan renewal extends from current expiry; admin mark-paid is idempote
   r = await admin.u('POST', `/api/v1/admin/orders/${order.code}/mark-paid`, { body: {} });
   assert.equal(r.data.duplicate, true);
   // Second order (renewal) stacks on top.
-  const o2 = (await u('POST', '/api/v1/orders', { body: { license_id: licenseId, plan: 'indie', months: 12, currency: 'VND' } })).data.order;
+  const o2 = (await historicalOrder(app, { u, licenseId, userId: (await lic(app, licenseId)).user_id }, { months: 12 })).order;
   assert.equal(o2.amount, 490000);
   r = await admin.u('POST', `/api/v1/admin/orders/${o2.code}/mark-paid`, { body: {} });
   assert.equal(r.data.result, 'applied');

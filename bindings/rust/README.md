@@ -140,7 +140,7 @@ Server (`Sdk::server`, JSON):
 | `token` | — | bí mật client phải gửi đúng |
 | `upnp` | `true` | thử mở cổng trên router |
 | `private` | `false` | ticket không chứa địa chỉ IP của server (khi kết nối trực tiếp người chơi vẫn biết IP — dùng `hide_ip` để giấu thật sự) |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise |
 | `app`, `share` | — | connect code: `app` = project id, `share` = `{"name","public","max","mode","region"}` |
 
 Client (`Sdk::client`, JSON):
@@ -312,7 +312,7 @@ xem [§7 của hướng dẫn](../DEVELOPER-GUIDE.md#7-tính-năng-máy-chủ-ga
 - Client thứ 4 bị từ chối (`E_CCU_LIMIT`): chế độ dev (không có `license`), tối đa 3 client.
 - `send` unreliable trả `Err` (`E_TOO_LARGE`): payload vượt 1180 byte.
 - `E_IO`: thư mục chứa `key_file` không tồn tại hoặc không ghi được.
-- Server không khởi động khi bật `hide_ip`: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).
+- Server không khởi động khi bật `hide_ip`: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise).
 
 ### FAQ
 
@@ -457,7 +457,7 @@ Server (`Sdk::server`, JSON):
 | `token` | — | secret clients must present |
 | `upnp` | `true` | try to open the port on the router |
 | `private` | `false` | the ticket does not contain the server's IP addresses (on a direct connection players still see the IP — use `hide_ip` to really hide it) |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans |
 | `app`, `share` | — | connect code: `app` = project id, `share` = `{"name","public","max","mode","region"}` |
 
 Client (`Sdk::client`, JSON):
@@ -630,7 +630,7 @@ see [guide §7](../DEVELOPER-GUIDE.md#7-game-server-features).
 - The 4th client is refused (`E_CCU_LIMIT`): dev mode (no `license`), max 3 clients.
 - An unreliable `send` returns `Err` (`E_TOO_LARGE`): payload larger than 1180 bytes.
 - `E_IO`: the folder of `key_file` does not exist or is not writable.
-- The server does not start with `hide_ip`: your plan does not include hiding the IP (Pro/Studio/Enterprise or the trial).
+- The server does not start with `hide_ip`: your plan does not include hiding the IP (Pro/Studio/Enterprise).
 
 ### FAQ
 

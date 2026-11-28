@@ -6,7 +6,7 @@
 // sub-queries) so the in-memory fallback DB used for tests on old Node can execute them.
 
 import * as C from './crypto.js';
-import { getPlans, mergePlans, sanitizePlanEdit, mergePlanEdits, ALLOWED_MONTHS, orderAmount, monthsToDays } from './plans.js';
+import { getPlans, mergePlans, applyFreePricing, sanitizePlanEdit, mergePlanEdits, ALLOWED_MONTHS, orderAmount, monthsToDays, FREE_EXPIRES_AT } from './plans.js';
 import { mailConfig, mailConfigured, sendMail } from './mail.js';
 import { templates } from './emails.js';
 import * as TOTP from './totp.js';
@@ -20,7 +20,6 @@ const SESSION_TTL = 30 * DAY;      // absolute session lifetime
 const SESSION_IDLE = 7 * DAY;      // idle timeout
 const CHALLENGE_TTL = 5 * 60;      // second login step
 const TOTP_MAX_FAILS = 5, TOTP_LOCK = 15 * 60;
-const TRIAL_DAYS = 14;
 const COOKIE = 'peerova_session';
 const MAX_BODY = 64 * 1024;
 
@@ -159,8 +158,7 @@ async function sendVerification(c, user) {
   const token = C.randomToken(32);
   await c.db.prepare('INSERT INTO email_tokens (id, user_id, email, expires_at, used, created_at) VALUES (?, ?, ?, ?, 0, ?)')
     .bind(await C.sha256Hex(token), user.id, user.email, c.now + VERIFY_TTL, c.now).run();
-  const tp = (await plansFor(c)).trial || {};
-  mailLater(c, user.email, 'verify', { link: `${siteUrl(c)}/verify?token=${token}`, hours: VERIFY_TTL / 3600, days: tp.days || TRIAL_DAYS });
+  mailLater(c, user.email, 'verify', { link: `${siteUrl(c)}/verify?token=${token}`, hours: VERIFY_TTL / 3600 });
 }
 
 const isAdminEmail = (env, email) =>
@@ -259,19 +257,19 @@ async function plansFor(c) {
   let stored = null;
   const row = await c.db.prepare("SELECT v FROM settings WHERE k = 'plans'").first();
   if (row) { try { stored = JSON.parse(row.v); } catch { stored = null; } }
-  c._plans = mergePlans(getPlans(c.env), stored);
+  c._plans = applyFreePricing(mergePlans(getPlans(c.env), stored));
   return c._plans;
 }
 
 const placeholders = (n) => new Array(n).fill('?').join(', ');
 
 // ------------------------------------------------------------------ licenses
-async function createLicense(c, { userId, projectId, plan, days, srv, ccu, note = '' }) {
+async function createLicense(c, { userId, projectId, plan, days, srv, ccu, note = '', permanent = false }) {
   const plans = (await plansFor(c));
   const p = plans[plan] || plans.none;
   const key = C.generateLicenseKey();
   const id = C.randomId('lic');
-  const expires = days > 0 ? c.now + days * DAY : c.now;
+  const expires = permanent ? FREE_EXPIRES_AT : days > 0 ? c.now + days * DAY : c.now;
   await c.db.prepare(
     'INSERT INTO licenses (id, project_id, user_id, key_hash, key_hint, plan, srv, ccu, status, expires_at, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   ).bind(id, projectId, userId, await C.sha256Hex(key), key.slice(-5), plan, srv ?? p.srv, ccu ?? p.ccu, 'active', expires, note, c.now, c.now).run();
@@ -881,9 +879,9 @@ route('GET', '/api/v1/stats/public', async (c) => {
 route('GET', '/api/v1/plans', async (c) => {
   const plans = (await plansFor(c));
   const out = {};
-  for (const [k, p] of Object.entries(plans)) if (k !== 'none') out[k] = { srv: p.srv, ccu: p.ccu, vnd: p.vnd, usd: p.usd, buyable: !!p.buyable, contact: !!p.contact, days: p.days || 0, features: { hide_ip: !!(p.features && p.features.hide_ip), ban: !!(p.features && p.features.ban), vpn: !!(p.features && p.features.vpn) } };
+  for (const [k, p] of Object.entries(plans)) if (k !== 'none' && k !== 'trial') out[k] = { srv: p.srv, ccu: p.ccu, vnd: p.vnd, usd: p.usd, buyable: !!p.buyable, contact: !!p.contact, days: 0, features: { hide_ip: !!(p.features && p.features.hide_ip), ban: !!(p.features && p.features.ban), vpn: !!(p.features && p.features.vpn) } };
   const site = await siteInfo(c);
-  const body = { plans: out, months: ALLOWED_MONTHS, yearly_multiplier: 10, contact: site.contact_email, support_url: site.support_url };
+  const body = { plans: out, free: true, trial_available: false, months: ALLOWED_MONTHS, yearly_multiplier: 10, contact: site.contact_email, support_url: site.support_url };
   // Prices must be checked on every request after an admin edit. Keep the ETag
   // for explicit conditional requests, without allowing stale browser/CDN copies.
   const etag = `W/"p-${(await C.sha256Hex(JSON.stringify(body))).slice(0, 20)}"`;
@@ -966,7 +964,7 @@ route('POST', '/api/v1/auth/signup', async (c) => {
   const project = await createProject(c, uid, str(b.project, 80).trim() || 'My first project');
   c.user = { email };
   await audit(c, 'user.signup', uid, '');
-  // The trial starts (and admin rights apply) only after the email address is verified.
+  // Free access (and admin rights) starts only after the email address is verified.
   await sendVerification(c, { id: uid, email });
   await noteDevice(c, { id: uid, email }, false);
   const cookie = await startSession(c, uid);
@@ -974,6 +972,7 @@ route('POST', '/api/v1/auth/signup', async (c) => {
     ok: true,
     user: { id: uid, email, name, is_admin: false, email_verified: false },
     project,
+    license: null,
     trial: null,
     verify_required: true,
   }, 201, { 'set-cookie': cookie });
@@ -992,19 +991,19 @@ route('POST', '/api/v1/auth/verify', async (c) => {
   if (!used.meta.changes) fail(400, 'bad_token');
   await c.db.prepare('INSERT OR REPLACE INTO email_verified (user_id, email, verified_at) VALUES (?, ?, ?)').bind(u.id, u.email, c.now).run();
   c.user = { email: u.email };
-  // First verification: start the trial (once per account).
-  let trial = null;
+  // First verification grants a free license, with no trial or renewal deadline.
+  let license = null;
   const had = await c.db.prepare("SELECT id FROM licenses WHERE user_id = ? AND plan != 'none' LIMIT 1").bind(u.id).first();
   if (!had) {
     let project = await c.db.prepare('SELECT id FROM projects WHERE user_id = ? ORDER BY created_at ASC LIMIT 1').bind(u.id).first();
     if (!project) project = await createProject(c, u.id, 'My first project');
-    const t = await createLicense(c, { userId: u.id, projectId: project.id, plan: 'trial', days: (await plansFor(c)).trial.days || TRIAL_DAYS });
-    trial = { license_id: t.id, key: t.key, plan: 'trial', expires_at: t.expires_at };
-    const tp = (await plansFor(c)).trial || {};
-    mailLater(c, u.email, 'welcome', { name: u.name, keyHint: t.key.slice(-5), expires: t.expires_at, days: tp.days || TRIAL_DAYS, srv: tp.srv || 1, ccu: tp.ccu || 0 });
+    const t = await createLicense(c, { userId: u.id, projectId: project.id, plan: 'dev', permanent: true });
+    license = { id: t.id, license_id: t.id, key: t.key, plan: t.plan, expires_at: t.expires_at };
+    const p = (await plansFor(c)).dev;
+    mailLater(c, u.email, 'welcome', { name: u.name, keyHint: t.key.slice(-5), srv: p.srv, ccu: p.ccu });
   }
-  await audit(c, 'user.verify_email', u.id, { trial: trial ? trial.license_id : '' });
-  return json({ ok: true, trial });
+  await audit(c, 'user.verify_email', u.id, { license: license ? license.license_id : '' });
+  return json({ ok: true, license, trial: null });
 });
 
 route('POST', '/api/v1/auth/verify/resend', async (c) => {
@@ -1287,16 +1286,16 @@ route('GET', '/api/v1/orders/:code/invoice', async (c) => {
 }, { auth: 'user' });
 
 route('POST', '/api/v1/projects', async (c) => {
+  requireVerified(c);
   const b = await readJson(c);
   const name = str(b.name, 80).trim();
   if (!name) fail(400, 'name_required');
   const n = await c.db.prepare('SELECT COUNT(*) AS n FROM projects WHERE user_id = ?').bind(c.user.id).first();
   if (n && n.n >= 20) fail(400, 'too_many_projects');
   const project = await createProject(c, c.user.id, name);
-  // New projects get an inactive license (plan "none", already expired) to upgrade.
-  const lic = await createLicense(c, { userId: c.user.id, projectId: project.id, plan: 'none', days: 0 });
+  const lic = await createLicense(c, { userId: c.user.id, projectId: project.id, plan: 'dev', permanent: true });
   await audit(c, 'project.create', project.id, { license: lic.id });
-  return json({ project, license: { id: lic.id, key: lic.key, plan: 'none', expires_at: lic.expires_at } }, 201);
+  return json({ project, license: { id: lic.id, key: lic.key, plan: lic.plan, expires_at: lic.expires_at } }, 201);
 }, { auth: 'user' });
 
 // ------------------------------------------------------------------ project rename / delete
@@ -1324,7 +1323,7 @@ async function renameProject(c, p, raw, action) {
 async function deleteProject(c, p, { force = false, confirm, action, byAdmin = false }) {
   if (typeof confirm !== 'string' || confirm.trim() !== p.name) fail(400, 'confirm_mismatch');
   const lics = (await c.db.prepare('SELECT id, plan, status, expires_at FROM licenses WHERE project_id = ?').bind(p.id).all()).results;
-  const paid = lics.filter((l) => PAID_PLANS.includes(l.plan) && l.status === 'active' && l.expires_at > c.now);
+  const paid = lics.filter((l) => PAID_PLANS.includes(l.plan) && l.status === 'active' && l.expires_at > c.now && l.expires_at < FREE_EXPIRES_AT);
   if (paid.length && !force) fail(409, 'project_has_paid_license');
   const ids = lics.map((l) => l.id);
   let orders = 0;
@@ -1479,10 +1478,26 @@ route('POST', '/api/v1/orders', async (c) => {
   const plan = str(b.plan, 20), months = int(b.months, 0, 120), currency = str(b.currency, 3).toUpperCase();
   if (!ALLOWED_MONTHS.includes(months)) fail(400, 'bad_months');
   if (currency !== 'VND' && currency !== 'USD') fail(400, 'bad_currency');
-  const amount = orderAmount((await plansFor(c)), plan, months, currency);
-  if (!amount) fail(400, 'bad_plan');
+  const plans = await plansFor(c);
+  const amount = orderAmount(plans, plan, months, currency);
+  if (amount === null || !Number.isSafeInteger(amount) || amount < 0) fail(400, 'bad_plan');
   const lic = await ownedLicense(c, str(b.license_id, 64));
+  if (lic.status !== 'active') fail(403, 'revoked');
   const code = await newOrderCode(c);
+  if (amount === 0) {
+    const p = plans[plan];
+    await c.db.batch([
+      c.db.prepare('UPDATE licenses SET plan = ?, srv = ?, ccu = ?, expires_at = ?, updated_at = ? WHERE id = ? AND status = ?')
+        .bind(plan, p.srv, p.ccu, FREE_EXPIRES_AT, c.now, lic.id, 'active'),
+      c.db.prepare('INSERT INTO orders (code, user_id, license_id, plan, months, currency, amount, status, provider, created_at, paid_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(code, c.user.id, lic.id, plan, months, currency, 0, 'paid', 'free', c.now, c.now),
+    ]);
+    const license = await c.db.prepare('SELECT * FROM licenses WHERE id = ?').bind(lic.id).first();
+    if (!license || license.status !== 'active') fail(409, 'revoked');
+    const order = await c.db.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
+    await audit(c, 'license.activate_free', lic.id, { order: code, plan, from: lic.plan, amount: 0 });
+    return json({ free: true, activated: true, order: publicOrder(order), license: publicLicense(license), payment: null }, 201);
+  }
   await c.db.prepare('INSERT INTO orders (code, user_id, license_id, plan, months, currency, amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(code, c.user.id, lic.id, plan, months, currency, amount, 'pending', c.now).run();
   const order = await c.db.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
@@ -1519,12 +1534,20 @@ async function fulfillOrder(c, order, provider, ref) {
   const paidPlan = plans[lic.plan] && plans[lic.plan].buyable;
   // Paid & still valid -> extend from current expiry; trial/none/expired -> start now.
   const base = paidPlan && lic.expires_at > c.now ? lic.expires_at : c.now;
-  const expires = base + monthsToDays(order.months) * DAY;
-  await c.db.prepare('UPDATE licenses SET plan = ?, srv = ?, ccu = ?, expires_at = ?, updated_at = ? WHERE id = ?')
-    .bind(order.plan, p.srv, p.ccu, expires, c.now, lic.id).run();
-  await audit(c, 'license.extend', lic.id, { order: order.code, plan: order.plan, from: lic.expires_at, to: expires }, `system:${provider}`);
+  let keepFree = lic.expires_at >= FREE_EXPIRES_AT;
+  let expires = keepFree ? FREE_EXPIRES_AT : Math.min(FREE_EXPIRES_AT, base + monthsToDays(order.months) * DAY);
+  // A delayed payment for an old order must not replace a plan already chosen for free.
+  if (!keepFree) {
+    const updated = await c.db.prepare('UPDATE licenses SET plan = ?, srv = ?, ccu = ?, expires_at = ?, updated_at = ? WHERE id = ? AND expires_at < ?')
+      .bind(order.plan, p.srv, p.ccu, expires, c.now, lic.id, FREE_EXPIRES_AT).run();
+    if (!updated.meta.changes) {
+      const current = await c.db.prepare('SELECT plan, expires_at FROM licenses WHERE id = ?').bind(lic.id).first();
+      if (current && current.expires_at >= FREE_EXPIRES_AT) { keepFree = true; expires = FREE_EXPIRES_AT; lic.plan = current.plan; }
+    }
+  }
+  await audit(c, 'license.extend', lic.id, { order: order.code, plan: keepFree ? lic.plan : order.plan, from: lic.expires_at, to: expires, retained_free: keepFree }, `system:${provider}`);
   const buyer = await c.db.prepare('SELECT email FROM users WHERE id = ?').bind(order.user_id).first();
-  if (buyer) mailLater(c, buyer.email, 'paymentConfirmed', { order, expires });
+  if (buyer) mailLater(c, buyer.email, 'paymentConfirmed', { order, expires, permanent: keepFree, currentPlan: lic.plan });
   return true;
 }
 
@@ -1653,6 +1676,7 @@ route('GET', '/api/v1/admin/overview', async (c) => {
   const mrr = { VND: 0, USD: 0 };
   const payingUsers = new Set();
   for (const o of paid) {
+    if (o.amount <= 0) continue;
     payingUsers.add(o.user_id);
     if (o.paid_at + monthsToDays(o.months) * DAY > c.now) mrr[o.currency] = (mrr[o.currency] || 0) + o.amount / o.months;
   }
@@ -1746,13 +1770,13 @@ route('POST', '/api/v1/admin/licenses', async (c) => {
   if (!u) fail(404, 'user_not_found');
   const plans = (await plansFor(c));
   const plan = str(b.plan, 20);
-  if (!plans[plan] || plan === 'none') fail(400, 'bad_plan');
+  if (!plans[plan] || plan === 'none' || plan === 'trial') fail(400, 'bad_plan');
   const days = int(b.days, 1, 3650);
   let project = b.project_id ? await c.db.prepare('SELECT id, user_id FROM projects WHERE id = ?').bind(str(b.project_id, 64)).first() : null;
   if (project && project.user_id !== u.id) fail(400, 'bad_project');
   if (!project) project = await createProject(c, u.id, str(b.project_name, 80).trim() || 'Manual license');
   const lic = await createLicense(c, {
-    userId: u.id, projectId: project.id, plan, days,
+    userId: u.id, projectId: project.id, plan, days, permanent: true,
     srv: b.srv !== undefined ? int(b.srv, 0, 1e6) : undefined, ccu: b.ccu !== undefined ? int(b.ccu, 0, 1e9) : undefined, note: str(b.note, 200),
   });
   await audit(c, 'admin.license.create', lic.id, { email, plan, days });
@@ -1768,11 +1792,12 @@ route('POST', '/api/v1/admin/licenses/:id', async (c) => {
   if (action === 'extend') {
     const days = int(b.days, -3650, 3650);
     if (!days) fail(400, 'bad_days');
-    const expires = Math.max(l.expires_at, c.now) + days * DAY;
-    await c.db.prepare('UPDATE licenses SET expires_at = ?, updated_at = ? WHERE id = ?').bind(expires, c.now, l.id).run();
+    const expires = Math.min(FREE_EXPIRES_AT, Math.max(l.expires_at, c.now) + days * DAY);
+    if (l.expires_at < FREE_EXPIRES_AT) await c.db.prepare('UPDATE licenses SET expires_at = ?, updated_at = ? WHERE id = ? AND expires_at < ?')
+      .bind(expires, c.now, l.id, FREE_EXPIRES_AT).run();
   } else if (action === 'set_plan') {
     const plan = str(b.plan, 20);
-    if (!plans[plan]) fail(400, 'bad_plan');
+    if (!plans[plan] || plan === 'trial') fail(400, 'bad_plan');
     const srv = b.srv !== undefined && b.srv !== '' ? int(b.srv, 0, 1e6) : plans[plan].srv;
     const ccu = b.ccu !== undefined && b.ccu !== '' ? int(b.ccu, 0, 1e9) : plans[plan].ccu;
     await c.db.prepare('UPDATE licenses SET plan = ?, srv = ?, ccu = ?, updated_at = ? WHERE id = ?').bind(plan, srv, ccu, c.now, l.id).run();
@@ -1809,6 +1834,7 @@ route('POST', '/api/v1/admin/orders/:code/refund', async (c) => {
   const o = await c.db.prepare('SELECT * FROM orders WHERE code = ?').bind(c.params.code).first();
   if (!o) fail(404, 'not_found');
   if (o.status !== 'paid') fail(409, 'not_paid');
+  if (o.amount === 0 || o.provider === 'free') fail(409, 'free_order');
   const b = await readJson(c);
   const note = str(b.note, 300).trim();
   if (!note) fail(400, 'note_required');
@@ -1817,10 +1843,11 @@ route('POST', '/api/v1/admin/orders/:code/refund', async (c) => {
   if (b.shorten_license) {
     // Remove the time this order granted (never below "now").
     const l = await c.db.prepare('SELECT * FROM licenses WHERE id = ?').bind(o.license_id).first();
-    if (l) {
+    if (l && l.expires_at < FREE_EXPIRES_AT) {
       const expires = Math.max(c.now, l.expires_at - monthsToDays(o.months) * DAY);
-      await c.db.prepare('UPDATE licenses SET expires_at = ?, updated_at = ? WHERE id = ?').bind(expires, c.now, l.id).run();
-      license = { id: l.id, expires_at: expires };
+      await c.db.prepare('UPDATE licenses SET expires_at = ?, updated_at = ? WHERE id = ? AND expires_at < ?')
+        .bind(expires, c.now, l.id, FREE_EXPIRES_AT).run();
+      license = await c.db.prepare('SELECT id, expires_at FROM licenses WHERE id = ?').bind(l.id).first();
     }
   }
   await audit(c, 'admin.order.refund', o.code, { note, shorten_license: !!b.shorten_license });
@@ -1852,11 +1879,10 @@ route('POST', '/api/v1/admin/users', async (c) => {
   await c.db.prepare('INSERT INTO users (id, email, name, pw_hash, disabled, created_at, last_login) VALUES (?, ?, ?, ?, 0, ?, 0)')
     .bind(uid, email, str(b.name, 80).trim(), await C.hashPassword(C.randomToken(24), pepper(c)), c.now).run();
   const project = await createProject(c, uid, str(b.project, 80).trim() || 'My first project');
-  let trial = null;
-  if (b.with_trial) trial = await createLicense(c, { userId: uid, projectId: project.id, plan: 'trial', days: (await plansFor(c)).trial.days || TRIAL_DAYS });
+  const license = await createLicense(c, { userId: uid, projectId: project.id, plan: 'dev', permanent: true });
   const reset = await makeResetLink(c, uid);
-  await audit(c, 'admin.user.create', uid, { email, trial: !!trial });
-  return json({ user: await adminUser(c, uid), reset_url: reset, trial_key: trial ? trial.key : null }, 201);
+  await audit(c, 'admin.user.create', uid, { email, license: license.id });
+  return json({ user: await adminUser(c, uid), reset_url: reset, license_key: license.key, license: { id: license.id, plan: license.plan, expires_at: license.expires_at }, trial_key: null }, 201);
 }, A);
 
 async function makeResetLink(c, userId) {

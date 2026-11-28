@@ -146,7 +146,7 @@ Mọi phương thức đều an toàn khi gọi từ nhiều luồng (node có k
 | `Token` | `token` | — | Mật khẩu chung client phải gửi kèm. |
 | `Upnp` | `upnp` | `true` | Thử mở cổng trên router qua UPnP. |
 | `Private` | `private` | `false` | Ticket không chứa địa chỉ IP của server. |
-| `HideIp` | `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử. |
+| `HideIp` | `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise. |
 | `App` | `app` | — | Project id trên website Peerova, cần cho mã kết nối. |
 | `Share` | `share` | — | `ShareConfig { Name, Public, Max, Mode, Region }`. |
 
@@ -425,7 +425,7 @@ All methods are safe to call from several threads (the node has an internal lock
 | `Token` | `token` | — | Shared secret clients must present. |
 | `Upnp` | `upnp` | `true` | Try to open the port on the router via UPnP. |
 | `Private` | `private` | `false` | The ticket does not contain the server's IP addresses. |
-| `HideIp` | `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial. |
+| `HideIp` | `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans. |
 | `App` | `app` | — | Project id from the Peerova website, needed for a connect code. |
 | `Share` | `share` | — | `ShareConfig { Name, Public, Max, Mode, Region }`. |
 

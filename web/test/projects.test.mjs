@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startFakeSmtp, decodeHeader, header } from './fake-smtp.mjs';
-import { makeApp } from './helpers.mjs';
+import { historicalOrder, makeApp } from './helpers.mjs';
 
 const lic = (app, id) => app.DB.prepare('SELECT * FROM licenses WHERE id = ?').bind(id).first();
 
@@ -24,7 +24,7 @@ test('rename: 1–60 chars, trimmed, owner only, audited', async () => {
   assert.deepEqual(JSON.parse(a.detail), { from: 'Máy chủ Minecraft', to: 'Game EU' });
 });
 
-test('delete a trial-only project: licenses revoked, pending orders cancelled, rooms removed, email notice', async () => {
+test('delete a free project: licenses revoked, historical pending orders cancelled, rooms removed, email notice', async () => {
   const smtp = await startFakeSmtp();
   const app = await makeApp({ ...smtp.env, RL_LOBBY: '1000' });
   try {
@@ -33,8 +33,7 @@ test('delete a trial-only project: licenses revoked, pending orders cancelled, r
     const lease = (await app.call('POST', '/api/v1/lease', { body: { key: s.key, mid: 'abcdef0123456789' } })).data.lease;
     const room = await app.call('POST', '/api/v1/lobby/upsert', { body: { app: pid, ticket: 'pvt_' + 'k'.repeat(40), public: true, max: 10, name: 'r' }, headers: { authorization: `Lease ${lease}` } });
     assert.equal(room.status, 200);
-    const ord = await s.u('POST', '/api/v1/orders', { body: { license_id: s.licenseId, plan: 'indie', months: 1, currency: 'VND' } });
-    assert.equal(ord.status, 201);
+    const ord = await historicalOrder(app, s);
     assert.equal((await s.u('DELETE', `/api/v1/projects/${pid}`, { body: { confirm: 'wrong name' } })).status, 400, 'typed name must match');
     const other = await app.signup('notowner@peerova.test');
     assert.equal((await other.u('DELETE', `/api/v1/projects/${pid}`, { body: { confirm: s.data.project.name } })).status, 404, 'non-owner');
@@ -43,7 +42,7 @@ test('delete a trial-only project: licenses revoked, pending orders cancelled, r
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.deepEqual(r.data, { ok: true, licenses_revoked: 1, orders_cancelled: 1, lobbies_removed: 1 });
     assert.equal((await lic(app, s.licenseId)).status, 'revoked');
-    assert.equal((await app.DB.prepare('SELECT status FROM orders WHERE code = ?').bind(ord.data.order.code).first()).status, 'cancelled');
+    assert.equal((await app.DB.prepare('SELECT status FROM orders WHERE code = ?').bind(ord.order.code).first()).status, 'cancelled');
     assert.equal((await app.DB.prepare('SELECT COUNT(*) AS n FROM lobbies WHERE app = ?').bind(pid).first()).n, 0);
     assert.equal((await app.call('GET', `/api/v1/lobby/resolve?code=${room.data.code}`)).status, 404);
     assert.equal(await app.DB.prepare('SELECT id FROM projects WHERE id = ?').bind(pid).first(), null);

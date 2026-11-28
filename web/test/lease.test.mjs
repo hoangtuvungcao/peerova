@@ -2,16 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../src/crypto.js';
 import { makeApp, mid, VECTOR } from './helpers.mjs';
+import { FREE_EXPIRES_AT } from '../src/plans.js';
 
 const lease = (app, key, m, extra = {}) => app.call('POST', '/api/v1/lease', { body: { key, mid: m, hostname: 'srv-1', version: '0.2.0', ...extra } });
 
-test('signup -> trial key -> lease -> signature verifies with /api/v1/pubkey', async () => {
+test('verified signup -> permanent Dev key -> signed lease verifies with /api/v1/pubkey', async () => {
   const app = await makeApp();
   const { key, licenseId, data } = await app.signup('dev@studio.vn');
   assert.match(key, /^PVA-[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/);
-  assert.equal(data.trial.plan, 'trial');
-  const days = (data.trial.expires_at - Date.now() / 1000) / 86400;
-  assert.ok(days > 13.9 && days <= 14.01, 'trial is 14 days');
+  assert.equal(data.trial, null);
+  assert.equal(data.license.plan, 'dev');
+  assert.equal(data.license.expires_at, FREE_EXPIRES_AT, 'starter access does not expire after a trial');
 
   // Only the hash is stored.
   const row = await app.DB.prepare('SELECT key_hash FROM licenses WHERE id = ?').bind(licenseId).first();
@@ -40,9 +41,9 @@ test('signup -> trial key -> lease -> signature verifies with /api/v1/pubkey', a
   assert.equal(payload.v, 1);
   assert.equal(payload.lid, licenseId);
   assert.equal(payload.pid, data.project.id);
-  assert.equal(payload.plan, 'trial');
+  assert.equal(payload.plan, 'dev');
   assert.equal(payload.srv, 1);
-  assert.equal(payload.ccu, 50);
+  assert.equal(payload.ccu, 3);
   assert.equal(payload.mid, m);
   assert.equal(payload.exp, r.data.exp);
   assert.ok(!payloadJson.includes(' '), 'compact JSON');
@@ -69,7 +70,7 @@ test('lease rejections: invalid_key, expired, revoked, server_limit', async () =
   r = await lease(app, key, 'not-hex!');
   assert.equal(r.status, 400);
 
-  // server_limit: trial srv=1 -> 2nd machine refused, 1st still fine.
+  // Dev srv=1 -> second machine refused, first still fine.
   assert.equal((await lease(app, key, mid(1))).status, 200);
   r = await lease(app, key, mid(2));
   assert.equal(r.status, 403); assert.equal(r.data.error, 'server_limit');

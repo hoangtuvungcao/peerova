@@ -32,15 +32,15 @@ export const templates = {
     [`Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu. Link dùng được một lần trong ${minutes} phút.`, 'Nếu không phải bạn, hãy bỏ qua email này — mật khẩu không đổi.'],
     [`Someone requested a password reset. The link works once, for ${minutes} minutes.`, 'If it was not you, ignore this email — your password stays the same.'], link, 'Đặt mật khẩu mới / Set a new password'),
 
-  verify: ({ link, hours, days = 14 }) => make('Xác nhận email Peerova / Verify your email', 'Xác nhận địa chỉ email',
-    [`Bấm nút bên dưới để xác nhận email và kích hoạt bản dùng thử ${days} ngày. Link dùng được một lần trong ${hours} giờ.`, 'Nếu bạn không đăng ký Peerova, hãy bỏ qua email này.'],
-    [`Click the button below to verify your email and activate the ${days}-day trial. The link works once, for ${hours} hours.`, 'If you did not sign up for Peerova, ignore this email.'],
+  verify: ({ link, hours }) => make('Xác nhận email Peerova / Verify your email', 'Xác nhận địa chỉ email',
+    [`Bấm nút bên dưới để xác nhận email và kích hoạt gói miễn phí, không giới hạn thời gian. Link dùng được một lần trong ${hours} giờ.`, 'Nếu bạn không đăng ký Peerova, hãy bỏ qua email này.'],
+    [`Click the button below to verify your email and activate your free plan with no expiry. The link works once, for ${hours} hours.`, 'If you did not sign up for Peerova, ignore this email.'],
     link, 'Xác nhận email / Verify email'),
 
-  welcome: ({ name, keyHint, expires, site, days = 14, srv = 1, ccu = 50 }) => make(`Chào mừng đến Peerova — dùng thử ${days} ngày / Welcome`, `Chào ${name || 'bạn'}!`,
-    [`Tài khoản đã sẵn sàng. License dùng thử (${srv} server · ${ccu} kết nối) có hạn tới <b>${fmtDate(expires)}</b>.`,
+  welcome: ({ name, keyHint, site, srv = 1, ccu = 3 }) => make('Chào mừng đến Peerova — miễn phí / Welcome', `Chào ${name || 'bạn'}!`,
+    [`Tài khoản đã sẵn sàng. Gói miễn phí (${srv} server · ${ccu} kết nối) không giới hạn thời gian. Bạn có thể chọn miễn phí các gói lớn hơn trong dashboard.`,
       `Key kết thúc bằng <code>…${esc(keyHint)}</code>. Vì lý do bảo mật, email không chứa key đầy đủ — key chỉ hiện một lần trong dashboard (có thể tạo key mới bất cứ lúc nào).`],
-    [`Your account is ready. The trial license (${srv} server${srv > 1 ? 's' : ''} · ${ccu} connections) is valid until <b>${fmtDate(expires)}</b>.`,
+    [`Your account is ready. Your free plan (${srv} server${srv > 1 ? 's' : ''} · ${ccu} connections) has no expiry. You can select larger plans for free in the dashboard.`,
       `Your key ends with <code>…${esc(keyHint)}</code>. For security, emails never contain the full key — it is shown once in the dashboard (you can regenerate it any time).`],
     `${site}/dashboard`, 'Mở dashboard / Open dashboard'),
 
@@ -58,9 +58,9 @@ export const templates = {
     return make(`Peerova: đơn hàng #${order.code} / order created`, 'Đơn hàng đã tạo', lines, en, `${site}/dashboard#orders`, 'Xem đơn hàng / View order');
   },
 
-  paymentConfirmed: ({ order, expires, site }) => make(`Peerova: đã nhận thanh toán #${order.code} / payment received`, 'Đã nhận thanh toán',
-    [`Cảm ơn bạn! Gói <b>${esc(PLAN[order.plan] || order.plan)}</b> đã được kích hoạt/gia hạn tới <b>${fmtDate(expires)}</b>.`, `Hoá đơn: <a href="${esc(site)}/invoice?code=${esc(order.code)}">#${esc(order.code)}</a>.`],
-    [`Thank you! Your <b>${esc(PLAN[order.plan] || order.plan)}</b> plan is active until <b>${fmtDate(expires)}</b>.`, `Invoice: <a href="${esc(site)}/invoice?code=${esc(order.code)}">#${esc(order.code)}</a>.`],
+  paymentConfirmed: ({ order, expires, site, permanent = false, currentPlan }) => make(`Peerova: đã nhận thanh toán #${order.code} / payment received`, 'Đã nhận thanh toán',
+    [permanent ? `Đã ghi nhận thanh toán cho đơn cũ. Gói miễn phí <b>${esc(PLAN[currentPlan] || currentPlan)}</b> hiện tại được giữ nguyên, không giới hạn thời gian.` : `Cảm ơn bạn! Gói <b>${esc(PLAN[order.plan] || order.plan)}</b> đã được kích hoạt/gia hạn tới <b>${fmtDate(expires)}</b>.`, `Hoá đơn: <a href="${esc(site)}/invoice?code=${esc(order.code)}">#${esc(order.code)}</a>.`],
+    [permanent ? `Payment for the earlier order has been recorded. Your current free <b>${esc(PLAN[currentPlan] || currentPlan)}</b> plan is unchanged and has no expiry.` : `Thank you! Your <b>${esc(PLAN[order.plan] || order.plan)}</b> plan is active until <b>${fmtDate(expires)}</b>.`, `Invoice: <a href="${esc(site)}/invoice?code=${esc(order.code)}">#${esc(order.code)}</a>.`],
     `${site}/invoice?code=${order.code}`, 'Xem hoá đơn / View invoice'),
 
   expiring: ({ license, days, site }) => make(`Peerova: license hết hạn sau ${days} ngày / expires in ${days} day(s)`, `License hết hạn sau ${days} ngày`,

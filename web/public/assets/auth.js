@@ -27,13 +27,13 @@ form.addEventListener('submit', async (e) => {
   btn.disabled = false;
   if (!r.ok) { msg.className = 'form-msg err'; msg.textContent = errText(r.data && r.data.error); return; }
   if (r.data.twofa_required) { secondStep(r.data.challenge); return; }
-  if (mode === 'signup' && r.data.trial) {
+  if (mode === 'signup' && r.data.license) {
     // The plaintext key is shown exactly once, on the dashboard; kept only in this tab's sessionStorage.
-    try { sessionStorage.setItem('peerova_new_key', JSON.stringify({ license_id: r.data.trial.license_id, key: r.data.trial.key })); } catch { /* ignore */ }
+    try { sessionStorage.setItem('peerova_new_key', JSON.stringify({ license_id: r.data.license.license_id || r.data.license.id, key: r.data.license.key })); } catch { /* ignore */ }
   }
   msg.className = 'form-msg ok';
   if (mode === 'signup' && r.data.verify_required) {
-    msg.textContent = tr('Đã tạo tài khoản. Kiểm tra email để xác nhận và kích hoạt bản dùng thử — đang mở bảng điều khiển…', 'Account created. Check your email to verify it and activate the trial — opening the dashboard…');
+    msg.textContent = tr('Đã tạo tài khoản. Xác nhận email để kích hoạt license miễn phí — đang mở bảng điều khiển…', 'Account created. Verify your email to activate your free license — opening the dashboard…');
     setTimeout(() => { location.href = safeNext(); }, 1800);
     return;
   }

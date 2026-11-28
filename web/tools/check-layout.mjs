@@ -73,15 +73,21 @@ async function browserCheck() {
   const J = { 'content-type': 'application/json', 'x-peerova-csrf': '1' };
   const su = await fetch(base + '/api/v1/auth/signup', { method: 'POST', headers: J, body: JSON.stringify({ email: 'admin@layout.test', password: 'layoutpass1', name: 'Layout Admin' }) });
   const sj = await su.json();
-  // verify the email (the emailed token is replaced by one we know) -> starts the trial, enables admin
+  // Verify the email (the emailed token is replaced by one we know) -> grants permanent Dev access, enables admin.
   const C = await import('../src/crypto.js');
+  const { FREE_EXPIRES_AT } = await import('../src/plans.js');
   const vtok = 'layout-verify-' + C.randomToken(16);
   await DB.prepare('INSERT INTO email_tokens (id, user_id, email, expires_at, used, created_at) VALUES (?, ?, ?, ?, 0, ?)')
     .bind(await C.sha256Hex(vtok), sj.user.id, 'admin@layout.test', Math.floor(Date.now() / 1000) + 3600, Math.floor(Date.now() / 1000)).run();
-  const { trial } = await (await fetch(base + '/api/v1/auth/verify', { method: 'POST', headers: J, body: JSON.stringify({ token: vtok }) })).json();
+  const verified = await (await fetch(base + '/api/v1/auth/verify', { method: 'POST', headers: J, body: JSON.stringify({ token: vtok }) })).json();
+  const { license } = verified;
+  if (!license?.key || license.plan !== 'dev' || license.expires_at !== FREE_EXPIRES_AT || verified.trial !== null) {
+    server.close();
+    return ['browser: email verification did not grant a permanent free Dev license without a trial'];
+  }
   const appId = sj.project.id;
   const cookie = su.headers.getSetCookie()[0].split(';')[0];
-  await fetch(base + '/api/v1/lease', { method: 'POST', headers: J, body: JSON.stringify({ key: trial.key, mid: 'a1b2c3d4e5f60718', hostname: 'srv-hcm-01' }) });
+  await fetch(base + '/api/v1/lease', { method: 'POST', headers: J, body: JSON.stringify({ key: license.key, mid: 'a1b2c3d4e5f60718', hostname: 'srv-hcm-01' }) });
   const lob = await (await fetch(base + '/api/v1/lobby/upsert', { method: 'POST', headers: J, body: JSON.stringify({ app: appId, ticket: 'pvt_' + 'x'.repeat(60), name: 'Demo web cho khách hàng', public: true, players: 3, max: 16, mode: 'web', region: 'VN', version: '1.2', tags: ['https'] }) })).json();
   // keep the demo lobby alive during the run (TTL 45 s)
   const lobBody = { app: appId, ticket: 'pvt_' + 'x'.repeat(60), name: 'Demo web cho khách hàng', public: true, players: 3, max: 16, mode: 'web', region: 'VN', version: '1.2', tags: ['https'], secret: lob.secret };
@@ -90,7 +96,11 @@ async function browserCheck() {
   const { totpAt } = await import('../src/totp.js');
   const st = await (await fetch(base + '/api/v1/me/2fa/setup', { method: 'POST', headers: { ...J, cookie }, body: '{}' })).json();
   await fetch(base + '/api/v1/me/2fa/enable', { method: 'POST', headers: { ...J, cookie }, body: JSON.stringify({ code: await totpAt(st.secret, Math.floor(Date.now() / 1000)) }) });
-  const ord = await (await fetch(base + '/api/v1/orders', { method: 'POST', headers: { ...J, cookie }, body: JSON.stringify({ license_id: trial.license_id, plan: 'indie', months: 1, currency: 'VND' }) })).json();
+  const ord = await (await fetch(base + '/api/v1/orders', { method: 'POST', headers: { ...J, cookie }, body: JSON.stringify({ license_id: license.license_id || license.id, plan: 'indie', months: 1, currency: 'VND' }) })).json();
+  if (ord.free !== true || ord.activated !== true || ord.payment !== null || ord.order?.amount !== 0 || ord.order?.status !== 'paid' || ord.order?.provider !== 'free' || ord.license?.plan !== 'indie' || ord.license?.expires_at !== FREE_EXPIRES_AT) {
+    clearInterval(hb); server.close();
+    return ['browser: free plan activation did not return a paid zero-value order and permanent license without payment'];
+  }
 
   const port = 9300 + Math.floor(Math.random() * 500);
   const profile = path.join(ROOT, 'tools/.layout-shots/profile');
@@ -220,22 +230,31 @@ async function browserCheck() {
       }
     }
   }
-  // Live config: an admin price / trial-length edit shows on the public pages without a rebuild.
+  // Live config: limits still update without a rebuild, while all prices stay free and trials stay retired.
   if (PARTS.includes('live')) {
     const post = (body) => fetch(base + '/api/v1/admin/plans', { method: 'POST', headers: { ...J, cookie }, body: JSON.stringify(body) });
-    const saved = await post({ plans: { indie: { vnd: 59000 }, trial: { days: 21 } } });
+    const saved = await post({ plans: { indie: { ccu: 234 }, dev: { ccu: 7 } } });
     if (!saved.ok) out.push(`live: admin plans edit failed (${saved.status})`);
+    const paidAttempt = await post({ plans: { indie: { vnd: 1 } } });
+    if (paidAttempt.status !== 400) out.push(`live: a nonzero price edit was not rejected (${paidAttempt.status})`);
+    const effective = await (await fetch(base + '/api/v1/plans', { cache: 'no-store' })).json();
+    if (effective.free !== true || effective.trial_available !== false || Object.hasOwn(effective.plans || {}, 'trial') ||
+        !['dev', 'indie', 'pro', 'studio', 'enterprise'].every((key) => effective.plans?.[key]?.vnd === 0 && effective.plans?.[key]?.usd === 0 && effective.plans?.[key]?.days === 0)) {
+      out.push('live: public plans did not preserve free prices and retire the trial after a limit edit');
+    }
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     for (const [pg, expr, want] of [
-      ['/pricing', `document.getElementById('plans').textContent`, '59.000'],
-      ['/pricing', `[...document.querySelectorAll('[data-plan="trial.days"]')].map((n) => n.textContent).join(',')`, '21'],
-      ['/', `document.getElementById('nav-cta') ? document.querySelector('[data-plan="trial.days"]').textContent : ''`, '21'],
-      ['/signup', `document.querySelector('main [data-plan="trial.days"]').textContent`, '21'],
+      ['/pricing', `document.querySelector('[data-plan-key="indie"]')?.textContent`, '234'],
+      ['/pricing', `[...document.querySelectorAll('[data-plan="dev.ccu"]')].map((n) => n.textContent).join(',')`, '7'],
+      ['/', `[...document.querySelectorAll('[data-plan="dev.ccu"]')].map((n) => n.textContent).join(',')`, '7'],
+      ['/signup', `/miễn phí/i.test(document.querySelector('main')?.textContent || '')`, 'true'],
     ]) {
       await send('Page.navigate', { url: 'about:blank' }); await sleep(50);
       await send('Page.navigate', { url: base + pg + '?lang=vi' }); await sleep(1200);
       const got = String(await evalJs(expr) || '');
       if (!got.includes(want)) out.push(`live: ${pg} does not show the edited value ${want} (got "${got.slice(0, 80)}")`);
+      const trialBindings = await evalJs(`document.querySelectorAll('[data-plan^="trial."]').length`);
+      if (trialBindings !== 0) out.push(`live: ${pg} still exposes ${trialBindings} retired trial bindings`);
     }
     await post({ reset: true });
   }
@@ -276,7 +295,7 @@ async function browserCheck() {
   await send('Emulation.setEmulatedMedia', { media: '', features: [] });
 
   clearInterval(hb); ws.close(); chrome.kill(); server.close();
-  console.log(`browser: checked ${pages.length} pages × 5 widths; screenshots in tools/.layout-shots/`);
+  console.log(`browser: completed ${PARTS.join(',')} checks; screenshots in tools/.layout-shots/`);
   return out;
 }
 

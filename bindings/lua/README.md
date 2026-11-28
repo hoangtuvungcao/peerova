@@ -276,7 +276,7 @@ Server — `peerova.server { ... }`:
 | `token` | — | mật khẩu chung client phải gửi |
 | `upnp` | `true` | tự mở cổng trên router |
 | `private` | `false` | ticket không chứa địa chỉ IP của server |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise |
 | `app` | — | mã dự án trên website Peerova (cần cho mã kết nối) |
 | `share` | — | `{ name = "...", public = true, max = 16, mode = "...", region = "VN" }` — đăng phòng và nhận mã 6 ký tự; `public` = hiện trong danh sách phòng công khai |
 
@@ -310,7 +310,7 @@ mỗi người chơi một địa chỉ `127.a.b.c` + `--banned`, `--hide-ip`, c
 * Client thứ 4 bị từ chối: server đang ở chế độ dev (tối đa 3 client) — thêm `license`.
 * Gửi unreliable > 1180 byte bị từ chối — chia nhỏ hoặc dùng reliable.
 * `E_IO`: thư mục chứa `key_file` không tồn tại hoặc không ghi được.
-* Server không khởi động khi bật `hide_ip`: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise hoặc bản dùng thử).
+* Server không khởi động khi bật `hide_ip`: gói hiện tại không có ẩn IP (cần Pro/Studio/Enterprise).
 * Thêm: [hướng dẫn §15](../DEVELOPER-GUIDE.md#15-khắc-phục-sự-cố).
 
 ### FAQ
@@ -600,7 +600,7 @@ Server — `peerova.server { ... }`:
 | `token` | — | shared secret clients must present |
 | `upnp` | `true` | open the port on the router automatically |
 | `private` | `false` | the ticket does not contain the server's IP addresses |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans |
 | `app` | — | project id from the Peerova website (needed for connect codes) |
 | `share` | — | `{ name = "...", public = true, max = 16, mode = "...", region = "VN" }` — list the room and get a 6-char code; `public` = shown in the public room list |
 
@@ -635,7 +635,7 @@ the game, a `127.a.b.c` address per player + `--banned`, `--hide-ip`, VPN mode):
 * A 4th client is refused: the server runs in dev mode (max 3 clients) — add a `license`.
 * Unreliable sends over 1180 bytes are rejected — split them or send reliably.
 * `E_IO`: the `key_file` folder doesn't exist or isn't writable.
-* The server won't start with `hide_ip`: your plan doesn't include hiding the IP (needs Pro/Studio/Enterprise or the trial).
+* The server won't start with `hide_ip`: your plan doesn't include hiding the IP (needs Pro/Studio/Enterprise).
 * More: [guide §15](../DEVELOPER-GUIDE.md#15-troubleshooting).
 
 ### FAQ

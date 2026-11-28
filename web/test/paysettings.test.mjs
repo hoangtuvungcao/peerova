@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../src/crypto.js';
 import { payosSignString } from '../src/app.js';
-import { makeApp } from './helpers.mjs';
+import { historicalOrder, makeApp } from './helpers.mjs';
 
 const SAVE = '/api/v1/admin/settings/payment';
 const DB_PAYOS = 'db-payos-checksum-0123456789abcdef';
@@ -16,9 +16,7 @@ async function setup(extraEnv = {}) {
   const admin = await app.signup('admin@peerova.test');
   const buyer = await app.signup('buyer@game.vn');
   const order = async (currency = 'VND') => {
-    const r = await buyer.u('POST', '/api/v1/orders', { body: { license_id: buyer.licenseId, plan: 'indie', months: 1, currency } });
-    assert.equal(r.status, 201, JSON.stringify(r.data));
-    return r.data;
+    return historicalOrder(app, buyer, { currency });
   };
   return { app, admin, buyer, order };
 }

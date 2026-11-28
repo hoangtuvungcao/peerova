@@ -4,7 +4,7 @@ initChrome();
 $('#print').addEventListener('click', () => window.print());
 const box = $('#invoice');
 const code = new URLSearchParams(location.search).get('code') || '';
-const PLAN = { indie: 'Indie', pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', trial: 'Trial' };
+const PLAN = { indie: 'Indie', pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', dev: 'Dev' };
 const STATUS = {
   paid: ['ĐÃ THANH TOÁN', 'PAID', 'paid'], pending: ['CHỜ THANH TOÁN', 'AWAITING PAYMENT', 'pending'],
   cancelled: ['ĐÃ HUỶ', 'CANCELLED', 'cancelled'], refunded: ['ĐÃ HOÀN TIỀN', 'REFUNDED', 'refunded'],
@@ -14,6 +14,7 @@ const METHOD = {
   sepay: ['Chuyển khoản ngân hàng', 'Bank transfer'],
   lemonsqueezy: ['Thẻ quốc tế (Lemon Squeezy)', 'Card (Lemon Squeezy)'],
   manual: ['Xác nhận thủ công', 'Confirmed manually'],
+  free: ['Kích hoạt miễn phí', 'Free activation'],
 };
 const lines = (...xs) => xs.filter(Boolean).flatMap((x, i) => (i ? [el('br'), x] : [x]));
 
@@ -22,12 +23,13 @@ async function render() {
   if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
   if (!r.ok) { box.replaceChildren(el('div', { class: 'empty' }, errText(r.data && r.data.error))); return; }
   const { order: o, buyer, seller, license, item = {} } = r.data;
-  const st = STATUS[o.status] || [o.status, o.status, 'pending'];
+  const st = o.status === 'paid' && o.amount === 0 ? ['ĐÃ KÍCH HOẠT', 'ACTIVATED', 'paid'] : STATUS[o.status] || [o.status, o.status, 'pending'];
   document.title = `${tr('Hoá đơn', 'Invoice')} #${o.code} — Peerova`;
   const method = o.status === 'paid' || o.status === 'refunded'
     ? (METHOD[o.provider] ? tr(...METHOD[o.provider]) : (o.provider || '—'))
     : tr('Chưa thanh toán', 'Not paid yet');
-  const term = `${o.months} ${tr('tháng', o.months > 1 ? 'months' : 'month')}`;
+  const free = o.provider === 'free' || o.amount === 0;
+  const term = free ? tr('Không giới hạn thời gian', 'No expiry') : `${o.months} ${tr('tháng', o.months > 1 ? 'months' : 'month')}`;
   const limits = item.srv ? tr(`${fmtNum(item.srv)} server · tối đa ${fmtNum(item.ccu)} người chơi đồng thời mỗi server`, `${fmtNum(item.srv)} server${item.srv > 1 ? 's' : ''} · up to ${fmtNum(item.ccu)} concurrent players per server`) : '';
   box.replaceChildren(
     el('div', { class: 'invoice-head' },
@@ -43,7 +45,7 @@ async function render() {
     el('div', { class: 'inv-table' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', {}, ...bi('Mô tả', 'Description')), el('th', {}, ...bi('Thời hạn', 'Term')), el('th', { class: 'num' }, ...bi('Thành tiền', 'Amount')))),
       el('tbody', {}, el('tr', { class: 'inv-item' },
-        el('td', {}, el('b', {}, `Peerova ${PLAN[o.plan] || o.plan} — ${tr('license', 'license')} ${term}`),
+        el('td', {}, el('b', {}, `Peerova ${o.plan === 'trial' ? tr('Gói cũ', 'Legacy') : PLAN[o.plan] || o.plan} — ${tr('license', 'license')} ${term}`),
           limits ? el('div', { class: 'small' }, limits) : null,
           license ? el('div', { class: 'small mono inv-sub' }, `${license.id}${license.project ? ' · ' + license.project : ''}`) : null),
         el('td', {}, term),

@@ -25,14 +25,18 @@ pvl1.<B64URL(payload_json_utf8)>.<B64URL(ed25519_signature_64_bytes)>
   * server_limit: distinct `mid` seen in last 8 days for this license > plan.srv
 * `POST /api/v1/telemetry` body `{"lease":"pvl1...","ccu":12,"connects":{"ipv6":3,"mapped":1,"punched":5,"lan":0},"failures":1}` -> 204
 
-## 4. Plans (defaults, editable in web config)
-| plan | srv | ccu | price/month |
+## 4. Plans (all free from 2026-11-28; limits editable in web config)
+| plan | srv | ccu per server | price |
 |---|---|---|---|
-| dev (no key) | 1 | 3 | free, enforced by core with no lease |
-| trial (14 days, auto on signup) | 1 | 50 | free |
-| indie | 3 | 200 | 290.000 VND / 12 USD |
-| studio | 10 | 2000 | 1.490.000 VND / 59 USD |
-| enterprise | custom | custom | contact; may self-host the authority |
+| dev | 1 | 3 | 0 VND / 0 USD |
+| indie | 2 | 200 | 0 VND / 0 USD |
+| pro | 5 | 1000 | 0 VND / 0 USD |
+| studio | 15 | 5000 | 0 VND / 0 USD |
+| enterprise | 100 | 10000 | 0 VND / 0 USD |
+
+The 14-day trial is retired: no new trial keys, cards, or signup offers. Email verification grants a free Dev key; verified users can select any available free plan. Existing trial keys remain readable for compatibility and can be switched to a free plan with the same key.
+
+`POST /api/v1/orders` retains the `license_id`, `plan`, `months`, and `currency` request fields for compatibility. A zero-price request activates the selected plan immediately and returns `201 {"free":true,"activated":true,"order":{...},"license":{...},"payment":null}`; the audit order has amount 0 and provider `free`. No payment gateway is called. Free licenses use `expires_at = 253402300799` as the existing timestamp representation for no expiry; signed leases still expire after 7 days. Price normalization runs after environment and saved overrides, so historical prices cannot reappear. Historical nonzero orders retain payment reconciliation and refund support without changing an already permanent free license.
 
 ## 5. CLI (for docs)
 ```
@@ -151,7 +155,7 @@ public metadata; the service data path is still peer-to-peer.
   * rdv poll binding: see §8.4 (an owned sid rejects every non-owner poll with 401).
 * Rationale: a cracked server cannot forge leases, so it only gets dev-mode service from our network.
 * Accounts: an email address must be verified (one-time link, 24 h, `POST /api/v1/auth/verify {"token"}`, resend
-  `POST /api/v1/auth/verify/resend`, rate-limited) before the account starts its trial, can create orders
+  `POST /api/v1/auth/verify/resend`, rate-limited) before the account receives its free Dev license, can create projects or activate plans
   (403 `{"error":"email_unverified"}`) or counts as admin (`ADMIN_EMAILS` + verified + 2FA). Emailed links are always
   built from `SITE_URL`, never from the request `Host`.
 

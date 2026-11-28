@@ -34,11 +34,10 @@ function configuration() {
   return {
     plans: {
       dev: { srv: 1, ccu: 3, vnd: 0, usd: 0, buyable: false },
-      trial: { srv: 2, ccu: 75, days: 21, vnd: 0, usd: 0, buyable: false },
-      indie: { srv: 3, ccu: 250, vnd: 73000, usd: 3.75, buyable: true },
-      pro: { srv: 7, ccu: 1500, vnd: 187000, usd: 7.25, buyable: true },
-      studio: { srv: 20, ccu: 6000, vnd: 517000, usd: 20.5, buyable: true },
-      enterprise: { srv: 100, ccu: 15000, vnd: 1999000, usd: 89.5, buyable: false },
+      indie: { srv: 3, ccu: 250, vnd: 0, usd: 0, buyable: true },
+      pro: { srv: 7, ccu: 1500, vnd: 0, usd: 0, buyable: true },
+      studio: { srv: 20, ccu: 6000, vnd: 0, usd: 0, buyable: true },
+      enterprise: { srv: 100, ccu: 15000, vnd: 0, usd: 0, buyable: true },
     },
     contact: 'synthetic-sales@peerova.test',
   };
@@ -48,7 +47,7 @@ function fixtureServer() {
   const user = { id: 'ui-user', email: 'synthetic-admin@peerova.test', is_admin: true, twofa: true, email_verified: true };
   const state = {
     config: configuration(), failPlans: false, failAdminPlans: false,
-    planRequests: 0, adminPlanRequests: 0, adminPosts: [], orderPosts: [],
+    planRequests: 0, adminPlanRequests: 0, adminPosts: [], orderPosts: [], currentPlan: 'dev', dashboardRequests: 0,
   };
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json' };
   const server = createServer(async (req, res) => {
@@ -64,9 +63,10 @@ function fixtureServer() {
       }
       if (req.method === 'GET' && ['/api/v1/session', '/api/v1/me'].includes(url.pathname)) return reply(200, { user });
       if (req.method === 'GET' && url.pathname === '/api/v1/dashboard') {
+        state.dashboardRequests++;
         return reply(200, { user, orders: [], notifications: [], projects: [{
           id: 'ui-project', name: 'Synthetic game server', app_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-          licenses: [{ id: 'ui-license', plan: 'trial', key_hint: 'TEST0', status: 'active', expires_at: Math.floor(Date.now() / 1000) + 86400 * 20, active_servers: 0, srv: 2, ccu: 75 }],
+          licenses: [{ id: 'ui-license', plan: state.currentPlan, key_hint: 'TEST0', status: 'active', expires_at: 253402300799, active_servers: 0, srv: state.config.plans[state.currentPlan].srv, ccu: state.config.plans[state.currentPlan].ccu }],
         }] });
       }
       if (req.method === 'GET' && url.pathname === '/api/v1/admin/plans') {
@@ -80,7 +80,8 @@ function fixtureServer() {
         try { payload = JSON.parse(raw); } catch { return reply(400, { error: 'bad_setting' }); }
         if (url.pathname === '/api/v1/orders') {
           state.orderPosts.push(payload);
-          return reply(400, { error: 'bad_setting' });
+          state.currentPlan = payload.plan;
+          return reply(201, { free: true, activated: true, license: { id: 'ui-license', plan: payload.plan, expires_at: 253402300799 }, order: { code: 'FREE' + state.orderPosts.length, status: 'paid', provider: 'free', amount: 0 }, payment: null });
         }
         state.adminPosts.push(payload);
         for (const [key, values] of Object.entries(payload.plans || {})) Object.assign(state.config.plans[key], values);
@@ -220,133 +221,137 @@ async function withBrowser(run) {
 }
 
 const cardPrice = (key) => 'document.querySelector(' + JSON.stringify('[data-plan-key="' + key + '"] .price') + ')?.innerText';
-const priceReady = 'document.querySelectorAll("#plans [data-plan-key]").length === 6';
+const priceReady = 'document.querySelectorAll("#plans [data-plan-key]").length === 5';
 const noInvalidText = (browser, root) => browser.evaluate('!/(?:NaN|undefined|null)/.test(document.querySelector(' + JSON.stringify(root) + ').innerText)');
-const checkoutState = '(() => { const b = document.querySelector(".modal .btn-primary"); return b && { disabled: b.disabled, text: b.innerText }; })()';
+const activationState = '(() => { const b = document.querySelector(".modal .btn-primary"); return b && { disabled: b.disabled, text: b.innerText }; })()';
 
-test('pricing UI uses live amounts, selected-currency trial and yearly totals; focus fetches fresh prices', OPTIONS, async () => {
+test('pricing offers five free plans with live limits and no trial, billing or currency controls', OPTIONS, async () => {
   await withBrowser(async (b) => {
     await b.open('/pricing?lang=vi');
-    await b.waitFor(priceReady, 'six priced plan cards');
-    assert.deepEqual(await b.evaluate('Array.from(document.querySelectorAll("#plans [data-plan-key]")).map(n => n.dataset.planKey).slice(0, 3)'), ['indie', 'pro', 'studio']);
-    assert.match(await b.evaluate(cardPrice('indie')), /73\.000\s*₫/);
-    assert.match(await b.evaluate(cardPrice('trial')), /^0\s*₫$/);
-    await b.click('[data-cur="USD"]');
-    await b.click('[data-period="12"]');
-    assert.match(await b.evaluate(cardPrice('indie')), /\$37\.50/);
-    assert.match(await b.evaluate(cardPrice('indie')), /năm/);
-    assert.equal(await b.evaluate(cardPrice('trial')), '$0', 'trial follows selected currency');
-    assert.equal(await noInvalidText(b, '#main'), true, 'prices and loading/status text have no serialization markers');
+    await b.waitFor(priceReady, 'five free plan cards');
+    assert.deepEqual(await b.evaluate('Array.from(document.querySelectorAll("#plans [data-plan-key]")).map(n => n.dataset.planKey)'), ['indie', 'pro', 'studio', 'enterprise', 'dev']);
+    for (const key of ['dev', 'indie', 'pro', 'studio', 'enterprise']) assert.match(await b.evaluate(cardPrice(key)), /^0\s*₫$/);
+    assert.equal(await b.evaluate('document.querySelectorAll("[data-cur], [data-period], [data-plan-key=trial], [data-plan^=\\"trial.\\"]").length'), 0);
+    assert.equal(await b.evaluate('document.querySelectorAll("#plans a[href*=activate]").length'), 4);
+    assert.equal(await noInvalidText(b, '#main'), true);
     const requests = b.state.planRequests;
-    b.state.config.plans.indie.usd = 4.25;
+    b.state.config.plans.indie.ccu = 333;
     await b.evaluate('window.dispatchEvent(new Event("focus"))');
-    await b.waitFor(cardPrice('indie') + '?.includes("$42.50")', 'fresh annual amount after focus');
-    assert.ok(b.state.planRequests > requests, 'focus performs a new API request');
+    await b.waitFor('document.querySelector(\'[data-plan-key="indie"]\').innerText.includes("333")', 'fresh plan limit after focus');
+    assert.ok(b.state.planRequests > requests);
+    assert.match(await b.evaluate(cardPrice('indie')), /^0\s*₫$/);
+  });
+});
+
+test('pricing API failures hide activation offers and Retry fetches current limits', OPTIONS, async () => {
+  await withBrowser(async (b) => {
+    b.state.failPlans = true;
+    await b.open('/pricing?lang=en');
+    await b.waitFor('document.querySelector("#pricing-state button")?.innerText.includes("Retry")', 'inline plan Retry');
+    assert.equal(await b.evaluate('document.querySelectorAll("#plans a[href*=activate]").length'), 0);
+    assert.equal(await b.evaluate('document.querySelectorAll("#plans [data-plan-key]").length'), 0);
+    const requests = b.state.planRequests;
+    b.state.failPlans = false;
+    await b.click('#pricing-state button');
+    await b.waitFor(priceReady, 'plans after retry');
+    assert.ok(b.state.planRequests > requests);
+    assert.match(await b.evaluate(cardPrice('indie')), /^0\s*₫$/);
+    b.state.failPlans = true;
+    await b.evaluate('window.dispatchEvent(new Event("focus"))');
+    await b.waitFor('document.querySelector("#pricing-state button")?.innerText.includes("Retry")', 'Retry after refresh failure');
+    assert.equal(await b.evaluate('document.querySelectorAll("#plans a[href*=activate]").length'), 0);
+    b.state.failPlans = false;
+    b.state.config.plans.indie.ccu = 444;
+    await b.click('#pricing-state button');
+    await b.waitFor('document.querySelector(\'[data-plan-key="indie"]\')?.innerText.includes("444")', 'current limit after second retry');
     assert.equal(await noInvalidText(b, '#main'), true);
   });
 });
 
-test('pricing UI has no fabricated prices when the API fails and Retry makes a fresh request', OPTIONS, async () => {
-  await withBrowser(async (b) => {
-    b.state.failPlans = true;
-    await b.open('/pricing?lang=en');
-    await b.waitFor('document.querySelector("#pricing-state button")?.innerText.includes("Retry")', 'inline pricing Retry');
-    assert.equal(await b.evaluate('document.querySelectorAll("#plans a[href*=upgrade]").length'), 0);
-    assert.equal(await b.evaluate('document.querySelectorAll("#plans [data-plan-key]").length'), 0, 'no fallback price cards');
-    assert.equal(await noInvalidText(b, '#plans'), true);
-    const requests = b.state.planRequests;
-    b.state.failPlans = false;
-    await b.click('#pricing-state button');
-    await b.waitFor(priceReady, 'prices after retry');
-    assert.ok(b.state.planRequests > requests);
-    assert.match(await b.evaluate(cardPrice('indie')), /\$3\.75/);
-    assert.equal(await noInvalidText(b, '#main'), true, 'successful retry clears all failure placeholders');
-    b.state.failPlans = true;
-    await b.evaluate('window.dispatchEvent(new Event("focus"))');
-    await b.waitFor('document.querySelector("#pricing-state button")?.innerText.includes("Retry")', 'Retry after refresh failure');
-    assert.equal(await b.evaluate('document.querySelectorAll("#plans a[href*=upgrade]").length'), 0, 'a failed refresh cannot sell stale prices');
-    b.state.failPlans = false;
-    b.state.config.plans.indie.usd = 5.25;
-    await b.click('#pricing-state button');
-    await b.waitFor(cardPrice('indie') + '?.includes("$5.25")', 'new price after second retry');
-  });
-});
-
-test('dashboard upgrade retries failed plans, refreshes on reopen and blocks invalid or unavailable checkout', OPTIONS, async () => {
+test('dashboard activates every free plan without checkout, retries configuration and blocks unavailable selections', OPTIONS, async () => {
   await withBrowser(async (b) => {
     await b.open('/dashboard?lang=en');
     await b.waitFor('Boolean(document.querySelector(".lic .btn-primary"))', 'synthetic license');
-    await b.waitFor('window.__pricingUiRequests.some(r => r.path === "/api/v1/plans") && window.__pricingUiRequests.filter(r => r.path === "/api/v1/plans").every(r => r.settled)', 'initial header plan request');
+    assert.equal(await b.evaluate('document.querySelector(".lic").innerText.includes("No expiry")'), true);
+    assert.equal(await b.evaluate('document.querySelector(".lic").innerText.includes("9999")'), false);
     b.state.failPlans = true;
     await b.click('.lic .btn-primary');
-    await b.waitFor('Array.from(document.querySelectorAll(".modal button")).some(n => n.innerText.includes("Retry"))', 'upgrade Retry');
-    assert.equal(await b.evaluate('Array.from(document.querySelectorAll(".modal button")).some(n => /Create order/.test(n.innerText) && !n.disabled)'), false, 'failure does not enable checkout');
+    await b.waitFor('Array.from(document.querySelectorAll(".modal button")).some(n => n.innerText.includes("Retry"))', 'activation Retry');
+    assert.equal(await b.evaluate('Boolean(document.querySelector("#up-plan"))'), false);
     b.state.failPlans = false;
     await b.button('/Retry/', 'document.querySelector(".modal")');
-    await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'upgrade controls after retry');
-    await b.field('#up-cur', 'USD'); await b.field('#up-months', '12');
-    assert.match(await b.evaluate('document.querySelector(".modal .price").innerText'), /\$37\.50/);
-    assert.equal((await b.evaluate(checkoutState)).disabled, false);
+    await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'activation controls after retry');
+    assert.deepEqual(await b.evaluate('Array.from(document.querySelector("#up-plan").options).map(n => n.value)'), ['dev', 'indie', 'pro', 'studio', 'enterprise']);
+    assert.equal(await b.evaluate('document.querySelectorAll("#up-cur, #up-months").length'), 0);
+    assert.match(await b.evaluate('document.querySelector(".modal .price").innerText'), /^0\s*₫$/);
     await b.button('/^Cancel$/', 'document.querySelector(".modal")');
-    b.state.config.plans.indie.usd = 4.75;
+    b.state.config.plans.indie.ccu = 555;
     const requests = b.state.planRequests;
-    await b.click('.lic .btn-primary');
-    await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'reopened upgrade controls');
-    await b.field('#up-cur', 'USD'); await b.field('#up-months', '12');
-    assert.match(await b.evaluate('document.querySelector(".modal .price").innerText'), /\$47\.50/, 'reopen cannot use cached plans');
-    assert.ok(b.state.planRequests > requests);
-    await b.button('/^Cancel$/', 'document.querySelector(".modal")');
-    for (const [amount, buyable] of [[null, true], [-1, true], [0, true], [73000, false]]) {
-      b.state.config.plans.indie.vnd = amount; b.state.config.plans.indie.buyable = buyable;
+    for (const plan of ['dev', 'indie', 'pro', 'studio', 'enterprise']) {
       await b.click('.lic .btn-primary');
-      await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'upgrade controls for invalid/unavailable amount');
-      if (!buyable) {
-        assert.equal(await b.evaluate('Array.from(document.querySelector("#up-plan").options).some(n => n.value === "indie")'), false, 'unavailable plan is not offered');
-        await b.field('#up-plan', 'indie'); // A stale/tampered selection must still be blocked.
-      }
-      const checkout = await b.evaluate(checkoutState);
-      assert.equal(checkout.disabled, true, 'checkout blocked for ' + JSON.stringify({ amount, buyable }));
-      assert.equal(await noInvalidText(b, '.modal'), true);
+      await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'free activation controls');
+      if (plan === 'dev') assert.match(await b.evaluate('document.querySelector("#up-plan").innerText'), /555/, 'reopen fetches latest limits');
+      await b.field('#up-plan', plan);
+      const dashboards = b.state.dashboardRequests;
       await b.click('.modal .btn-primary');
-      assert.equal(await b.evaluate('window.__pricingUiRequests.filter(r => r.method === "POST" && r.path === "/api/v1/orders").length'), 0);
-      await b.button('/^Cancel$/', 'document.querySelector(".modal")');
+      await b.waitFor('!document.querySelector(".modal")', 'activation completes');
+      await until(() => b.state.dashboardRequests > dashboards, 'dashboard refresh after activation');
+      await b.waitFor('Boolean(document.querySelector(".lic .btn-primary"))', 'updated license');
+      assert.deepEqual(b.state.orderPosts.at(-1), { license_id: 'ui-license', plan, months: 1, currency: 'VND' });
+      assert.equal(await b.evaluate('document.querySelectorAll(".qr, a[href*=checkout], #up-cur, #up-months").length'), 0);
     }
-    assert.equal(b.state.orderPosts.length, 0);
+    assert.ok(b.state.planRequests > requests);
+    b.state.config.plans.indie.buyable = false;
+    await b.click('.lic .btn-primary');
+    await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'unavailable plan configuration');
+    assert.equal(await b.evaluate('Array.from(document.querySelector("#up-plan").options).some(n => n.value === "indie")'), false);
+    await b.field('#up-plan', 'indie');
+    assert.equal((await b.evaluate(activationState)).disabled, true);
+    const count = b.state.orderPosts.length;
+    await b.click('.modal .btn-primary');
+    assert.equal(b.state.orderPosts.length, count);
+    assert.equal(await noInvalidText(b, '.modal'), true);
   });
 });
 
-test('admin pricing retries loading, previews edits, rejects blank/negative fields and posts only changed values', OPTIONS, async () => {
+test('admin locks all prices to zero, validates limits and posts only limits or availability', OPTIONS, async () => {
   await withBrowser(async (b) => {
     b.state.failAdminPlans = true;
     await b.open('/admin?lang=en#plans');
     await b.waitFor('Array.from(document.querySelectorAll(".shell-body button")).some(n => n.innerText.includes("Retry"))', 'admin inline Retry');
     b.state.failAdminPlans = false;
     await b.button('/Retry/', 'document.querySelector(".shell-body")');
-    await b.waitFor('Boolean(document.querySelector("#pl-indie-vnd"))', 'admin plan editor');
-    const original = b.state.config.plans.indie.vnd;
-    for (const invalid of ['', null, '-1']) {
-      await b.field('#pl-indie-vnd', invalid);
+    await b.waitFor('Boolean(document.querySelector("#pl-indie-vnd"))', 'admin free plan editor');
+    assert.equal(await b.evaluate('document.querySelectorAll(".admin-plan-card").length'), 5);
+    assert.equal(await b.evaluate('document.querySelectorAll("#pl-trial-srv, #pl-trial-days").length'), 0);
+    assert.equal(await b.evaluate('Array.from(document.querySelectorAll("#pricing-editor input[id$=vnd], #pricing-editor input[id$=usd]")).every(n => n.disabled && n.readOnly && n.value === "0")'), true);
+    const original = b.state.config.plans.indie.srv;
+    for (const invalid of ['', '-1']) {
+      await b.field('#pl-indie-srv', invalid);
       await b.click('#save-pricing');
-      assert.equal(await b.evaluate('window.__pricingUiRequests.filter(r => r.method === "POST" && r.path === "/api/v1/admin/plans").length'), 0, 'no POST for invalid value ' + JSON.stringify(invalid));
-      assert.equal(await b.evaluate('document.querySelector("#pl-indie-vnd").checkValidity()'), false, 'invalid field has native validation');
-      await b.field('#pl-indie-vnd', String(original));
+      assert.equal(b.state.adminPosts.length, 0);
+      assert.equal(await b.evaluate('document.querySelector("#pl-indie-srv").checkValidity()'), false);
+      await b.field('#pl-indie-srv', String(original));
     }
-    await b.field('#pl-indie-vnd', '90000');
+    await b.field('#pl-indie-vnd', '90000'); // DOM tampering is excluded from editable payload.
     await b.field('#pl-indie-usd', '4.25');
-    const preview = await b.evaluate('document.querySelector(\'[data-preview-plan="indie"]\').innerText');
-    assert.match(preview, /90[.,]000/, 'monthly VND preview');
-    assert.match(preview, /900[.,]000/, 'annual VND preview');
-    assert.match(preview, /\$4\.25/, 'monthly USD preview');
-    assert.match(preview, /\$42\.50/, 'annual USD preview');
+    await b.field('#pl-indie-srv', '9');
+    await b.field('#pl-indie-ccu', '999');
+    assert.match(await b.evaluate('document.querySelector(\'[data-preview-plan="indie"]\').innerText'), /^0\s*₫/);
     assert.equal(await noInvalidText(b, '#pricing-editor'), true);
-    await b.screenshot('admin-pricing-en-1440');
+    await b.screenshot('admin-free-plans-en-1440');
     await b.click('#save-pricing');
-    await until(() => b.state.adminPosts.length === 1, 'one changed-fields POST');
-    assert.deepEqual(b.state.adminPosts[0], { plans: { indie: { vnd: 90000, usd: 4.25 } } });
+    await until(() => b.state.adminPosts.length === 1, 'one limits POST');
+    assert.deepEqual(b.state.adminPosts[0], { plans: { indie: { srv: 9, ccu: 999 } } });
+    await b.waitFor('document.querySelector("#pl-indie-vnd")?.value === "0" && document.querySelector("#pl-indie-srv")?.value === "9"', 'saved plan reload');
+    await b.click('#pl-enterprise-buyable');
+    await b.click('#save-pricing');
+    await until(() => b.state.adminPosts.length === 2, 'availability POST');
+    assert.deepEqual(b.state.adminPosts[1], { plans: { enterprise: { buyable: false } } });
   });
 });
 
-test('pricing, admin editor and upgrade layouts fit 360/768/1440 in both languages/themes', OPTIONS, async () => {
+test('five free plans, admin limits and activation layouts fit 360/768/1440 in both languages/themes', OPTIONS, async () => {
   await withBrowser(async (b) => {
     const fitsViewport = async (selector, label) => {
       await b.evaluate('document.documentElement.dataset.theme = ' + JSON.stringify(label.theme));
@@ -360,30 +365,24 @@ test('pricing, admin editor and upgrade layouts fit 360/768/1440 in both languag
     for (const language of ['vi', 'en']) for (const theme of ['light', 'dark']) for (const width of [360, 768, 1440]) {
       const label = { language, theme, width };
       await b.open('/pricing?lang=' + language, width);
-      await b.waitFor(priceReady, 'responsive plan cards');
+      await b.waitFor(priceReady, 'responsive free plan cards');
       await fitsViewport('#plans', { page: 'pricing', ...label });
-      const geometry = await b.evaluate('({ viewport: document.documentElement.clientWidth, page: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), cards: Array.from(document.querySelectorAll("#plans .plan")).map(n => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }) })');
-      assert.equal(geometry.cards.length, 6);
+      const geometry = await b.evaluate('({ viewport: document.documentElement.clientWidth, cards: Array.from(document.querySelectorAll("#plans .plan")).map(n => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }) })');
+      assert.equal(geometry.cards.length, 5);
       assert.ok(geometry.cards.every((card) => card.left >= -1 && card.right <= geometry.viewport + 1 && card.width > 150), 'all cards fit ' + language + '/' + theme + '/' + width);
       const capture = (width === 360 && language === 'vi' && theme === 'dark') || (width === 768 && language === 'en' && theme === 'light') || (width === 1440 && language === 'vi' && theme === 'light');
-      if (capture) {
-        await b.screenshot('pricing-' + language + '-' + theme + '-' + width);
-      }
+      if (capture) await b.screenshot('free-pricing-' + language + '-' + theme + '-' + width);
       await b.open('/admin?lang=' + language + '#plans', width);
       await b.waitFor('Boolean(document.querySelector("#pricing-editor"))', 'responsive admin editor');
       await fitsViewport('#pricing-editor', { page: 'admin', ...label });
-      if (capture) {
-        await b.screenshot('admin-' + language + '-' + theme + '-' + width);
-        if (width === 360) {
-          await b.evaluate('document.querySelector("#pl-indie-vnd").scrollIntoView({ block: "center", behavior: "instant" })');
-          await b.settle();
-          await b.screenshot('admin-' + language + '-' + theme + '-' + width + '-editor');
-        }
-      }
-      await b.open('/dashboard?lang=' + language + '&upgrade=indie', width);
-      await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'responsive upgrade dialog');
-      await fitsViewport('.modal', { page: 'upgrade', ...label });
-      if (capture) await b.screenshot('upgrade-' + language + '-' + theme + '-' + width);
+      const unreadable = await b.evaluate('Array.from(document.querySelectorAll(".admin-plan-card input[type=number]")).map(n => { const s = getComputedStyle(n); return { id: n.id, width: n.getBoundingClientRect().width, left: parseFloat(s.paddingLeft), right: parseFloat(s.paddingRight) }; }).filter(n => n.width - n.left - n.right < 60)');
+      assert.deepEqual(unreadable, [], 'admin numeric values have readable space ' + JSON.stringify(label));
+      if (capture) await b.screenshot('free-admin-' + language + '-' + theme + '-' + width);
+      // Preserve legacy upgrade links while public links use activate.
+      await b.open('/dashboard?lang=' + language + (width === 768 ? '&upgrade=indie' : '&activate=indie'), width);
+      await b.waitFor('Boolean(document.querySelector("#up-plan"))', 'responsive free activation');
+      await fitsViewport('.modal', { page: 'activation', ...label });
+      if (capture) await b.screenshot('free-activation-' + language + '-' + theme + '-' + width);
     }
   });
 });

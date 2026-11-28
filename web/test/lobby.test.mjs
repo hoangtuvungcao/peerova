@@ -15,6 +15,8 @@ async function withLease(app, key) {
 async function setup(extra = {}) {
   const app = await makeApp({ RL_LOBBY: '1000', RL_LOBBY_RESOLVE: '1000', RL_LOBBY_LIST: '1000', ...extra });
   const owner = await app.signup('owner@peerova.test');
+  // Exercise room behavior with a finite capacity independent of the starter tier.
+  await app.DB.prepare('UPDATE licenses SET ccu = 50 WHERE id = ?').bind(owner.licenseId).run();
   await withLease(app, owner.key);
   return { app, owner, appId: owner.data.project.id };
 }
@@ -89,7 +91,7 @@ test('lobby: validation and unknown app', async () => {
   assert.equal(ok.status, 200);
   assert.equal(ok.data.mode, 'licensed');
   const row = await app.DB.prepare('SELECT players, max FROM lobbies WHERE code = ?').bind(ok.data.code).first();
-  assert.deepEqual([row.players, row.max], [50, 50], 'players/max capped at the lease ccu (trial = 50)');
+  assert.deepEqual([row.players, row.max], [50, 50], 'players/max capped at the signed lease ccu');
 });
 
 test('lobby: list (public only, no tickets, filters, sorting) and stats', async () => {
@@ -157,15 +159,15 @@ test('lobby: owner dashboard view, sparkline samples, admin KPIs; others cannot 
   assert.equal(r.data.players_online, 8);
 });
 
-test('plans: Pro is editable in the admin plan editor and buyable', async () => {
+test('plans: Pro capacity stays editable and Enterprise is selectable for free', async () => {
   const { app } = await setup();
   const admin = await app.signup('admin@peerova.test');
-  let r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { pro: { vnd: 800000, srv: 6 } } } });
+  let r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { pro: { vnd: 0, srv: 6 } } } });
   assert.equal(r.status, 200);
-  assert.equal(r.data.plans.pro.vnd, 800000);
+  assert.equal(r.data.plans.pro.vnd, 0);
   r = await app.call('GET', '/api/v1/plans');
   assert.deepEqual([r.data.plans.indie.srv, r.data.plans.pro.srv, r.data.plans.studio.srv], [2, 6, 15]);
   assert.equal(r.data.plans.pro.buyable, true);
-  assert.equal(r.data.plans.enterprise.buyable, false);
-  assert.equal(r.data.plans.enterprise.usd, 59);
+  assert.equal(r.data.plans.enterprise.buyable, true);
+  assert.equal(r.data.plans.enterprise.usd, 0);
 });

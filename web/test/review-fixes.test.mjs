@@ -66,7 +66,7 @@ test('rdv: dev pollers are bound by a poll token while it is fresh (2 min); firs
 });
 
 // ------------------------------------------------------------------ 2. email verification
-test('signup sends a verification link; no trial, no admin, no purchases until verified', async () => {
+test('signup sends a verification link; no license or admin rights until verified', async () => {
   const smtp = await startFakeSmtp();
   const app = await makeApp({ ...smtp.env, ADMIN_EMAILS: 'boss@peerova.test', RL_VERIFY_RESEND: '2' });
   try {
@@ -74,14 +74,14 @@ test('signup sends a verification link; no trial, no admin, no purchases until v
     const r = await u('POST', '/api/v1/auth/signup', { body: { email: 'boss@peerova.test', password: 'bosspassword1' } });
     assert.equal(r.status, 201);
     assert.equal(r.data.trial, null); assert.equal(r.data.verify_required, true); assert.equal(r.data.user.is_admin, false);
-    assert.equal((await app.DB.prepare('SELECT COUNT(*) AS n FROM licenses').first()).n, 0, 'no trial before verification');
+    assert.equal((await app.DB.prepare('SELECT COUNT(*) AS n FROM licenses').first()).n, 0, 'no license before verification');
     let me = (await u('GET', '/api/v1/me')).data.user;
     assert.equal(me.email_verified, false); assert.equal(me.is_admin, false);
     await app.enable2fa(u);
     assert.equal((await u('GET', '/api/v1/admin/overview')).status, 404, 'ADMIN_EMAILS + 2FA is not enough without a verified email');
     const project = r.data.project.id;
-    const lic = (await u('POST', '/api/v1/projects', { body: { name: 'p2' } })).data;
-    const ord = await u('POST', '/api/v1/orders', { body: { license_id: lic && lic.license ? lic.license.id : 'x', plan: 'indie', months: 1, currency: 'VND' } });
+    assert.equal((await u('POST', '/api/v1/projects', { body: { name: 'p2' } })).status, 403, 'unverified project creation cannot bypass starter verification');
+    const ord = await u('POST', '/api/v1/orders', { body: { license_id: 'unverified-license', plan: 'indie', months: 1, currency: 'VND' } });
     assert.equal(ord.status, 403); assert.deepEqual(ord.data, { error: 'email_unverified' });
     // the emailed link (SITE_URL based, token hashed in DB, 24 h)
     await app.flush();
@@ -97,21 +97,22 @@ test('signup sends a verification link; no trial, no admin, no purchases until v
     assert.equal((await u('POST', '/api/v1/auth/verify/resend', { body: {} })).status, 200);
     assert.equal((await u('POST', '/api/v1/auth/verify/resend', { body: {} })).status, 200);
     assert.equal((await u('POST', '/api/v1/auth/verify/resend', { body: {} })).status, 429);
-    // verify: starts the trial once; token single-use
+    // Verify: issue the permanent starter once; token single-use.
     const anon = app.client();
     const v = await anon('POST', '/api/v1/auth/verify', { body: { token: m[1] } });
-    assert.equal(v.status, 200); assert.equal(v.data.trial.plan, 'trial'); assert.match(v.data.trial.key, /^PVA-/);
+    assert.equal(v.status, 200); assert.equal(v.data.trial, null); assert.equal(v.data.license.plan, 'dev'); assert.match(v.data.license.key, /^PVA-/);
     assert.equal((await anon('POST', '/api/v1/auth/verify', { body: { token: m[1] } })).status, 400, 'single use');
     me = (await u('GET', '/api/v1/me')).data.user;
     assert.equal(me.email_verified, true); assert.equal(me.is_admin, true);
     assert.equal((await u('GET', '/api/v1/admin/overview')).status, 200);
-    assert.equal((await u('POST', '/api/v1/orders', { body: { license_id: v.data.trial.license_id, plan: 'indie', months: 1, currency: 'VND' } })).status, 201);
-    // a second (still valid) link verifies again but never creates another trial
+    assert.equal((await u('POST', '/api/v1/orders', { body: { license_id: v.data.license.license_id, plan: 'indie', months: 1, currency: 'VND' } })).status, 201);
+    // A second valid link verifies again without minting another starter.
     await app.flush();
     const links = smtp.messages.map((x) => /verify\?token=([A-Za-z0-9_-]+)/.exec(parts(x.raw)[0].body)).filter(Boolean);
     const v2 = await anon('POST', '/api/v1/auth/verify', { body: { token: links[links.length - 1][1] } });
     assert.equal(v2.status, 200); assert.equal(v2.data.trial, null);
-    assert.equal((await app.DB.prepare("SELECT COUNT(*) AS n FROM licenses WHERE plan = 'trial'").first()).n, 1);
+    assert.equal(v2.data.license, null);
+    assert.equal((await app.DB.prepare("SELECT COUNT(*) AS n FROM licenses WHERE plan = 'trial'").first()).n, 0);
     assert.ok(project);
   } finally { await smtp.close(); }
 });
@@ -191,5 +192,5 @@ test('lobby: a licensed room needs a lease of the app owner; dev rooms are cappe
   assert.equal((await up({ max: 3 })).status, 403);
   assert.equal((await up({ max: 3, secret: 'made-up-secret' })).status, 403, 'an unknown secret does not bypass the cap');
   const st = (await app.call('GET', `/api/v1/lobby/stats?app=${appId}`)).data;
-  assert.equal(st.lobbies, 1); assert.equal(st.players, 4);
+  assert.equal(st.lobbies, 1); assert.equal(st.players, 3, 'the licensed starter room still obeys its 3-CCU entitlement');
 });

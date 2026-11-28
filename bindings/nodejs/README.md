@@ -156,7 +156,7 @@ Server (`Peerova.server(config, options)`):
 | `token` | — | bí mật chung mà client phải gửi |
 | `upnp` | `true` | thử mở cổng trên router |
 | `private` | `false` | ticket không chứa địa chỉ IP của server (khi kết nối trực tiếp người chơi vẫn biết IP — muốn giấu thật dùng `hide_ip`) |
-| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise và bản dùng thử |
+| `hide_ip` | `false` | Ẩn IP máy chủ: người chơi không bao giờ biết IP thật của máy chủ (chống DDoS); ping cao hơn một chút. Gói Pro/Studio/Enterprise |
 | `app` | — | mã project trên website Peerova (để có mã kết nối) |
 | `share` | — | `{ name, public, max, mode, region }`: công bố mã kết nối 6 ký tự |
 
@@ -484,7 +484,7 @@ Server (`Peerova.server(config, options)`):
 | `token` | — | shared secret clients must present |
 | `upnp` | `true` | try to open the port on the router |
 | `private` | `false` | the ticket does not contain the server's IP addresses (on a direct connection players still learn the IP — to really hide it use `hide_ip`) |
-| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans and the trial |
+| `hide_ip` | `false` | Hide the server IP: players never learn its real address (DDoS protection); slightly higher latency. Pro/Studio/Enterprise plans |
 | `app` | — | project id from the Peerova website (needed for connect codes) |
 | `share` | — | `{ name, public, max, mode, region }`: publish a 6-character connect code |
 

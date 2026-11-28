@@ -1,4 +1,4 @@
-import { $, initChrome, initTabs, brandMark } from './common.js?v=20261128';
+import { $, initChrome, initTabs, brandMark } from './common.js?v=20261128-free1';
 import { startHero } from './hero.js';
 
 initChrome();

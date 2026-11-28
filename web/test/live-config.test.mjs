@@ -1,22 +1,23 @@
-// Admin edits (plans, trial length, site info) take effect immediately everywhere.
+// Capacity and site edits remain live; historical prices and trial durations cannot return.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { makeApp } from './helpers.mjs';
+import { FREE_EXPIRES_AT } from '../src/plans.js';
 
 const now = () => Math.floor(Date.now() / 1000);
 
-test('trial days edited in admin apply to the next verified signup', async () => {
+test('legacy trial duration edits cannot create a timed starter license', async () => {
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
   assert.equal((await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { trial: { days: 30 } } } })).status, 200);
-  assert.equal((await app.call('GET', '/api/v1/plans')).data.plans.trial.days, 30);
+  assert.equal((await app.call('GET', '/api/v1/plans')).data.plans.trial, undefined, 'legacy trial is not advertised');
   const s = await app.signup('newbie@peerova.test');
   const lic = await app.DB.prepare('SELECT expires_at FROM licenses WHERE id = ?').bind(s.licenseId).first();
-  assert.ok(Math.abs(lic.expires_at - (now() + 30 * 86400)) < 60, 'trial = 30 days');
+  assert.equal(lic.expires_at, FREE_EXPIRES_AT, 'duration edits cannot reintroduce a trial deadline');
 });
 
-test('price edits apply to /api/v1/plans and checkout at once; plans API is not cached and keeps an ETag', async () => {
+test('capacity edits refresh plans ETags while VND/USD stay zero at activation', async () => {
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
   const b = await app.signup('buyer@peerova.test');
@@ -25,15 +26,19 @@ test('price edits apply to /api/v1/plans and checkout at once; plans API is not 
   const etag = p.headers.get('etag');
   assert.match(etag, /^W\/"p-[0-9a-f]{20}"$/);
   assert.equal((await app.call('GET', '/api/v1/plans', { headers: { 'if-none-match': etag } })).status, 304);
-  await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { vnd: 77000, usd: 3 } } } });
+  assert.equal((await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { vnd: 77000, usd: 3 } } } })).status, 400, 'paid pricing cannot return through admin');
+  await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { srv: 4, ccu: 270, vnd: 0, usd: 0 } } } });
   p = await app.call('GET', '/api/v1/plans', { headers: { 'if-none-match': etag } });
   assert.equal(p.status, 200, 'ETag changes with the content');
-  assert.equal(p.data.plans.indie.vnd, 77000); assert.equal(p.data.plans.indie.usd, 3);
+  assert.equal(p.data.plans.indie.vnd, 0); assert.equal(p.data.plans.indie.usd, 0);
+  assert.equal(p.data.plans.indie.srv, 4); assert.equal(p.data.plans.indie.ccu, 270);
   const o = await b.u('POST', '/api/v1/orders', { body: { license_id: b.licenseId, plan: 'indie', months: 1, currency: 'VND' } });
-  assert.equal(o.data.order.amount, 77000);
-  assert.match(o.data.payment.qr_url, /amount=77000&/);
+  assert.equal(o.data.order.amount, 0);
+  assert.equal(o.data.payment, null);
+  assert.deepEqual([o.data.license.srv, o.data.license.ccu], [4, 270]);
   const u = await b.u('POST', '/api/v1/orders', { body: { license_id: b.licenseId, plan: 'indie', months: 12, currency: 'USD' } });
-  assert.equal(u.data.order.amount, 3000, 'yearly = 10 months, USD in cents');
+  assert.equal(u.data.order.amount, 0, 'USD annual compatibility requests activate for free too');
+  assert.equal(u.data.payment, null);
 });
 
 test('site info (contact / invoice seller) is admin-editable with env fallback', async () => {
