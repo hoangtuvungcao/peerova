@@ -38,27 +38,57 @@ export function mergePlans(base, override) {
   return plans;
 }
 
+const EDITABLE_PLANS = ['dev', 'trial', 'indie', 'pro', 'studio', 'enterprise'];
+const EDITABLE_FIELDS = ['srv', 'ccu', 'vnd', 'days', 'usd', 'buyable'];
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function planNumber(value, field, max, integer = false) {
+  // Keep decimal strings compatible with API clients, but never coerce an empty
+  // input, null, a boolean or an object into a real price of zero.
+  if (typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) value = Number(value);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > max || (integer && !Number.isInteger(value))) throw new Error('bad_value:' + field);
+  return value;
+}
+
 /** Validates an admin plan edit; returns a clean override object or throws. */
-export function sanitizePlanEdit(input) {
+export function sanitizePlanEdit(input = {}) {
+  if (!isRecord(input)) throw new Error('bad_plan:plans');
   const out = {};
-  const ALLOWED = ['dev', 'trial', 'indie', 'pro', 'studio', 'enterprise'];
-  for (const [k, v] of Object.entries(input || {})) {
-    if (!ALLOWED.includes(k) || !v || typeof v !== 'object') throw new Error('bad_plan:' + k);
+  for (const [k, v] of Object.entries(input)) {
+    if (!EDITABLE_PLANS.includes(k) || !isRecord(v)) throw new Error('bad_plan:' + k);
     const o = {};
-    for (const f of ['srv', 'ccu', 'vnd', 'days']) if (v[f] !== undefined) {
-      const n = Math.trunc(Number(v[f]));
-      if (!Number.isFinite(n) || n < 0 || n > 1e9) throw new Error('bad_value:' + k + '.' + f);
-      o[f] = n;
+    for (const f of ['srv', 'ccu', 'vnd', 'days']) if (Object.hasOwn(v, f)) {
+      o[f] = planNumber(v[f], k + '.' + f, 1e9, true);
     }
-    if (v.usd !== undefined) {
-      const n = Math.round(Number(v.usd) * 100) / 100;
-      if (!Number.isFinite(n) || n < 0 || n > 1e6) throw new Error('bad_value:' + k + '.usd');
-      o.usd = n;
+    if (Object.hasOwn(v, 'usd')) {
+      const n = planNumber(v.usd, k + '.usd', 1e6);
+      const cents = Math.round(n * 100);
+      if (Math.abs(n * 100 - cents) > 1e-7) throw new Error('bad_value:' + k + '.usd');
+      o.usd = cents / 100;
     }
-    if (v.buyable !== undefined && BUYABLE_ORDER.includes(k)) o.buyable = !!v.buyable;
+    if (Object.hasOwn(v, 'buyable')) {
+      if (typeof v.buyable !== 'boolean') throw new Error('bad_value:' + k + '.buyable');
+      if (BUYABLE_ORDER.includes(k)) o.buyable = v.buyable;
+    }
     out[k] = o;
   }
   return out;
+}
+
+/** Apply a partial edit while retaining valid fields from earlier saved edits. */
+export function mergePlanEdits(previous, input) {
+  const edit = sanitizePlanEdit(input);
+  const saved = {};
+  if (isRecord(previous)) for (const [k, v] of Object.entries(previous)) {
+    if (!EDITABLE_PLANS.includes(k) || !isRecord(v)) continue;
+    for (const f of EDITABLE_FIELDS) if (Object.hasOwn(v, f)) {
+      try {
+        const clean = sanitizePlanEdit({ [k]: { [f]: v[f] } })[k];
+        if (Object.keys(clean).length) saved[k] = { ...(saved[k] || {}), ...clean };
+      } catch { /* A malformed old field must not discard other valid edits. */ }
+    }
+  }
+  return mergePlans(saved, edit);
 }
 
 /** Amount in minor units: VND (integer dong) or USD cents. */

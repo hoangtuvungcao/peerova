@@ -16,12 +16,12 @@ test('trial days edited in admin apply to the next verified signup', async () =>
   assert.ok(Math.abs(lic.expires_at - (now() + 30 * 86400)) < 60, 'trial = 30 days');
 });
 
-test('price edits apply to /api/v1/plans and checkout at once; plans API is short-cached with an ETag', async () => {
+test('price edits apply to /api/v1/plans and checkout at once; plans API is not cached and keeps an ETag', async () => {
   const app = await makeApp();
   const admin = await app.signup('admin@peerova.test');
   const b = await app.signup('buyer@peerova.test');
   let p = await app.call('GET', '/api/v1/plans');
-  assert.equal(p.headers.get('cache-control'), 'public, max-age=30, must-revalidate');
+  assert.equal(p.headers.get('cache-control'), 'no-store');
   const etag = p.headers.get('etag');
   assert.match(etag, /^W\/"p-[0-9a-f]{20}"$/);
   assert.equal((await app.call('GET', '/api/v1/plans', { headers: { 'if-none-match': etag } })).status, 304);

@@ -1,5 +1,6 @@
 import { lineChart } from './charts.js';
-import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead } from './common.js';
+import { planAmount } from './plan-prices.js';
+import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead } from './common.js?v=20261128';
 
 initChrome();
 const app = $('#app');
@@ -13,7 +14,13 @@ const btn = (label, onClick, cls = '') => el('button', { class: `btn btn-sm ${cl
 
 async function call(method, path, payload) {
   const r = await api(method, path, payload);
-  if (!r.ok) toast(errText(r.data && r.data.error) + (r.data && r.data.detail ? ` (${r.data.detail})` : ''));
+  if (!r.ok) {
+    toast(errText(r.data && r.data.error) + (r.data && r.data.detail ? ` (${r.data.detail})` : ''));
+    if (method === 'GET') body.replaceChildren(el('div', { class: 'admin-load-state', role: 'alert' },
+      el('h2', {}, ...bi('Chưa tải được dữ liệu', 'Could not load this section')),
+      el('p', { class: 'text-2' }, errText(r.data && r.data.error)),
+      btn(bi('Thử lại', 'Retry'), () => current(), 'btn-primary')));
+  }
   return r;
 }
 
@@ -28,7 +35,11 @@ function filters(fields, onApply, active = false) {
 /** Row actions: normal actions first, destructive ones pushed to the end and visually separated. */
 const rowActions = (...btns) => el('div', { class: 'row-actions' }, ...btns.filter(Boolean));
 const toolbar = (...kids) => el('div', { class: 'toolbar' }, ...kids);
-const field = (label, input) => el('div', {}, el('label', {}, ...label), input);
+let fieldId = 0;
+const field = (label, input) => {
+  if (!input.id) input.id = `admin-field-${++fieldId}`;
+  return el('div', {}, el('label', { for: input.id }, ...label), input);
+};
 
 function linkBox(title, url) {
   const content = el('div', {});
@@ -349,13 +360,38 @@ async function plansTab() {
   if (!r.ok) return;
   current = plansTab;
   const inputs = {};
+  const previews = {};
+  const form = el('form', { id: 'pricing-editor', class: 'pricing-editor', novalidate: true });
+  const status = el('p', { id: 'pricing-edit-status', class: 'small text-2', role: 'status' });
+  const message = el('p', { class: 'form-msg', role: 'status' });
+  let saving = false;
   const FIELDS = [
     ['srv', ['Server', 'Servers'], 'srv', 1],
     ['ccu', ['CCU', 'CCU'], 'ccu', 1],
-    ['vnd', ['Giá VND', 'Price VND'], tr('đ/th', 'VND/mo'), 1000],
+    ['vnd', ['Giá VND', 'Price VND'], tr('đ/th', 'VND/mo'), 1],
     ['usd', ['Giá USD', 'Price USD'], tr('$/th', 'USD/mo'), 0.01],
     ['days', ['Số ngày dùng thử', 'Trial days'], tr('ngày', 'days'), 1],
   ];
+  const changes = () => {
+    const plans = {};
+    for (const [k, fs] of Object.entries(inputs)) for (const [f, input] of Object.entries(fs)) {
+      const value = input.type === 'checkbox' ? input.checked : input.value === '' ? null : Number(input.value);
+      if (value !== (r.data.plans[k] || {})[f]) (plans[k] ||= {})[f] = value;
+    }
+    return plans;
+  };
+  const update = () => {
+    const n = Object.values(changes()).reduce((total, fs) => total + Object.keys(fs).length, 0);
+    status.textContent = n ? tr(`${n} thay đổi chưa lưu`, `${n} unsaved changes`) : tr('Bảng giá đã đồng bộ.', 'Pricing is up to date.');
+    save.disabled = saving || !n;
+    for (const [k, preview] of Object.entries(previews)) {
+      const p = { ...r.data.plans[k] };
+      for (const f of ['vnd', 'usd']) if (inputs[k]?.[f]) p[f] = inputs[k][f].value === '' ? null : Number(inputs[k][f].value);
+      const vnd = planAmount(p, 'VND'), usd = planAmount(p, 'USD');
+      preview.replaceChildren(el('b', {}, vnd === null ? '—' : fmtMoney(vnd, 'VND')), el('span', { class: 'text-2 small' }, usd === null ? '—' : `${fmtMoney(usd, 'USD')} / ${tr('tháng', 'month')}`),
+        el('span', { class: 'small muted' }, ...bi(vnd === null || usd === null ? 'Chưa có giá hợp lệ' : `Thanh toán năm: ${fmtMoney(vnd * 10, 'VND')} / ${fmtMoney(usd * 10, 'USD')}`, vnd === null || usd === null ? 'Enter a valid price' : `Yearly total: ${fmtMoney(vnd * 10, 'VND')} / ${fmtMoney(usd * 10, 'USD')}`)));
+    }
+  };
   const card = (k) => {
     const p = r.data.plans[k] || {};
     const grid = el('div', { class: 'form-grid' });
@@ -363,48 +399,68 @@ async function plansTab() {
       const id = `pl-${k}-${f}`;
       const applies = f !== 'days' || k === 'trial';
       if (!applies) continue; // trial length only exists on the trial plan
-      const input = el('input', { id, type: applies ? 'number' : 'text', inputmode: 'decimal', min: 0, step, value: applies ? (p[f] ?? '') : '—', disabled: !applies });
+      if (['dev', 'trial'].includes(k) && ['vnd', 'usd'].includes(f)) continue;
+      const input = el('input', { id, type: 'number', inputmode: f === 'usd' ? 'decimal' : 'numeric', min: 0, max: f === 'usd' ? 1e6 : 1e9, step, value: p[f] ?? '', required: true, on: { input: update } });
       if (applies) (inputs[k] = inputs[k] || {})[f] = input;
       grid.append(el('label', { for: id }, ...bi(label[0], label[1])), el('div', { class: 'input-unit' }, input, el('span', { class: 'unit' }, unit)));
     }
-    return el('div', { class: 'card' }, el('h3', {}, k, p.buyable ? el('span', { class: 'badge ok' }, ...bi('đang bán', 'on sale')) : el('span', { class: 'badge' }, ...bi('không bán', 'not sold'))), grid);
+    const free = ['dev', 'trial'].includes(k);
+    const preview = el('div', { class: 'admin-plan-price', 'data-preview-plan': k });
+    if (free) preview.append(el('b', {}, ...bi('Miễn phí', 'Free')), el('span', { class: 'small text-2' }, ...bi(k === 'trial' ? 'Tự tạo khi xác nhận email' : 'Không cần license key', k === 'trial' ? 'Created after email verification' : 'No license key required')));
+    else previews[k] = preview;
+    let availability = null;
+    if (['indie', 'pro', 'studio'].includes(k)) {
+      const toggle = el('input', { id: `pl-${k}-buyable`, type: 'checkbox', class: 'chk', checked: p.buyable, on: { change: update } });
+      inputs[k].buyable = toggle;
+      availability = el('label', { class: 'plan-availability', for: toggle.id }, toggle, ...bi('Cho phép mua gói', 'Available for purchase'));
+    }
+    return el('section', { class: 'card admin-plan-card' }, el('h3', {}, k[0].toUpperCase() + k.slice(1), el('span', { class: 'badge ' + (free ? '' : p.buyable ? 'ok' : '') }, ...bi(free ? 'miễn phí' : p.contact ? 'liên hệ' : p.buyable ? 'đang bán' : 'tạm dừng', free ? 'free' : p.contact ? 'contact' : p.buyable ? 'on sale' : 'paused'))), preview, grid, availability);
   };
-  body.replaceChildren(
-    toolbar(el('h2', { class: 'section-title' }, ...bi('Bảng giá & giới hạn', 'Pricing & limits')), el('a', { class: 'btn btn-sm', href: '/pricing', target: '_blank', rel: 'noopener' }, ...bi('Xem trang Bảng giá ↗', 'Preview pricing ↗'))),
-    el('p', { class: 'text-2 small' }, ...bi('Thay đổi hiển thị ngay trên trang Bảng giá, trang chủ, đăng ký và áp dụng cho đơn hàng, bản dùng thử và license tạo/gia hạn sau đó. License đang chạy giữ số server / người chơi hiện tại.',
-      'Changes show right away on the pricing page, homepage and sign-up, and apply to new orders, trials and licenses created/renewed afterwards. Running licenses keep their current servers / players.')),
-    el('div', { class: 'plan-cards' }, PLAN_KEYS.map(card)),
-    el('div', { class: 'page-actions' },
-      btn(bi('Lưu bảng giá', 'Save pricing'), async () => {
-        const plans = {};
-        for (const [k, fs] of Object.entries(inputs)) {
-          plans[k] = {};
-          for (const [f, i] of Object.entries(fs)) if (i.value !== '') plans[k][f] = Number(i.value);
-        }
+  const save = el('button', { id: 'save-pricing', class: 'btn btn-primary', type: 'submit', disabled: true }, ...bi('Lưu thay đổi', 'Save changes'));
+  form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (saving) return;
+        if (!form.reportValidity()) { message.className = 'form-msg err'; message.textContent = tr('Điền đầy đủ giá trị hợp lệ trước khi lưu.', 'Complete all fields with valid values before saving.'); return; }
+        const plans = changes();
         // what changed (shown after saving)
         const LBL = Object.fromEntries(FIELDS.map(([f, l]) => [f, tr(l[0], l[1])]));
+        LBL.buyable = tr('Mở bán', 'Availability');
+        const describe = (f, v) => f === 'buyable' ? (v ? tr('Bật', 'Enabled') : tr('Tắt', 'Disabled')) : v === undefined ? '—' : fmtNum(v);
         const diff = [];
         for (const [k, fs] of Object.entries(plans)) for (const [f, v] of Object.entries(fs)) {
           const old = (r.data.plans[k] || {})[f];
-          if (old !== v) diff.push(`${k} · ${LBL[f]}: ${f === 'vnd' || f === 'usd' ? fmtNum(old ?? 0) : old ?? '—'} → ${fmtNum(v)}`);
+          if (old !== v) diff.push(`${k} · ${LBL[f]}: ${describe(f, old)} → ${describe(f, v)}`);
         }
-        if (!diff.length) { toast(tr('Không có thay đổi', 'No changes')); return; }
+        if (!Object.keys(plans).length) { toast(tr('Không có thay đổi', 'No changes')); return; }
+        saving = true; update();
         const rr = await call('POST', '/api/v1/admin/plans', { plans });
+        saving = false; update();
         if (!rr.ok) return;
+        await plansTab();
         const content = el('div', {},
           el('h3', {}, ...bi('Đã lưu bảng giá', 'Pricing saved')),
           el('p', { class: 'small text-2' }, ...bi('Áp dụng ngay cho trang Bảng giá, trang chủ, đăng ký, thanh toán và license mới.', 'Applies right away to the pricing page, homepage, sign-up, checkout and new licenses.')),
           el('ul', { class: 'change-list' }, diff.map((x) => el('li', { class: 'mono small' }, x))),
           el('div', { class: 'page-actions' }, el('a', { class: 'btn btn-primary', href: '/pricing', target: '_blank', rel: 'noopener' }, ...bi('Xem trang Bảng giá ↗', 'Preview pricing page ↗')),
-            el('button', { class: 'btn', type: 'button', on: { click: () => { close(); plansTab(); } } }, 'OK')));
+            el('button', { class: 'btn', type: 'button', on: { click: () => close() } }, 'OK')));
         const close = modal(content);
-      }, 'btn-primary'),
+  });
+  form.append(el('div', { class: 'plan-cards' }, ['indie', 'pro', 'studio', 'dev', 'trial', 'enterprise'].map(card)),
+    el('div', { class: 'pricing-save-bar' }, el('div', {}, status, message), el('div', { class: 'page-actions' }, save,
       btn(bi('Khôi phục mặc định', 'Reset to defaults'), async () => {
+        if (saving) return;
         if (!confirm(tr('Xoá mọi chỉnh sửa và quay về giá mặc định?', 'Drop all edits and return to defaults?'))) return;
+        saving = true; update();
         const rr = await call('POST', '/api/v1/admin/plans', { reset: true });
+        saving = false; update();
         if (rr.ok) plansTab();
-      })),
+      }))));
+  body.replaceChildren(
+    el('div', { class: 'pricing-editor-head' }, toolbar(el('div', {}, el('div', { class: 'eyebrow' }, ...bi('Cấu hình kinh doanh', 'Business settings')), el('h2', {}, ...bi('Bảng giá & giới hạn', 'Pricing & limits'))), el('a', { class: 'btn btn-sm', href: '/pricing', target: '_blank', rel: 'noopener' }, ...bi('Xem bảng giá ↗', 'Preview pricing ↗'))),
+      el('p', { class: 'text-2 small' }, ...bi('Xem trước giá theo tháng và tổng thanh toán năm. Thay đổi áp dụng cho đơn hàng và license tạo hoặc gia hạn sau khi lưu; license đang chạy giữ giới hạn hiện tại.', 'Preview monthly prices and yearly totals. Saved changes apply to new orders and licenses created or renewed afterwards; running licenses keep their current limits.'))),
+    form,
     el('p', { class: 'small muted' }, r.data.updated_at ? `${tr('Cập nhật', 'Updated')}: ${fmtDate(r.data.updated_at, true)}` : tr('Đang dùng mặc định.', 'Using defaults.')));
+  update();
 }
 
 // ================================================================== site info
@@ -623,7 +679,13 @@ const goTab = (id) => shell.select(id);
     return;
   }
   me = r.data.user;
-  shell = tabShell(TABS, (id) => { body.replaceChildren(el('div', { class: 'empty' }, '…')); const t = TABS.find((x) => x.id === id); current = t.fn; t.fn(); }, 'Admin');
+  shell = tabShell(TABS, (id) => {
+    body.replaceChildren(el('div', { class: 'admin-load-state', role: 'status' }, ...bi('Đang tải dữ liệu…', 'Loading data…')));
+    const t = TABS.find((x) => x.id === id); current = t.fn;
+    Promise.resolve(t.fn()).catch(() => body.replaceChildren(el('div', { class: 'admin-load-state', role: 'alert' },
+      el('p', {}, ...bi('Chưa tải được dữ liệu. Vui lòng thử lại.', 'Could not load data. Please retry.')),
+      btn(bi('Thử lại', 'Retry'), () => current(), 'btn-primary'))));
+  }, 'Admin');
   body = shell.body;
   app.replaceChildren(pageHead('Quản trị', 'Admin', me.email, [el('a', { class: 'btn btn-sm', href: '/dashboard' }, ...bi('Bảng điều khiển', 'Dashboard'))]), shell.node);
   shell.select(shell.active);

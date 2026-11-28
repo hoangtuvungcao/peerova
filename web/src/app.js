@@ -6,7 +6,7 @@
 // sub-queries) so the in-memory fallback DB used for tests on old Node can execute them.
 
 import * as C from './crypto.js';
-import { getPlans, mergePlans, sanitizePlanEdit, ALLOWED_MONTHS, orderAmount, monthsToDays } from './plans.js';
+import { getPlans, mergePlans, sanitizePlanEdit, mergePlanEdits, ALLOWED_MONTHS, orderAmount, monthsToDays } from './plans.js';
 import { mailConfig, mailConfigured, sendMail } from './mail.js';
 import { templates } from './emails.js';
 import * as TOTP from './totp.js';
@@ -884,9 +884,10 @@ route('GET', '/api/v1/plans', async (c) => {
   for (const [k, p] of Object.entries(plans)) if (k !== 'none') out[k] = { srv: p.srv, ccu: p.ccu, vnd: p.vnd, usd: p.usd, buyable: !!p.buyable, contact: !!p.contact, days: p.days || 0, features: { hide_ip: !!(p.features && p.features.hide_ip), ban: !!(p.features && p.features.ban), vpn: !!(p.features && p.features.vpn) } };
   const site = await siteInfo(c);
   const body = { plans: out, months: ALLOWED_MONTHS, yearly_multiplier: 10, contact: site.contact_email, support_url: site.support_url };
-  // Short cache + content ETag: an admin edit is visible within seconds; clients revalidate cheaply (304).
+  // Prices must be checked on every request after an admin edit. Keep the ETag
+  // for explicit conditional requests, without allowing stale browser/CDN copies.
   const etag = `W/"p-${(await C.sha256Hex(JSON.stringify(body))).slice(0, 20)}"`;
-  const h = { 'cache-control': 'public, max-age=30, must-revalidate', etag };
+  const h = { 'cache-control': 'no-store', etag };
   if ((c.request.headers.get('if-none-match') || '') === etag) return json(null, 304, h);
   return json(body, 200, h);
 });
@@ -1948,11 +1949,14 @@ route('GET', '/api/v1/admin/plans', async (c) => {
 route('POST', '/api/v1/admin/plans', async (c) => {
   const b = await readJson(c);
   let clean;
-  try { clean = sanitizePlanEdit(b.plans || {}); } catch (e) { console.error('bad plans edit:', e.message); fail(400, 'bad_plans', { field: String(e.message).split(':')[1] || '' }); }
-  const existing = await c.db.prepare("SELECT k FROM settings WHERE k = 'plans'").first();
+  try { clean = sanitizePlanEdit(b.plans === undefined ? {} : b.plans); } catch (e) { console.error('bad plans edit:', e.message); fail(400, 'bad_plans', { field: String(e.message).split(':')[1] || '' }); }
+  const existing = await c.db.prepare("SELECT v FROM settings WHERE k = 'plans'").first();
+  let previous = {};
+  if (existing) { try { previous = JSON.parse(existing.v); } catch { /* ignore a malformed saved override */ } }
+  const merged = mergePlanEdits(previous, clean);
   if (b.reset) await c.db.prepare("DELETE FROM settings WHERE k = 'plans'").run();
-  else if (existing) await c.db.prepare("UPDATE settings SET v = ?, updated_at = ? WHERE k = 'plans'").bind(JSON.stringify(clean), c.now).run();
-  else await c.db.prepare("INSERT INTO settings (k, v, updated_at) VALUES ('plans', ?, ?)").bind(JSON.stringify(clean), c.now).run();
+  else if (existing) await c.db.prepare("UPDATE settings SET v = ?, updated_at = ? WHERE k = 'plans'").bind(JSON.stringify(merged), c.now).run();
+  else await c.db.prepare("INSERT INTO settings (k, v, updated_at) VALUES ('plans', ?, ?)").bind(JSON.stringify(merged), c.now).run();
   c._plans = null;
   await audit(c, b.reset ? 'admin.plans.reset' : 'admin.plans.update', 'plans', b.reset ? '' : clean);
   return json({ plans: await plansFor(c) });

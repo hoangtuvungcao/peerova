@@ -16,35 +16,37 @@
 <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=20261128">
+<link rel="stylesheet" href="/assets/home.css">
 <script src="/assets/boot.js"></script>
-<script type="module" src="/assets/landing.js"></script>
+<script type="module" src="/assets/landing.js?v=20261128"></script>
 </head>
 <body>
 <header id="site-header"></header>
 <main id="main">
 
-<section class="hero">
+<section class="hero home-hero">
   <div class="hero-bg"></div>
   <div class="wrap">
     <div class="hero-grid">
-      <div>
-        <div class="eyebrow" id="hero-eyebrow"><span lang="vi">P2P tunnel + SDK cho mọi giao thức</span><span lang="en">P2P tunnel + SDK for any protocol</span></div>
-        <h1><span lang="vi">Kết nối <span class="grad-text">trực tiếp</span> mọi dịch vụ sau NAT.</span><span lang="en">Reach any service behind NAT <span class="grad-text">directly</span>.</span></h1>
-        <p class="lead"><b><span lang="vi">Đường truyền thẳng giữa hai máy. Không mở port công khai.</span><span lang="en">A direct path between the two machines. No public open ports.</span></b> <span lang="vi">Tự động: kết nối thẳng trước; khi mạng chặn (mạng công ty khắt khe, NAT nhiều lớp (CGNAT) ở cả hai phía) thì chuyển sang đường dự phòng tự động — vẫn mã hoá đầu-cuối. Không cần chỉnh router, server “tàng hình” trước máy quét.</span><span lang="en">Automatic: direct connection first; when networks block it (strict corporate networks, multi-layer NAT (CGNAT) on both sides) Peerova switches to an automatic encrypted fallback route — still end-to-end encrypted. No router setup, and the server stays invisible to scanners.</span></p>
-        <p class="proto-line mono">TCP · UDP · HTTP/1.1 · HTTP/2 · HTTPS · WebSocket/WSS · gRPC · QUIC/HTTP3 · SSH · RDP/VNC · MySQL/Postgres/Redis/Mongo · MQTT · DNS · VoIP/RTP · game UDP</p>
+      <div class="home-hero-copy">
+        <div class="eyebrow" id="hero-eyebrow"><span lang="vi">P2P tunnel · CLI + SDK</span><span lang="en">P2P tunnel · CLI + SDK</span></div>
+        <h1><span lang="vi">Kết nối <span class="grad-text">trực tiếp.</span><br>Ngay cả sau NAT.</span><span lang="en">Connect <span class="grad-text">directly.</span><br>Even behind NAT.</span></h1>
+        <p class="lead"><span lang="vi">Chia sẻ game server, web app và dịch vụ nội bộ mà không cần mở port công khai.</span><span lang="en">Share a game server, web app or internal service without opening public ports.</span></p>
+        <p class="home-hero-detail"><span lang="vi">Ưu tiên đường truyền thẳng. Tự chuyển sang đường dự phòng khi mạng chặn — luôn mã hoá đầu-cuối.</span><span lang="en">Direct connections first. Automatic fallback when a network blocks the way — always end-to-end encrypted.</span></p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="/signup"><span lang="vi">Dùng thử miễn phí <span data-plan="trial.days">14</span> ngày</span><span lang="en">Start <span data-plan="trial.days">14</span>-day free trial</span></a>
-          <a class="btn btn-lg" href="#use-cases"><span lang="vi">Xem use case</span><span lang="en">See use cases</span></a>
+          <a class="btn btn-primary btn-lg" href="/signup"><span lang="vi">Thử miễn phí <span data-plan="trial.days">14</span> ngày</span><span lang="en">Start <span data-plan="trial.days">14</span>-day free trial</span></a>
+          <a class="btn btn-lg" href="/download"><span lang="vi">Tải về</span><span lang="en">Download</span></a>
         </div>
         <ul class="hero-points">
           <li><span lang="vi">Không cần VPS</span><span lang="en">No VPS needed</span></li>
           <li><span lang="vi">Không cần thẻ</span><span lang="en">No card required</span></li>
-          <li><span lang="vi">CLI không sửa code</span><span lang="en">CLI, zero code changes</span></li>
-          <li><span lang="vi">SDK qua C ABI</span><span lang="en">SDK via C ABI</span></li>
+          <li>TCP + UDP</li>
         </ul>
+        <a class="home-hero-pricing" href="/pricing"><span lang="vi">So sánh các gói</span><span lang="en">Compare plans</span><span aria-hidden="true"> →</span></a>
       </div>
       <div class="hero-canvas-wrap">
+        <div class="home-scene-heading"><span lang="vi">Một lệnh. Một mã kết nối.</span><span lang="en">One command. One connect code.</span><span class="home-scene-example"><span lang="vi">Ví dụ: game server</span><span lang="en">Example: game server</span></span></div>
         <div id="hero-canvas" class="hero-scene" role="img" aria-label="Peerova đang chạy: máy chủ chia sẻ cổng 25565, người chơi kết nối trực tiếp, dữ liệu mã hoá đầu-cuối / Peerova running: a server shares port 25565 and players connect directly, end-to-end encrypted"></div>
       </div>
     </div>

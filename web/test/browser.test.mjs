@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server/node-server.mjs';
@@ -20,12 +20,11 @@ async function withBrowser(fn) {
   const { server } = await createApp({ env: { LICENSE_SIGNING_KEY: VECTOR.seed_b64url, COOKIE_SECURE: '0' }, dbFile: ':memory:' });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const port = 9500 + Math.floor(Math.random() * 400);
   const profile = mkdtempSync(path.join(tmpdir(), 'pv-chrome-'));
-  const chrome = spawn(BIN, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(BIN, ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   let ws;
   for (let i = 0; i < 100 && !ws; i++) {
-    try { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); const p = l.find((t) => t.type === 'page'); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch { /* wait */ }
+    try { const file = path.join(profile, 'DevToolsActivePort'); const port = existsSync(file) && Number(readFileSync(file, 'utf8').split('\n')[0]); if (port) { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); const p = l.find((t) => t.type === 'page'); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } } catch { /* wait */ }
     if (!ws) await sleep(150);
   }
   await new Promise((r) => ws.addEventListener('open', r));
@@ -39,7 +38,24 @@ async function withBrowser(fn) {
     await send('Page.navigate', { url: base + url }); await sleep(wait);
   };
   try { await send('Network.setCacheDisabled', { cacheDisabled: true }); await fn({ open, evalJs }); }
-  finally { ws.close(); chrome.kill(); server.close(); await sleep(300); rmSync(profile, { recursive: true, force: true }); }
+  finally {
+    const exited = chrome.exitCode === null ? new Promise((resolve) => chrome.once('exit', resolve)) : Promise.resolve();
+    let exitTimer;
+    if (chrome.exitCode === null) {
+      // Let Chrome stop its profile-writing children before removing the profile.
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }));
+      else chrome.kill();
+      await Promise.race([exited, new Promise((resolve) => { exitTimer = setTimeout(resolve, 5000); })]);
+      clearTimeout(exitTimer);
+      if (chrome.exitCode === null) { chrome.kill('SIGKILL'); await exited; }
+    }
+    ws.close();
+    pending.clear();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    // Chromium may finish flushing a child profile after its parent exits.
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
 }
 
 test('pricing: no empty feature rows in any language', { skip: !BIN && 'needs Chrome + Node >= 22' }, async () => {

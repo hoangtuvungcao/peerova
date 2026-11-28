@@ -1,0 +1,57 @@
+/* Homepage first screen. Keep shared navigation, themes and product scene intact. */
+.home-hero { padding: 44px 0 52px; }
+.home-hero .hero-grid { gap: 32px; }
+.home-hero-copy { min-width: 0; }
+.home-hero .eyebrow { font-size: .7rem; letter-spacing: .11em; margin-bottom: 18px; }
+.home-hero h1 {
+  font-size: clamp(2.15rem, 4.3vw, 3.45rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  margin-bottom: 22px;
+}
+.home-hero .lead { font-size: 1.08rem; line-height: 1.65; margin-bottom: 14px; max-width: 32em; }
+.home-hero-detail { color: var(--muted); font-size: .94rem; line-height: 1.7; max-width: 36em; margin: 0; }
+.home-hero .hero-cta { gap: 10px; margin: 26px 0 18px; }
+.home-hero .hero-cta .btn { padding-inline: 18px; }
+.home-hero .hero-points { gap: 6px 16px; color: var(--text-2); font-size: .8rem; }
+.home-hero-pricing { display: inline-block; margin-top: 16px; padding-block: 4px; font-size: .88rem; font-weight: 600; }
+.home-hero .hero-canvas-wrap { min-width: 0; }
+.home-scene-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 16px 18px 0;
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 650;
+}
+.home-scene-example { color: var(--muted); font-size: .72rem; font-weight: 500; }
+.home-hero .hs-out { font-size: .75rem; }
+.home-hero .hs-name { font-size: 14px; }
+.home-hero .hs-sub, .home-hero .hs-ms, .home-hero .hs-route { font-size: 11.5px; }
+
+@media (min-width: 760px) {
+  .home-hero { padding-block: 52px 60px; }
+  .home-hero .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(24px, 3.6vw, 52px); }
+}
+@media (min-width: 760px) and (max-width: 1023px) {
+  .home-hero h1 { font-size: clamp(1.95rem, 4.1vw, 2.6rem); }
+  .home-hero .lead { font-size: 1rem; }
+  .home-hero-detail { font-size: .88rem; }
+  .home-hero .hero-cta .btn { font-size: .9rem; padding-inline: 12px; }
+  .home-hero .hero-points { gap: 6px 12px; font-size: .75rem; }
+  .home-hero .hs-out { font-size: .68rem; }
+}
+@media (max-width: 759px) {
+  .home-hero-copy { max-width: 36em; }
+  .home-hero .hero-canvas-wrap { width: 100%; max-width: 36em; justify-self: center; }
+}
+@media (max-width: 399px) {
+  .home-hero { padding-top: 34px; }
+  .home-hero .lead { font-size: 1rem; }
+  .home-hero-detail { font-size: .88rem; }
+  .home-hero .hero-cta .btn { font-size: .9rem; padding-inline: 14px; }
+  .home-hero .hs-out { font-size: .68rem; padding-inline: 10px; }
+  .home-scene-heading { padding-inline: 14px; }
+}

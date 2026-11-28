@@ -1,5 +1,5 @@
 // Dependency-free SVG charts (built with DOM APIs, no innerHTML). Hover tooltips + table fallback.
-import { el, fmtNum } from './common.js';
+import { el, fmtNum } from './common.js?v=20261128';
 
 const W = 640, H = 230, M = { l: 44, r: 12, t: 12, b: 28 };
 /** Nice integer axis for counts / money: step is 1, 2 or 5 × 10^k (never below 1), at most ~5 ticks, no duplicate labels. */

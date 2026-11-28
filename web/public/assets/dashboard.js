@@ -1,11 +1,12 @@
-import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead } from './common.js';
+import { $, el, bi, tr, api, errText, initChrome, renameProjectDialog, deleteProjectDialog, fmtDate, fmtMoney, fmtNum, toast, copyText, modal, rtable, tabShell, pageHead, loadPlans } from './common.js?v=20261128';
+import { planAmount } from './plan-prices.js';
 import { lineChart, stackedBars, dataTable, sparkline } from './charts.js';
 import { qrSvg } from './qr.js';
 import { adminEntry } from './adminlink.js';
 
 initChrome();
 const app = $('#app');
-let state = null, plans = null;
+let state = null;
 
 const PLAN_NAMES = { trial: 'Trial', indie: 'Indie', pro: 'Pro', studio: 'Studio', enterprise: 'Enterprise', dev: 'Dev', none: '—' };
 
@@ -117,27 +118,41 @@ function paymentView(order, p, close) {
 }
 
 async function upgradeModal(l, preset = {}) {
-  if (!plans) { const r = await api('GET', '/api/v1/plans'); plans = r.ok ? r.data.plans : {}; }
-  const content = el('div', {});
+  const content = el('div', {}, el('p', { role: 'status' }, ...bi('Đang tải giá mới nhất…', 'Loading the latest prices…')));
   const close = modal(content);
-  const planSel = el('select', { id: 'up-plan' }, ['indie', 'pro', 'studio'].map((k) => el('option', { value: k }, `${PLAN_NAMES[k]} — ${plans[k] ? plans[k].srv : '?'} server · ${plans[k] ? fmtNum(plans[k].ccu) : '?'} CCU`)));
+  const config = await loadPlans();
+  if (!document.body.contains(content)) return;
+  const plans = config && config.plans;
+  const available = ['indie', 'pro', 'studio'].filter((k) => plans && plans[k] && plans[k].buyable === true);
+  if (!available.length) {
+    content.replaceChildren(el('h3', {}, ...bi('Chưa tải được bảng giá', 'Pricing unavailable')),
+      el('p', { class: 'form-msg err', role: 'alert' }, ...bi('Vui lòng tải lại trước khi tạo đơn thanh toán.', 'Please reload prices before creating an order.')),
+      el('div', { class: 'actions' }, el('button', { class: 'btn btn-primary', type: 'button', on: { click: () => { close(); upgradeModal(l, preset); } } }, ...bi('Thử lại', 'Retry')),
+        el('button', { class: 'btn', type: 'button', on: { click: close } }, ...bi('Đóng', 'Close'))));
+    return;
+  }
+  content.replaceChildren();
+  const planSel = el('select', { id: 'up-plan' }, available.map((k) => el('option', { value: k }, `${PLAN_NAMES[k]} — ${plans[k].srv} server · ${fmtNum(plans[k].ccu)} CCU`)));
   const monthsSel = el('select', { id: 'up-months' }, [1, 3, 6, 12].map((m) => el('option', { value: m }, m === 12 ? tr('12 tháng (trả 10)', '12 months (pay 10)') : `${m} ${tr('tháng', m > 1 ? 'months' : 'month')}`)));
   const curSel = el('select', { id: 'up-cur' }, el('option', { value: 'VND' }, 'VND — VietQR'), el('option', { value: 'USD' }, 'USD — card'));
-  if (preset.plan) planSel.value = preset.plan;
-  if (preset.months) monthsSel.value = String(preset.months);
-  if (preset.currency) curSel.value = preset.currency;
+  if (available.includes(preset.plan)) planSel.value = preset.plan;
+  if ([1, 3, 6, 12].includes(Number(preset.months))) monthsSel.value = String(preset.months);
+  if (['VND', 'USD'].includes(preset.currency)) curSel.value = preset.currency;
   const total = el('div', { class: 'price' });
   const calc = () => {
-    const p = plans[planSel.value] || {}; const m = +monthsSel.value; const mult = m === 12 ? 10 : m;
-    total.textContent = curSel.value === 'VND' ? fmtMoney((p.vnd || 0) * mult, 'VND') : fmtMoney(Math.round((p.usd || 0) * 100) * mult, 'USD');
+    const amount = planAmount(plans[planSel.value], curSel.value, +monthsSel.value);
+    total.textContent = amount === null ? '—' : fmtMoney(amount, curSel.value);
+    go.disabled = !(amount > 0);
+    msg.textContent = amount > 0 ? '' : tr('Giá chưa khả dụng. Vui lòng thử lại sau.', 'Price unavailable. Please try again later.');
+    msg.className = amount > 0 ? 'form-msg' : 'form-msg err';
   };
   [planSel, monthsSel, curSel].forEach((s) => s.addEventListener('change', calc));
-  calc();
   const msg = el('div', { class: 'form-msg' });
   const go = el('button', { class: 'btn btn-primary', type: 'button', on: { click: async () => {
+    if (!(planAmount(plans[planSel.value], curSel.value, +monthsSel.value) > 0)) return;
     go.disabled = true;
     const r = await api('POST', '/api/v1/orders', { license_id: l.id, plan: planSel.value, months: +monthsSel.value, currency: curSel.value });
-    go.disabled = false;
+    calc();
     if (!r.ok) { msg.className = 'form-msg err'; msg.textContent = errText(r.data && r.data.error); return; }
     content.replaceChildren(paymentView(r.data.order, r.data.payment, close));
     load(false);
@@ -152,6 +167,7 @@ async function upgradeModal(l, preset = {}) {
     el('p', { class: 'small text-2' }, ...bi('Gói trả phí còn hạn: thời gian được cộng dồn. Đang dùng thử/hết hạn: tính từ lúc thanh toán.', 'Active paid plan: time stacks. Trial/expired: starts when paid.')),
     msg,
     el('div', { class: 'actions' }, go, el('button', { class: 'btn', type: 'button', on: { click: close } }, ...bi('Huỷ', 'Cancel'))));
+  calc();
 }
 
 // ------------------------------------------------------------------ orders + usage

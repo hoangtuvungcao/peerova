@@ -16,6 +16,7 @@ id_rsa*
 *.sqlite3-shm
 *.sqlite3-wal
 *.sql
+!web/schema.sql
 node_modules/
 .venv/
 venv/

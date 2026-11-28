@@ -125,10 +125,19 @@ test('admin plans editor is stored in DB and drives pricing + orders', async () 
   assert.equal(r.status, 200);
   assert.equal(r.data.plans.indie.vnd, 250000);
   r = await app.call('GET', '/api/v1/plans');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.equal(r.data.plans.indie.vnd, 250000);
   assert.equal(r.data.plans.indie.srv, 4);
   assert.equal(r.data.plans.studio.vnd, 399000, 'untouched plans keep defaults');
   assert.equal(r.data.plans.pro.vnd, 129000);
+  r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { ccu: 250 }, pro: { vnd: 140000 } } } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.plans.indie.vnd, 250000, 'a partial edit preserves the earlier price');
+  assert.equal(r.data.plans.indie.usd, 10);
+  assert.equal(r.data.plans.indie.srv, 4);
+  assert.equal(r.data.plans.indie.ccu, 250);
+  r = await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { indie: { ccu: 300 } } } });
+  assert.equal(r.data.plans.pro.vnd, 140000, 'a later edit preserves another plan override');
   const user = await app.signup('p@game.vn');
   const o = await user.u('POST', '/api/v1/orders', { body: { license_id: user.licenseId, plan: 'indie', months: 12, currency: 'USD' } });
   assert.equal(o.data.order.amount, 10000);
@@ -136,6 +145,31 @@ test('admin plans editor is stored in DB and drives pricing + orders', async () 
   assert.equal((await admin.u('POST', '/api/v1/admin/plans', { body: { plans: { hacker: { vnd: 1 } } } })).status, 400);
   r = await admin.u('POST', '/api/v1/admin/plans', { body: { reset: true } });
   assert.equal(r.data.plans.indie.vnd, 49000);
+});
+
+test('admin plan edits reject malformed prices and preserve explicit zero', async () => {
+  const app = await makeApp();
+  const admin = await app.signup('admin@peerova.test');
+  const url = '/api/v1/admin/plans';
+  assert.equal((await admin.u('POST', url, { body: { plans: { indie: { vnd: 50000, usd: 3 } } } })).status, 200);
+  for (const vnd of [null, '', ' ', false, true, [], {}, -1, 0.5]) {
+    const r = await admin.u('POST', url, { body: { plans: { indie: { vnd } } } });
+    assert.equal(r.status, 400, `reject ${JSON.stringify(vnd)}`);
+    assert.equal(r.data.error, 'bad_plans');
+    assert.equal(r.data.field, 'indie.vnd');
+  }
+  assert.equal((await admin.u('POST', url, { body: { plans: null } })).status, 400);
+  assert.equal((await admin.u('POST', url, { body: { plans: { indie: { buyable: 'false' } } } })).status, 400);
+  let r = await app.call('GET', '/api/v1/plans');
+  assert.equal(r.data.plans.indie.vnd, 50000, 'failed saves leave the prior valid price intact');
+  const etag = r.headers.get('etag');
+  r = await admin.u('POST', url, { body: { plans: { indie: { vnd: 0, usd: 0 } } } });
+  assert.equal(r.status, 200);
+  r = await app.call('GET', '/api/v1/plans', { headers: { 'if-none-match': etag } });
+  assert.equal(r.status, 200, 'the old ETag cannot conceal a new admin price');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.data.plans.indie.vnd, 0);
+  assert.equal(r.data.plans.indie.usd, 0);
 });
 
 test('admin orders: filter by provider/status, refund with note shortens license, payments list', async () => {

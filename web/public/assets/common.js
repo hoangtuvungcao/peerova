@@ -260,22 +260,23 @@ export async function loadMe() {
 // with the effective values from /api/v1/plans, so admin edits show up everywhere without a rebuild.
 let plansPromise = null;
 export function loadPlans() {
-  if (!plansPromise) plansPromise = fetch('/api/v1/plans', { cache: 'no-cache', credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Deduplicate concurrent requests, but never retain stale prices or a failed request.
+  if (!plansPromise) plansPromise = fetch('/api/v1/plans', { cache: 'no-store', credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => { plansPromise = null; });
   return plansPromise;
 }
-export async function bindPlans(root = document) {
+export async function bindPlans(root = document, data = null) {
   const nodes = root.querySelectorAll('[data-plan]');
   if (!nodes.length) return;
-  const d = await loadPlans();
-  if (!d || !d.plans) return;
+  const d = data || await loadPlans();
   for (const n of nodes) {
     const [k, f] = n.dataset.plan.split('.');
-    const v = d.plans[k] && d.plans[k][f];
-    if (v === undefined || v === null) continue;
+    const v = d && d.plans && d.plans[k] && d.plans[k][f];
+    if (typeof v !== 'number' || !Number.isFinite(v)) { n.textContent = '—'; continue; }
     const en = (n.closest('[lang]') || document.documentElement).getAttribute('lang') === 'en';
     n.textContent = new Intl.NumberFormat(en ? 'en-US' : 'vi-VN').format(v);
   }
-  if (d.contact) for (const a of root.querySelectorAll('[data-site="contact_email"]')) { a.textContent = d.contact; if (a.tagName === 'A') a.setAttribute('href', `mailto:${d.contact}`); }
+  if (d && d.contact) for (const a of root.querySelectorAll('[data-site="contact_email"]')) { a.textContent = d.contact; if (a.tagName === 'A') a.setAttribute('href', `mailto:${d.contact}`); }
 }
 const trialSpan = () => el('span', { 'data-plan': 'trial.days' }, '14');
 
