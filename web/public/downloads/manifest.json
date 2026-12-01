@@ -4,16 +4,16 @@
   "arch": "x86_64",
   "label": "Windows 10 / 11 · Server 2016–2025",
   "file": "peerova-windows-x86_64.zip",
-  "size": 3642286,
-  "sha256": "7956796729c54b0e13cd7ea1745d2624aabf247e3a619e5eb742696355c16ced"
+  "size": 3642284,
+  "sha256": "d8398c37fed600b7b7e81ed93b36c84b547b6cbc4c2b90a83277d9053dabd448"
  },
  {
   "os": "Windows",
   "arch": "x86_64",
   "label": "Windows Server 2012 / 2012 R2 · 8.1 · 7 (legacy)",
   "file": "peerova-windows-legacy-x86_64.zip",
-  "size": 3657084,
-  "sha256": "6d3b19547d3f01bce60eaff57624dc86b45478d8ed5155820eb187a49fab026e"
+  "size": 3657079,
+  "sha256": "d5e122916ba65b85e77cb5ff420233ae77312256509526d814851e8ddf838a0f"
  },
  {
   "os": "Linux",
@@ -21,134 +21,134 @@
   "label": "Mọi bản Linux 64-bit (static)",
   "file": "peerova-linux-x86_64.tar.gz",
   "size": 15938110,
-  "sha256": "2668f471fa9cfcffb7f037e4ac2f539f09ddaeed7c7ffcc90dc6cb9317022e87"
+  "sha256": "bc7354b50666ed6a1a656ce98d771559d30410519edb5acbc3926352e3a673e1"
  },
  {
   "os": "SDK",
   "arch": "unity",
   "label": "Unity (C#)",
   "file": "peerova-sdk-unity.zip",
-  "size": 5171989,
-  "sha256": "c6cf884204da01c5475ad876556749dfc23f700c387f498d769a38ec7c7201b6"
+  "size": 5171952,
+  "sha256": "65c5cedb098e0a7aa464e781e4b1ecb6855f9d647b836db25a122631dca8ae57"
  },
  {
   "os": "SDK",
   "arch": "godot",
   "label": "Godot 4 (.NET / GDScript)",
   "file": "peerova-sdk-godot.zip",
-  "size": 5170447,
-  "sha256": "f3cece9ef81b2e06f3603397acd0107bffaa5a1ee0ee16eb4ab5b9efda5f0731"
+  "size": 5170410,
+  "sha256": "fa2b08f9a0c857640dede128b0ac425acfc418851c4f6d41dd3280cb5a9f36d9"
  },
  {
   "os": "SDK",
   "arch": "unreal",
   "label": "Unreal Engine 5",
   "file": "peerova-sdk-unreal.zip",
-  "size": 5175185,
-  "sha256": "a59404f9074e31ece9063ddf8afa41bee5001a1fc36c3311e5086385d09eb900"
+  "size": 5175118,
+  "sha256": "a139dab289e02a60245b0b3446d4ff87c3953f350d810f7254c7b8414b1bb996"
  },
  {
   "os": "SDK",
   "arch": "java",
   "label": "Java · Kotlin · Android (peerova.jar)",
   "file": "peerova-sdk-java.zip",
-  "size": 5201062,
-  "sha256": "f6bc68f4068ffdde23f7a77342cc63c0dae8fec3331fb54f129f1f5490243fd7"
+  "size": 5201010,
+  "sha256": "4b843572908bbc189273a72de528d0d38c11bc7f83db0372b2b612bc8d64f622"
  },
  {
   "os": "SDK",
   "arch": "dotnet",
   "label": "C# / .NET",
   "file": "peerova-sdk-dotnet.zip",
-  "size": 5163165,
-  "sha256": "33b3c13ab2f703ccd00060b57fcbd490625d091aaf8e2b009deb548b3f2b162d"
+  "size": 5163113,
+  "sha256": "1f8104527b8e82ba17f49ef8a730582f8ff898bff84bd4f5693940cafbb71eef"
  },
  {
   "os": "SDK",
   "arch": "c",
   "label": "C / C++",
   "file": "peerova-sdk-c.zip",
-  "size": 18104738,
-  "sha256": "525394ec62707ad655ca911c54016cb61e4a1e8bc4b2a3e6d0ef8f1925a5a3b5"
+  "size": 18104674,
+  "sha256": "5556b80ff235bd74255e1595ef0aab1ee8a9d0026ef92345028a0ed580c156bb"
  },
  {
   "os": "SDK",
   "arch": "python",
   "label": "Python",
   "file": "peerova-sdk-python.zip",
-  "size": 5158471,
-  "sha256": "4b5af19e0a9bb5dde10a60e0bed608bfa526324494d9aff9fe22d4aed3087496"
+  "size": 5158421,
+  "sha256": "dcda38db53d9179d8191ad8252e8de85ca0caa7a5952ec5159c15cc8fb0f24af"
  },
  {
   "os": "SDK",
   "arch": "nodejs",
   "label": "Node.js · Electron",
   "file": "peerova-sdk-nodejs.zip",
-  "size": 3408981,
-  "sha256": "3c7d6a1f0b2d9de0dc8ebef543ed0197118a36e03c04b2daec4e7c5bcacf96c1"
+  "size": 3408924,
+  "sha256": "4ecf9c49c4a58276fee5006c3dcccc7fc0c0d66db147619d6e646f83e91240ae"
  },
  {
   "os": "SDK",
   "arch": "deno-bun",
   "label": "Deno · Bun",
   "file": "peerova-sdk-deno-bun.zip",
-  "size": 5167125,
-  "sha256": "044e9c337843a24e0c78cb0afcf84e03ebae47a06f8ef3d200155f5891ea57b2"
+  "size": 5167088,
+  "sha256": "92b853894c86a8bbdb155df8302e030a4c1b8a786f0ec102bdb98aa010f952f2"
  },
  {
   "os": "SDK",
   "arch": "go",
   "label": "Go",
   "file": "peerova-sdk-go.zip",
-  "size": 5158322,
-  "sha256": "1a8bb893bbfbcafec01c36d67c09b6047ced7c810e59d05c0b421c49d10fa93b"
+  "size": 5158272,
+  "sha256": "9739900ca9be7e99d6f27a435b638a32f4541df591aac215ccdf37ee44899924"
  },
  {
   "os": "SDK",
   "arch": "dart",
   "label": "Dart · Flutter",
   "file": "peerova-sdk-dart.zip",
-  "size": 5163546,
-  "sha256": "75fce9753a3959679943d5fe3d6ded24b5ef73463549c522e6e180ff899517ce"
+  "size": 5163122,
+  "sha256": "0984adf650784718293460e82e3de3070f6c1d2f72aeb8ffea4281bfa5357f47"
  },
  {
   "os": "SDK",
   "arch": "php",
   "label": "PHP",
   "file": "peerova-sdk-php.zip",
-  "size": 8485655,
-  "sha256": "4aa8bee336a2a104500d3270767fa69ef1ae61091a24a7331ebeb50b2bbce6a1"
+  "size": 8485579,
+  "sha256": "a01ac9fc2375e5fce50f74aa81bebaac4447a7f39880bd8a9dcf1c172fd4dd58"
  },
  {
   "os": "SDK",
   "arch": "lua",
   "label": "Lua · LuaJIT",
   "file": "peerova-sdk-lua.zip",
-  "size": 8489380,
-  "sha256": "1457497e7629e2373e5409553599c6c81918c2b5bab7835253b9473c96b60e73"
+  "size": 8489304,
+  "sha256": "95317523fc23a91569dbabdf114c7a68d368f4794c7eca86ec411524d8e7717c"
  },
  {
   "os": "SDK",
   "arch": "ruby",
   "label": "Ruby",
   "file": "peerova-sdk-ruby.zip",
-  "size": 5151524,
-  "sha256": "41e1aeb92fc32249ccd243c2b4de83a20e3efe7cd90c8137c2c765534b8b66a4"
+  "size": 5151487,
+  "sha256": "13494fe34055f3fae595fd00f195d260b751c603b4d17bbb61b4977bec3f4a21"
  },
  {
   "os": "SDK",
   "arch": "swift",
   "label": "Swift",
   "file": "peerova-sdk-swift.zip",
-  "size": 5159399,
-  "sha256": "024603eff8a22bbdcf56712af7770ce72b8cd44f19b9ed1cd658952cc1e04eeb"
+  "size": 5159362,
+  "sha256": "3635a76e6fbe3fc7e22f4b838355e1866fae2069910d1c0308ce170c9524f81a"
  },
  {
   "os": "SDK",
   "arch": "all",
   "label": "SDK đầy đủ: mọi ngôn ngữ và engine",
   "file": "peerova-sdk.zip",
-  "size": 14369195,
-  "sha256": "c3b7bf1db81e323b6239d17e863a3ca8d93b2ebba0fc78e19110d94949eb4622"
+  "size": 14368574,
+  "sha256": "9ac94dbd21b42e32641eb2373619153c22d0cf519df220b5cb3b12e5794a7dad"
  }
 ]

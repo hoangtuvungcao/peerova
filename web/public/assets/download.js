@@ -18,6 +18,7 @@ const OS_NAME = { windows: 'Windows', linux: 'Linux', macos: 'macOS', sdk: 'SDK'
 const norm = (v) => String(v || '').toLowerCase();
 const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const safeFile = (f) => typeof f === 'string' && /^[A-Za-z0-9._-]+$/.test(f);
+const safeUrl = (u) => (typeof u === 'string' && (/^https:\/\/[^\s]+$/.test(u) || /^\/downloads\/[A-Za-z0-9._-]+$/.test(u)) ? u : '');
 
 async function contactLink() {
   try {
@@ -47,7 +48,7 @@ async function load() {
         el('button', { class: 'btn btn-sm', type: 'button', on: { click: () => copyText(sha) } }, ...bi('Copy', 'Copy'))) : null,
       /legacy/i.test(i.file) ? el('p', { class: 'small text-2' }, ...bi('Chỉ dùng cho hệ thống đời cũ (Server 2012 / 2012 R2, Windows 8.1, 7). Máy Windows 10/11 hoặc Server 2016 trở lên hãy dùng bản tiêu chuẩn.', 'Only for older systems (Server 2012 / 2012 R2, Windows 8.1, 7). On Windows 10/11 or Server 2016+ use the standard build.'))
         : i.os === 'windows' ? el('p', { class: 'small text-2' }, ...bi('Khuyên dùng cho Windows 10/11 và Windows Server 2016–2025.', 'Recommended for Windows 10/11 and Windows Server 2016–2025.')) : null,
-      el('a', { class: 'btn btn-primary', href: `/downloads/${i.file}`, download: '' }, ...bi('Tải xuống', 'Download')));
+      el('a', { class: 'btn btn-primary', href: safeUrl(i.url) || `/downloads/${i.file}`, download: '' }, ...bi('Tải xuống', 'Download')));
   };
   const blocks = items.map(card);
   if (sdks.length) {

@@ -80,6 +80,11 @@ test('plans/downloads expose no config or version hints', async () => {
   assert.ok(!('payments' in p.data));
   const d = await app.call('GET', '/api/v1/downloads');
   assert.ok(!('version' in d.data));
+  assert.ok(Array.isArray(d.data.items) && d.data.items.length >= 3);
+  for (const item of d.data.items) {
+    assert.ok(item.url && item.url.endsWith('/downloads/' + item.file), item.file);
+    assert.ok(!/9\.9\.9|0\.2\.0/.test(item.file), item.file);
+  }
 });
 
 test('public files pass the disclosure deny-list; headers + robots + security.txt', () => {

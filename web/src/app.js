@@ -891,17 +891,15 @@ route('GET', '/api/v1/plans', async (c) => {
 });
 
 route('GET', '/api/v1/downloads', async (c) => {
-  const version = c.env.PEEROVA_VERSION || '0.2.0';
-  const base = (c.env.DOWNLOAD_BASE_URL || '').replace(/\/+$/, '');
+  const base = (c.env.DOWNLOAD_BASE_URL || `${c.url.origin}/downloads`).replace(/\/+$/, '');
   let items = [
-    { os: 'windows', arch: 'x86_64', file: `peerova-${version}-windows-x86_64.zip` },
-    { os: 'linux', arch: 'x86_64', file: `peerova-${version}-linux-x86_64.tar.gz` },
-    { os: 'linux', arch: 'aarch64', file: `peerova-${version}-linux-aarch64.tar.gz` },
-    { os: 'macos', arch: 'universal', file: `peerova-${version}-macos-universal.tar.gz` },
-    { os: 'sdk', arch: 'all', file: `peerova-sdk-${version}.zip` },
+    { os: 'windows', arch: 'x86_64', file: 'peerova-windows-x86_64.zip' },
+    { os: 'windows', arch: 'x86_64-legacy', file: 'peerova-windows-legacy-x86_64.zip' },
+    { os: 'linux', arch: 'x86_64', file: 'peerova-linux-x86_64.tar.gz' },
+    { os: 'sdk', arch: 'all', file: 'peerova-sdk.zip' },
   ];
   if (c.env.DOWNLOADS_JSON) { try { items = JSON.parse(c.env.DOWNLOADS_JSON); } catch { /* keep default */ } }
-  items = items.map((i) => ({ ...i, url: i.url || (base ? `${base}/${i.file}` : '') }));
+  items = items.map((i) => ({ ...i, url: i.url || `${base}/${i.file}` }));
   return json({ items }, 200, { 'cache-control': 'public, max-age=300' });
 });
 
