@@ -79,10 +79,11 @@ The observed public IP is `CF-Connecting-IP` on Cloudflare, or the socket peer a
 (`TRUST_PROXY=N`: the N-th X-Forwarded-For entry from the right, i.e. the hop written by our own proxy — entries further
 left are client-controlled and never used). `sid` = b64url of the 32-byte server static public key (it is in the ticket).
 
-* `POST /api/v1/rdv/poll` (server, every ~2 s; also acts as announce/refresh)
+* `POST /api/v1/rdv/poll` (server, every `poll` s — default 5, env `RDV_POLL_SECS` 1..10; also acts as announce/refresh)
   body `{"sid":"<b64url32>","port":<local udp port>,"lan":["10.1.0.2:47000"],"v6":["[2001:db8::1]:47000"],"tcp":true}`
-  -> 200 `{"ip":"<server public ip as seen>","poll":2,"clients":[{"session":"<hex u64>","ip":"<client public ip>","port":<client local udp port>,"lan":[...],"v6":[...]}]}`
-  * Upserts the server entry (sid → ip, port, lan, v6, tcp, ts); entries expire after 30 s without a poll.
+  -> 200 `{"ip":"<server public ip as seen>","poll":5,"clients":[{"session":"<hex u64>","ip":"<client public ip>","port":<client local udp port>,"lan":[...],"v6":[...]}]}`
+  * Upserts the server entry (sid → ip, port, lan, v6, tcp, ts); entries expire after 30 s without a poll. An unchanged
+    entry is rewritten at most every 10 s (so `age` in connect can be up to ~10 s while the server is polling).
   * Returns AND removes pending client requests for that sid (each request is delivered once).
 * `POST /api/v1/rdv/connect` (client)
   body `{"sid":"<b64url32>","session":"<hex u64>","port":<local udp port>,"lan":[...],"v6":[...]}`
@@ -182,7 +183,10 @@ Payload stays end-to-end encrypted (Noise); the relay forwards opaque packets an
   Without the field, clients use the same site as the API. The relay is a **fallback only**: clients must keep
   trying/preferring direct paths and switch back when a direct path becomes available.
 * Long-poll (same amendment): `POST /api/v1/rdv/poll` accepts optional `"wait": N` (0..25 s). With no pending client
-  requests the server re-checks every ~500 ms until one arrives or N seconds pass. Omitting `wait` keeps the old behaviour.
+  requests the server re-checks every `RDV_TICK_MS` until one arrives or N seconds pass. Omitting `wait` keeps the old behaviour.
+  **Off by default since 2026-12:** the website caps `wait` at env `RDV_MAX_WAIT` (default 0), because each re-check costs
+  CPU and a held request blew through the Workers Free 10 ms CPU limit. Clients send `"wait":0` and poll every `poll` s;
+  older clients that still send a `wait` get an immediate answer and fall back to `poll`.
 
 ### §12.1 Multiple relays (internal)
 - `RELAY_URL` (website env), `PEEROVA_RELAY_URL` (build) and the rdv `relay` field may hold a

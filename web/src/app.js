@@ -467,7 +467,13 @@ const DEV_RDV_PER_MIN = 3, DEV_LOBBY_MAX = 3, DEV_RESOLVE_PER_HOUR = 10, DEV_LOB
 // The website only exchanges addresses at connection start; data always flows peer-to-peer.
 const RDV_TTL = 30;
 const RDV_MAX_PENDING = 64;
-const RDV_POLL_INTERVAL = 2;
+/**
+ * Seconds between server polls, sent back as `poll` (env RDV_POLL_SECS, 1..10, default 5). Short polling keeps every
+ * request a few ms of CPU (Workers Free allows 10 ms); clients still connect at once over the relay meanwhile.
+ */
+const rdvPollSecs = (env) => Math.max(1, Math.min(10, Math.trunc(Number(env.RDV_POLL_SECS)) || 5));
+/** Rewrite an unchanged server entry / poll binding only this often (s), so idle polls cost no D1 writes. */
+const RDV_REFRESH = 10, RDV_BIND_REFRESH = 30;
 
 /** "a.b.c.d:port" or "[v6]:port" (private/LAN addresses allowed here). Returns canonical string or ''. */
 export function normalizeEndpoint(v) {
@@ -519,7 +525,11 @@ const relayField = (c) => {
     .slice(0, 8);
   return list.length ? { relay: list.join(',') } : {};
 };
-const RDV_MAX_WAIT = 25;
+/**
+ * Longest long-poll `wait` honoured (s, env RDV_MAX_WAIT, 0..25). Default 0 = long-polling off: a waiting request
+ * re-queries D1 every tick, which costs ~30 ms CPU and trips the Workers Free CPU limit. Enable on a paid plan.
+ */
+const rdvMaxWait = (env) => Math.max(0, Math.min(25, Math.trunc(Number(env.RDV_MAX_WAIT)) || 0));
 /** Long-poll DB check interval (ms): how late a waiting server can learn about a new client (env RDV_TICK_MS). */
 const rdvTick = (env) => Math.max(50, Math.min(1000, Number(env.RDV_TICK_MS) || 250));
 /** Synchronised punching: both sides get the same `punch_at` (ms, website clock) a little after the server's
@@ -548,12 +558,20 @@ async function rdvBind(c, sid, ownerLease, tokIn) {
     else await c.db.prepare('INSERT OR REPLACE INTO rdv_bind (sid, lid, owner_ts, tok_hash, tok_ts) VALUES (?, ?, ?, ?, ?)').bind(sid, f.lid, f.owner_ts, f.tok_hash, f.tok_ts).run();
   };
   if (Math.random() < 0.01) await c.db.prepare('DELETE FROM rdv_bind WHERE owner_ts < ? AND tok_ts < ?').bind(c.now - RDV_OWNER_TTL, c.now - RDV_TOK_TTL).run();
-  if (ownerLease) { await save({ lid: String(ownerLease.lid), owner_ts: c.now, tok_hash: '', tok_ts: 0 }); return ''; }
+  if (ownerLease) {
+    const lid = String(ownerLease.lid);
+    // Same owner polling again: refresh owner_ts only now and then (TTL is 24 h).
+    if (!row || row.lid !== lid || row.tok_hash || !(row.owner_ts >= c.now - RDV_BIND_REFRESH)) {
+      await save({ lid, owner_ts: c.now, tok_hash: '', tok_ts: 0 });
+    }
+    return '';
+  }
   if (row && row.owner_ts >= c.now - RDV_OWNER_TTL) fail(401, 'unauthorized');
   const given = typeof tokIn === 'string' && tokIn.length >= 16 && tokIn.length <= 100 ? tokIn : '';
   if (row && row.tok_hash && row.tok_ts >= c.now - RDV_TOK_TTL) {
     if (!given || !C.timingSafeEqual(await C.sha256Hex(given), row.tok_hash)) fail(401, 'unauthorized');
-    await save({ lid: row.lid || '', owner_ts: row.owner_ts || 0, tok_hash: row.tok_hash, tok_ts: c.now });
+    // Keep the token fresh (TTL 2 min) without a write on every poll.
+    if (row.tok_ts < c.now - RDV_BIND_REFRESH) await save({ lid: row.lid || '', owner_ts: row.owner_ts || 0, tok_hash: row.tok_hash, tok_ts: c.now });
     return given;
   }
   const tok = C.randomToken(24);
@@ -565,15 +583,17 @@ route('POST', '/api/v1/rdv/poll', async (c) => {
   await rateLimit(c, 'rdv-poll', c.ip, lim(c.env, 'RL_RDV_POLL', 60));
   const b = await readJson(c);
   const r = rdvInput(b);
-  // Long-polling (optional): wait up to `wait` seconds (0..25) for a client request before answering.
-  const wait = b.wait === undefined || b.wait === null ? 0 : Math.max(0, Math.min(RDV_MAX_WAIT, Math.trunc(Number(b.wait)) || 0));
+  // Long-polling (optional): wait up to `wait` seconds (capped by RDV_MAX_WAIT, default 0 = off) for a client request.
+  const wait = b.wait === undefined || b.wait === null ? 0 : Math.max(0, Math.min(rdvMaxWait(c.env), Math.trunc(Number(b.wait)) || 0));
   const lease = await leaseFromAuth(c);
   const owner = !!lease && lease.spk === r.sid;
   const licensed = owner || (!!lease && !lease.spk);
   const tok = await rdvBind(c, r.sid, owner ? lease : null, b.tok);
   const tcp = b.tcp === true ? 1 : 0;
   const lan = JSON.stringify(r.lan), v6 = JSON.stringify(r.v6);
-  const up = await c.db.prepare('UPDATE rdv_servers SET ip = ?, port = ?, lan = ?, v6 = ?, tcp = ?, ts = ? WHERE sid = ?').bind(c.ip, r.port, lan, v6, tcp, c.now, r.sid).run();
+  // Write only when something changed or the entry is getting old (it expires after RDV_TTL without a refresh).
+  const up = await c.db.prepare('UPDATE rdv_servers SET ip = ?, port = ?, lan = ?, v6 = ?, tcp = ?, ts = ? WHERE sid = ? AND (ts < ? OR ip != ? OR port != ? OR lan != ? OR v6 != ? OR tcp != ?)')
+    .bind(c.ip, r.port, lan, v6, tcp, c.now, r.sid, c.now - RDV_REFRESH, c.ip, r.port, lan, v6, tcp).run();
   if (!up.meta.changes) {
     await c.db.prepare('INSERT OR IGNORE INTO rdv_servers (sid, ip, port, lan, v6, tcp, ts) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(r.sid, c.ip, r.port, lan, v6, tcp, c.now).run();
   }
@@ -611,7 +631,7 @@ route('POST', '/api/v1/rdv/poll', async (c) => {
   }
   const nowMs = Date.now();
   return json({
-    ip: c.ip, poll: RDV_POLL_INTERVAL, mode: licensed ? 'licensed' : 'dev', ...relayField(c), ...(tok ? { tok } : {}),
+    ip: c.ip, poll: rdvPollSecs(c.env), mode: licensed ? 'licensed' : 'dev', ...relayField(c), ...(tok ? { tok } : {}),
     now: nowMs,
     clients: rows.map((q) => {
       const x = rdvExtras(q.x);

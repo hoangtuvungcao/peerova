@@ -39,7 +39,7 @@ test('rdv: poll upserts the server; connect returns it with age; queued clients 
   assert.equal(r.headers.get('cache-control'), 'no-store');
   const { tok, now: srvNow, ...first } = r.data;
   assert.ok(Math.abs(srvNow - Date.now()) < 5000, 'poll carries the website clock (ms)');
-  assert.deepEqual(first, { ip: '198.51.100.10', poll: 2, mode: 'licensed', clients: [] });
+  assert.deepEqual(first, { ip: '198.51.100.10', poll: 5, mode: 'licensed', clients: [] });
   assert.equal(typeof tok, 'string', 'spk-less lease: poll token binds the sid');
 
   // second poll from a new address updates the entry (upsert, not duplicate)
@@ -188,8 +188,35 @@ test('rdv: observed IP — socket address on Node, CF header ignored, X-Forwarde
   } finally { h.server.close(); }
 });
 
-test('rdv: long-poll `wait` returns as soon as a client arrives; times out empty; no wait = immediate (unchanged)', async () => {
-  const app = await makeApp({ RL_RDV_POLL: '1000', RL_RDV_CONNECT: '1000' });
+test('rdv: long-poll is off by default — `wait` is ignored, answer at once, client told to poll every 5 s', async () => {
+  const app = await makeApp({ RL_RDV_POLL: '1000' });
+  await licensed(app);
+  const t0 = Date.now();
+  const r = await poll(app, { sid: SID, port: 47000, wait: 15 });
+  assert.ok(Date.now() - t0 < 400, 'no long-poll on Workers Free');
+  assert.equal(r.data.poll, 5);
+  const fast = await makeApp({ RDV_POLL_SECS: '3' });
+  await licensed(fast);
+  assert.equal((await poll(fast, { sid: SID, port: 47000 })).data.poll, 3);
+});
+
+test('rdv: idle polls do not rewrite the server entry; changes and stale entries do', async () => {
+  const app = await makeApp({ RL_RDV_POLL: '1000' });
+  await licensed(app);
+  await poll(app, { sid: SID, port: 47000 });
+  await app.DB.prepare('UPDATE rdv_servers SET ts = ? WHERE sid = ?').bind(now() - 5, SID).run();
+  await poll(app, { sid: SID, port: 47000 });
+  const ts = async () => (await app.DB.prepare('SELECT ts FROM rdv_servers WHERE sid = ?').bind(SID).first()).ts;
+  assert.equal(await ts(), now() - 5, 'fresh and unchanged: no write');
+  await poll(app, { sid: SID, port: 47001 });
+  assert.ok(await ts() >= now() - 1, 'port changed: written');
+  await app.DB.prepare('UPDATE rdv_servers SET ts = ? WHERE sid = ?').bind(now() - 11, SID).run();
+  await poll(app, { sid: SID, port: 47001 });
+  assert.ok(await ts() >= now() - 1, 'older than 10 s: refreshed');
+});
+
+test('rdv: long-poll `wait` (RDV_MAX_WAIT=25) returns as soon as a client arrives; times out empty; no wait = immediate', async () => {
+  const app = await makeApp({ RL_RDV_POLL: '1000', RL_RDV_CONNECT: '1000', RDV_MAX_WAIT: '25' });
   await licensed(app);
   const SIDW = C.b64urlEncode(Uint8Array.from({ length: 32 }, (_, i) => 90 + i));
   // no `wait`: immediate response, same shape as before (+ mode)

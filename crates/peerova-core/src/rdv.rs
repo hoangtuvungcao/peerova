@@ -69,9 +69,6 @@ fn post(base: &str, path: &str, body: &str, lease: Option<&str>) -> Result<Json,
     if let Some(a) = &auth {
         args.extend(["-H", a.as_str()]);
     }
-    if path.ends_with("/poll") {
-        args.extend(["--max-time", "30"]); // long-poll (last --max-time wins)
-    }
     args.extend(["--data-binary", "@-", &url]);
     // Reach the website over IPv4 so it sees our public IPv4 (what the peer needs for
     // NAT punching); IPv6 candidates travel in the body. IPv6-only hosts fall back.
@@ -95,22 +92,20 @@ pub fn random_cid() -> u64 {
     crate::util::random_u64()
 }
 
-/// Long-poll: the website holds the request up to `POLL_WAIT` s and answers as soon as a
-/// client arrives (older websites ignore `wait` and answer at once).
-pub const POLL_WAIT: u64 = 15;
-
 /// Relay URL the website wants clients/servers to use (validated: http(s) only).
 fn relay_of(j: &Json) -> Option<String> {
     j.str("relay").filter(|u| (u.starts_with("https://") || u.starts_with("http://")) && u.len() < 300).map(String::from)
 }
 
-/// Server: announce ourselves and collect clients waiting to connect (long-poll).
+/// Server: announce ourselves and collect clients waiting to connect. Short poll (`wait` 0):
+/// the website answers at once and says how often to poll (`poll`, s); holding the request
+/// open re-queries the database and costs too much CPU on Workers Free.
 /// `tok`: the poll token the website issued last time (binds this sid to us; CONTRACT §8.4);
 /// updated in place when the website issues a new one.
 pub fn poll(base: &str, sid: &str, port: u16, lan: &[SocketAddr], v6: &[SocketAddr], tcp: bool, lease: Option<&str>, tok: &mut Option<String>) -> Result<(Option<IpAddr>, Vec<ClientReq>, u64, Option<String>), String> {
     let tok_field = tok.as_deref().map(|t| format!(",\"tok\":{}", escape(t))).unwrap_or_default();
     let body = format!(
-        "{{\"sid\":{},\"port\":{port},\"lan\":{},\"v6\":{},\"tcp\":{tcp},\"wait\":{POLL_WAIT}{tok_field}}}",
+        "{{\"sid\":{},\"port\":{port},\"lan\":{},\"v6\":{},\"tcp\":{tcp},\"wait\":0{tok_field}}}",
         escape(sid),
         addr_list(lan),
         addr_list(v6)

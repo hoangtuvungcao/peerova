@@ -1910,7 +1910,6 @@ impl Core {
                 let mut saved = tok.clone();
                 loop {
                     let cur = lease.lock().unwrap().clone();
-                    let t0 = Instant::now();
                     let res = crate::rdv::poll(&url, &sid, port, &lan, &v6, tcp, cur.as_deref(), &mut tok);
                     if tok != saved {
                         if let Some(f) = &tok_file {
@@ -1939,9 +1938,9 @@ impl Core {
                             if got && !tx.cmd(Cmd::RdvClients(clients)) {
                                 return;
                             }
-                            // Long-poll answered (client arrived or the wait elapsed): ask again
-                            // at once. An older website answers immediately: keep its interval.
-                            if got || t0.elapsed() >= Duration::from_secs(crate::rdv::POLL_WAIT - 2) { 0 } else { secs }
+                            // Clients arrived: ask again at once (more may be queued); otherwise
+                            // wait the interval the website asks for.
+                            if got { 0 } else { secs }
                         }
                         Err(e) => {
                             if e != last_err {
